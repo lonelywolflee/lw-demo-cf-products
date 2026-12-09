@@ -1,0 +1,111 @@
+import { useState } from "react";
+import { formatBytes, getBucket, presign, setStorageClass, type BucketObject, type Presigned } from "../api.ts";
+import { useLoad } from "../hooks.ts";
+import { t } from "../strings.ts";
+
+/** developer-platform/r2 */
+export function R2Panel({ refreshKey }: { refreshKey: number }) {
+  const [changed, setChanged] = useState(0);
+  const [busy, setBusy] = useState<string>();
+  const [failed, setFailed] = useState(false);
+  const [link, setLink] = useState<{ key: string } & Presigned>();
+  const bucket = useLoad(getBucket, [refreshKey, changed]);
+  if (bucket.state === "loading" && changed === 0) return <p className="muted">{t.loading}</p>;
+  if (bucket.state === "error") return <p className="error">{t.loadFailed}</p>;
+  if (bucket.state !== "ready") return <p className="muted">{t.r2Working}</p>;
+  const { objectCount, totalBytes, presignAvailable, objects } = bucket.data;
+  const id = (o: BucketObject) => `${o.bucket}/${o.key}`;
+
+  async function run(o: BucketObject, action: () => Promise<void>) {
+    setBusy(id(o));
+    setFailed(false);
+    try {
+      await action();
+    } catch {
+      setFailed(true);
+    }
+    setBusy(undefined);
+  }
+  const issue = (o: BucketObject) => run(o, async () => setLink({ key: o.key, ...(await presign(o)) }));
+  const move = (o: BucketObject) =>
+    run(o, async () => {
+      await setStorageClass(o, o.storageClass === "InfrequentAccess" ? "Standard" : "InfrequentAccess");
+      setChanged((n) => n + 1);
+    });
+
+  return (
+    <>
+      <dl className="stats">
+        <div>
+          <dt>{t.r2Objects}</dt>
+          <dd>{objectCount}</dd>
+        </div>
+        <div>
+          <dt>{t.r2Bytes}</dt>
+          <dd>{formatBytes(totalBytes)}</dd>
+        </div>
+        <div>
+          <dt>{t.r2Egress}</dt>
+          <dd>{t.r2EgressValue}</dd>
+        </div>
+      </dl>
+      <p className="note">{t.r2BucketsNote}</p>
+      <p className="note">{t.r2LifecycleNote}</p>
+      {!presignAvailable && <p className="note">{t.r2PresignOff}</p>}
+      {failed && <p className="error">{t.r2ActionFailed}</p>}
+      {link && (
+        <div className="url">
+          <label>
+            {t.r2PresignTitle(link.key)}
+            <input readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} />
+          </label>
+          <p className="note">
+            {t.r2PresignExpires(new Date(link.expiresAt))}{" "}
+            <a className="link" href={link.url} target="_blank" rel="noreferrer">
+              {t.r2Open} ↗
+            </a>
+          </p>
+        </div>
+      )}
+      {objects.length === 0 ? (
+        <p className="muted">{t.r2Empty}</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>{t.r2Bucket}</th>
+              <th>{t.r2Key}</th>
+              <th>{t.r2Type}</th>
+              <th className="num">{t.r2Size}</th>
+              <th>{t.r2Class}</th>
+              <th>{t.r2Uploaded}</th>
+              <th>{t.r2Actions}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {objects.map((o) => (
+              <tr key={id(o)}>
+                <td>
+                  <span className={`tag ${o.bucket}`}>{o.bucket === "public" ? t.r2Public : t.r2Private}</span>
+                </td>
+                <td className="mono">{o.key}</td>
+                <td>{o.contentType ?? "-"}</td>
+                <td className="num">{formatBytes(o.size)}</td>
+                <td>{o.storageClass}</td>
+                <td>{new Date(o.uploaded).toLocaleString("ko-KR")}</td>
+                <td className="row-actions">
+                  <button type="button" disabled={!presignAvailable || busy !== undefined} onClick={() => issue(o)}>
+                    {t.r2Presign}
+                  </button>
+                  <button type="button" disabled={busy !== undefined} onClick={() => move(o)}>
+                    {busy === id(o) ? t.r2Working : o.storageClass === "InfrequentAccess" ? t.r2ToStandard : t.r2ToIa}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+}

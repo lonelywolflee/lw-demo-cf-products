@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "shop", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev:shop"], "port": 5173 },
+    { "name": "console", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev:console"], "port": 5174 }
+  ]
+}

@@ -1,0 +1,7 @@
+packages:
+  - cloudflare/shared
+  - cloudflare/backend/*
+  - cloudflare/web/*
+allowBuilds:
+  esbuild: true
+  workerd: true

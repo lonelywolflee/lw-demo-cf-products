@@ -40,7 +40,7 @@ export function Landing() {
             <div className="frame-body">
               <p className="frame-title">{featured.name}</p>
               <p className="frame-sub">{featured.summary}</p>
-              <Flow rows={packageFlows[featured.id] ?? []} />
+              <Flow rows={packageFlows[featured.id] ?? []} size="md" />
               <p className="flow-note">{t.diagramNote}</p>
             </div>
           </a>

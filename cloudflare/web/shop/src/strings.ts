@@ -55,7 +55,7 @@ export const t = {
   includedTitle: "포함된 제품",
   otherPackages: "다른 패키지",
   hub: "Cloudflare",
-  diagramNote: "요청이 지나가는 경로를 단순화한 개념도입니다. 실제 검사 순서와 구성은 설정에 따라 달라집니다.",
+  diagramNote: "경로를 단순화한 개념도입니다. 한 방향 화살표는 요청이 넘어가는 방향이고, 양방향 화살표는 요청해서 결과를 받아오는 관계입니다. 실제 검사 순서와 구성은 설정에 따라 달라집니다.",
 
   // 제품
   productsPageTitle: "제품 카탈로그",

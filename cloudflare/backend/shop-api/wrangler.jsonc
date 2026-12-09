@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cf-demo-shop",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // UI는 cloudflare/web/shop의 Vite 빌드가 붙인다.
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/media/*"]
+  },
+  "r2_buckets": [
+    // 공개 버킷: 상품 이미지와 공개 영상 원본. 사용자 지정 도메인으로 제공한다.
+    { "binding": "MEDIA", "bucket_name": "cf-demo-media" },
+    // 비공개 버킷: 상품 정보와 서명 재생 영상의 원본. 공개 도메인이 없다.
+    { "binding": "PRIVATE", "bucket_name": "cf-demo-private" }
+  ],
+  "stream": { "binding": "STREAM" },
+  "vars": {
+    // R2 사용자 지정 도메인(예: https://media.example.com). 비우면 이 Worker의 /media/ 경로로 제공한다.
+    "MEDIA_BASE_URL": "",
+    // 아래 값과 secret R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY가 모두 있으면
+    // 브라우저가 Presigned URL로 R2에 직접 올린다. 없으면 이 Worker를 거쳐 올린다.
+    "ACCOUNT_ID": "",
+    "MEDIA_BUCKET_NAME": "cf-demo-media",
+    "PRIVATE_BUCKET_NAME": "cf-demo-private"
+  },
+  // 배포 설정. CLOUDFLARE_ENV=production으로 빌드하면 이 값이 쓰인다 (pnpm deploy:shop).
+  // 바인딩과 vars는 환경에 상속되지 않으므로 위와 같은 내용을 다시 적는다.
+  "env": {
+    "production": {
+      "name": "cf-demo-shop",
+      "routes": [{ "pattern": "cf-demo-shop.lonelywolf.pro", "custom_domain": true }],
+      // /api/seller/* 는 Access(sase-ztna/access-admin)로 보호한다. workers.dev 주소는 Access를 거치지 않으므로 끈다.
+      "workers_dev": false,
+      "preview_urls": false,
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "cf-demo-media" },
+        { "binding": "PRIVATE", "bucket_name": "cf-demo-private" }
+      ],
+      "stream": { "binding": "STREAM" },
+      "vars": {
+        "MEDIA_BASE_URL": "https://cf-demo-media.lonelywolf.pro",
+        "ACCOUNT_ID": "1ecebe644fff3d86f6b5e2d6f8fedebb",
+        "MEDIA_BUCKET_NAME": "cf-demo-media",
+        "PRIVATE_BUCKET_NAME": "cf-demo-private"
+      }
+    }
+  }
+}

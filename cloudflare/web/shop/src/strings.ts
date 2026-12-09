@@ -19,7 +19,7 @@ export const t = {
 
   // 랜딩
   heroTitle: "Cloudflare 제품을 Use Case 패키지로 살펴보는 마켓플레이스",
-  heroLead: "보안, Zero Trust, 네트워크, 개발자 플랫폼 제품을 풀려는 문제 단위로 묶었습니다. 패키지마다 요청이 어떤 제품을 거치는지 보여줍니다.",
+  heroLead: "보안, Zero Trust, 네트워크, 개발자 플랫폼 제품을 풀려는 문제 단위로 묶었습니다. 패키지마다 요청이 어떤 제품을 어떤 순서로 거치는지 보여줍니다.",
   heroFact: (products: number, packages: number, categories: number) => `제품 ${products}개 · 패키지 ${packages}개 · ${categories}개 분야`,
   seePackages: "패키지 보기",
   seeProducts: "제품 둘러보기",
@@ -54,13 +54,15 @@ export const t = {
   outcomesTitle: "이 구성으로 하게 되는 일",
   includedTitle: "포함된 제품",
   otherPackages: "다른 패키지",
-  hub: "Cloudflare 네트워크",
+  hub: "Cloudflare",
+  diagramNote: "요청이 지나가는 경로를 단순화한 개념도입니다. 실제 검사 순서와 구성은 설정에 따라 달라집니다.",
 
   // 제품
   productsPageTitle: "제품 카탈로그",
   productsPageLead: "분야를 골라 제품을 살펴보세요.",
   filterAll: "전체",
   pointsTitle: "하는 일",
+  useCaseTitle: "사용 사례",
   usedHereTitle: "이 사이트에서 쓰는 곳",
   openDocs: "공식 문서 열기",
   inPackages: "이 제품이 들어 있는 패키지",

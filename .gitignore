@@ -1,0 +1,38 @@
+# ── 의존성 ─────────────────────────────────────────────
+node_modules/
+
+# ── 빌드 결과물 ────────────────────────────────────────
+dist/
+*.tsbuildinfo
+
+# ── Wrangler (Workers) ────────────────────────────────
+# 로컬 실행 캐시와 배포 설정 리다이렉트
+.wrangler/
+# 로컬 개발용 R2, Stream 상태 (shop과 console이 공유)
+.wrangler-state/
+# wrangler types가 만드는 Env 타입. pnpm typecheck가 다시 만든다
+worker-configuration.d.ts
+
+# ── Terraform ─────────────────────────────────────────
+# provider 플러그인 캐시
+.terraform/
+# state에는 리소스 ID와 계정 정보가 들어 있다
+*.tfstate
+*.tfstate.*
+# 저장된 plan 파일
+tfplan
+# 변수 값 (계정 ID, 허용 이메일). 예시 파일만 커밋한다
+*.tfvars
+!*.tfvars.example
+
+# ── 비밀 값 ───────────────────────────────────────────
+# 로컬 개발용 secret
+.dev.vars
+.env
+.env.*
+
+# ── 개인 설정 ─────────────────────────────────────────
+.claude/settings.local.json
+
+# ── OS ────────────────────────────────────────────────
+.DS_Store

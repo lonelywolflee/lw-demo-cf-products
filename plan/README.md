@@ -6,7 +6,7 @@
 
 | 항목 | 결정 |
 | --- | --- |
-| 데모 컨셉 | 가상의 이커머스 쇼핑몰 |
+| 데모 컨셉 | 가상의 SaaS 마켓플레이스 "CF SaaS Marketplace". 실제 Cloudflare 제품과, 제품을 Use Case로 묶은 패키지를 전시한다. 제품 소개 자료로도 쓸 수 있게 만든다 (2026-12-09에 이커머스 쇼핑몰에서 변경) |
 | 계정 범위 | Enterprise. AppSec/CDN, SASE/ZTNA, Developer Platform은 실제 구성. Network는 가능한 것만 실제 구성하고 나머지는 아키텍처 설명과 모의 데이터로 대신한다. |
 | Dashboard | 데모 UI 안에 feature별 실시간 지표 패널을 두고, 해당 Cloudflare dashboard 화면으로 가는 링크도 함께 제공한다. |
 | Web 스택 | React + Vite, Workers static assets로 배포 |
@@ -23,7 +23,7 @@
 
 데모는 세 가지 화면으로 이루어진다.
 
-- **shop**: 가상의 쇼핑몰이다. 로그인, 상품 검색, 장바구니, 결제, 관리자 페이지를 갖는다. Cloudflare 제품이 보호하고 가속하는 대상이자 attacker의 공격 대상이다.
+- **shop**: 가상의 SaaS 마켓플레이스 "CF SaaS Marketplace"다. 랜딩, Use Case 패키지, 제품 카탈로그, 파트너가 등록한 솔루션(이미지와 소개 영상), 파트너 등록 화면을 갖는다. Cloudflare 제품이 보호하고 가속하는 대상이자 attacker의 공격 대상이다. 실제 판매 페이지가 아니라 데모용 가상 서비스라는 점을 모든 화면에 표시한다.
 - **console**: 발표자가 고객에게 보여주는 화면이다. 4개 카테고리로 feature를 탐색하고, feature마다 설명, 시연 실행, 실시간 지표 패널, Cloudflare dashboard 링크를 제공한다.
 - **attacker**: 발표자의 로컬에서 실행하는 공격 도구다. 시나리오를 골라 shop을 공격하고, 그 결과가 console의 지표 패널과 Cloudflare dashboard에 나타난다.
 
@@ -146,6 +146,8 @@ Developer Platform을 2단계에 둔 이유는 shop 자체가 Workers, D1, R2 �
 - web과 backend가 함께 쓰는 코드를 위해 `cloudflare/shared/`를 추가했다
 
 ## 7. 결정이 필요한 항목
+
+0. **컨셉 변경에 따른 feature 문구**: `plan/features/`의 시연 문구 일부(장바구니, 결제, 주문, 재고)는 이커머스 쇼핑몰을 전제로 쓰였다. 해당 feature를 만들기 전에 마켓플레이스에 맞는 시나리오(체험 신청, 구독, 파트너 정산 등)로 다시 정한다.
 
 1. **Terraform state 위치**: zone은 `lonelywolf.pro`, 서브도메인은 `cf-demo-<이름>` 형식으로 정했다 (2026-12-09). state는 아직 로컬 파일이다.
 2. **데모 날짜**: 2026-12-15 ~ 17 중 확정된 날짜.

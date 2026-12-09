@@ -1,0 +1,14 @@
+{
+  "name": "lw-demo-cf-products",
+  "private": true,
+  "packageManager": "pnpm@11.24.0",
+  "scripts": {
+    "dev:shop": "pnpm --filter @demo/web-shop dev",
+    "dev:console": "pnpm --filter @demo/web-console dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "deploy:shop": "CLOUDFLARE_ENV=production pnpm --filter @demo/web-shop run build && pnpm --filter @demo/web-shop exec wrangler deploy",
+    "deploy:console": "CLOUDFLARE_ENV=production pnpm --filter @demo/web-console run build && pnpm --filter @demo/web-console exec wrangler deploy"
+  }
+}

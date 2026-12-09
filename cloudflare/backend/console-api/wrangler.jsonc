@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cf-demo-console",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // UI는 cloudflare/web/console의 Vite 빌드가 붙인다.
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "cf-demo-media" },
+    { "binding": "PRIVATE", "bucket_name": "cf-demo-private" }
+  ],
+  "stream": { "binding": "STREAM" },
+  "vars": {
+    // 변환 URL을 만들 때 쓰는 shop의 origin
+    "SHOP_ORIGIN": "http://localhost:5173",
+    // shop-api의 MEDIA_BASE_URL과 같은 값
+    "MEDIA_BASE_URL": "",
+    // 아래 값과 secret R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY가 있으면 Presigned URL을 발급한다.
+    // secret ANALYTICS_API_TOKEN(Account Analytics 읽기)이 있으면 Stream 시청 지표를 보여준다.
+    "ACCOUNT_ID": "",
+    "MEDIA_BUCKET_NAME": "cf-demo-media",
+    "PRIVATE_BUCKET_NAME": "cf-demo-private"
+  },
+  // 배포 설정 (pnpm deploy:console). Access 정책(sase-ztna/access-console)을 먼저 적용한 뒤에 배포한다.
+  "env": {
+    "production": {
+      "name": "cf-demo-console",
+      "routes": [{ "pattern": "cf-demo-console.lonelywolf.pro", "custom_domain": true }],
+      // workers.dev 주소는 Access를 거치지 않으므로 끈다.
+      "workers_dev": false,
+      "preview_urls": false,
+      "r2_buckets": [
+        { "binding": "MEDIA", "bucket_name": "cf-demo-media" },
+        { "binding": "PRIVATE", "bucket_name": "cf-demo-private" }
+      ],
+      "stream": { "binding": "STREAM" },
+      "vars": {
+        "SHOP_ORIGIN": "https://cf-demo-shop.lonelywolf.pro",
+        "MEDIA_BASE_URL": "https://cf-demo-media.lonelywolf.pro",
+        "ACCOUNT_ID": "1ecebe644fff3d86f6b5e2d6f8fedebb",
+        "MEDIA_BUCKET_NAME": "cf-demo-media",
+        "PRIVATE_BUCKET_NAME": "cf-demo-private"
+      }
+    }
+  }
+}

@@ -29,7 +29,7 @@ Cloudflare 전체 제품을 실제로 적용한 데모 서비스다. 고객에�
 
 ## 확정된 결정
 
-- 데모 컨셉은 가상의 이커머스 쇼핑몰이다.
+- 데모 컨셉은 가상의 SaaS 마켓플레이스 "CF SaaS Marketplace"다. 실제 Cloudflare 제품과 Use Case 패키지를 전시하며, 제품 소개 자료로도 쓴다. 실제 판매 페이지가 아닌 데모용 가상 서비스라는 표시를 shop의 모든 화면에 둔다 (헤더와 푸터). 화면을 추가할 때 이 표시가 빠지지 않게 한다.
 - 계정은 Enterprise다. AppSec/CDN, SASE/ZTNA, Developer Platform은 실제로 구성하고, Network는 가능한 것만 실제로 구성하며 나머지는 아키텍처 설명과 모의 데이터로 보여준다.
 - dashboard는 데모 UI 안의 feature별 실시간 지표 패널과 Cloudflare dashboard 링크를 함께 제공한다.
 - web은 React + Vite를 Workers static assets로 배포한다. backend는 Workers, infra는 Terraform이다.
@@ -43,10 +43,10 @@ Cloudflare 전체 제품을 실제로 적용한 데모 서비스다. 고객에�
 ```
 cloudflare/
   web/
-    shop/                 쇼핑몰 UI. 보호 대상이자 공격 대상
+    shop/                 마켓플레이스 UI. 보호 대상이자 공격 대상
     console/              고객에게 보여주는 데모 콘솔 UI
   backend/
-    shop-api/             쇼핑몰 API
+    shop-api/             마켓플레이스 API
     console-api/          지표 조회, feature 메타데이터
     origin/               Containers로 실행하는 별도 origin
     features/<category>/<feature>/   feature 전용 Worker가 필요할 때만
@@ -123,5 +123,6 @@ pnpm deploy:console    # https://cf-demo-console.lonelywolf.pro (Access 뒤)
 - **로컬 상태를 공유한다.** 두 개발 서버가 `.wrangler-state/`를 함께 쓰므로 shop에서 올린 파일이 console에 바로 보인다.
 - **`cloudflare/shared/`**는 feature 목록(`features.ts`), 변환 URL 생성(`media-url.ts`), 재생 국가 규칙(`playback.ts`)을 둔다. Presigned URL 생성은 backend만 쓰므로 `@demo/shared/r2-presign`으로 따로 가져온다. `features.ts`는 `plan/features/`의 1차 범위와 일치해야 하고, console은 이 목록으로 화면을 만든다. 패널을 추가할 때는 `web/console/src/main.tsx`의 `panels`에 feature 식별자로 등록하고 `status`를 `ready`로 바꾼다.
 - **로컬에서는 변환이 동작하지 않는다.** `/cdn-cgi/image/`는 404, `/cdn-cgi/media/`는 원본으로 리다이렉트되고, Stream은 인코딩 없이 자리표시 주소(`customer-placeholder`)를 돌려주고, R2는 storage class를 바꿔도 `Standard`로 보인다. UI는 이 경우 원본으로 대체하거나 안내 문구를 보여준다. 실제 동작은 변환을 켠 zone에 배포해야 확인할 수 있다.
-- **화면 문구**는 각 web 앱의 `src/strings.ts`에만 둔다.
+- **화면 문구**는 각 web 앱의 `src/strings.ts`에만 둔다. shop의 제품과 패키지 소개는 `src/catalog.ts`에 둔다. 실제 제품을 소개하는 자료이므로 사실만 적고, 가격이나 고객 사례를 지어내지 않는다.
+- **shop의 이름이 두 가지다.** 화면에서는 제품(catalog의 Cloudflare 제품)과 파트너 솔루션(등록된 것)을 구분하지만, API와 타입에서는 파트너 솔루션을 여전히 `product`(`/api/products`, `Product`)라고 부른다.
 - **의존성 버전**: pnpm이 공개된 지 얼마 안 된 버전을 막으면 예외로 등록하지 말고 버전 범위를 낮춘다.

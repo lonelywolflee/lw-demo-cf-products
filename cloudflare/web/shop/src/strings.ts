@@ -1,16 +1,76 @@
-/** 화면 문구. 언어 전환을 넣을 때 이 파일을 언어별로 나눈다. */
+/** 화면 문구. 언어 전환을 넣을 때 이 파일을 언어별로 나눈다. 제품과 패키지 소개는 catalog.ts에 있다. */
 export const t = {
-  brand: "Lumen Market",
-  navProducts: "상품",
-  navSell: "판매자 등록",
-  listTitle: "새로 들어온 상품",
-  listEmpty: "아직 등록된 상품이 없습니다. 판매자 등록에서 첫 상품을 올려보세요.",
-  hasVideo: "영상",
+  brand: "CF SaaS Marketplace",
+  // 데모 표시. 모든 화면의 헤더와 푸터에 나온다.
+  demoNotice: "데모용 가상 서비스입니다. 실제 판매 페이지가 아니며 주문과 결제가 이루어지지 않습니다.",
+  demoNoticeShort: "데모용 가상 서비스 · 실제 판매 페이지가 아닙니다",
+  skip: "본문으로 건너뛰기",
+  menu: "메뉴",
+
+  navPackages: "패키지",
+  navProducts: "제품",
+  navSolutions: "파트너 솔루션",
+  navSell: "파트너 등록",
+
   loading: "불러오는 중입니다",
   loadFailed: "불러오지 못했습니다. 잠시 뒤 다시 시도해주세요.",
-  notFound: "상품을 찾을 수 없습니다.",
-  back: "목록으로",
-  videoTitle: "상품 소개 영상",
+  notFound: "찾을 수 없는 페이지입니다.",
+  backHome: "처음 화면으로",
+
+  // 랜딩
+  heroTitle: "Cloudflare 제품을 Use Case 패키지로 살펴보는 마켓플레이스",
+  heroLead: "보안, Zero Trust, 네트워크, 개발자 플랫폼 제품을 풀려는 문제 단위로 묶었습니다. 패키지마다 요청이 어떤 제품을 거치는지 보여줍니다.",
+  heroFact: (products: number, packages: number, categories: number) => `제품 ${products}개 · 패키지 ${packages}개 · ${categories}개 분야`,
+  seePackages: "패키지 보기",
+  seeProducts: "제품 둘러보기",
+  framePath: (id: string) => `packages / ${id}`,
+  liveHere: "이 사이트에 적용됨",
+
+  packagesTitle: "풀려는 문제에서 시작하는 패키지.",
+  packagesLead: "제품 이름을 몰라도 됩니다. 상황에 맞는 패키지를 고르면 필요한 제품 구성이 나옵니다.",
+  allPackages: (n: number) => `패키지 ${n}개 모두 보기`,
+  productCount: (n: number) => `제품 ${n}개`,
+
+  productsTitle: "네 분야의 Cloudflare 제품.",
+  productsLead: "제품마다 하는 일 세 가지와 공식 문서 링크를 정리했습니다.",
+  allProducts: (n: number) => `제품 ${n}개 모두 보기`,
+
+  builtTitle: "이 사이트가 곧 데모입니다.",
+  builtLead: "지금 보고 있는 화면도 Cloudflare 제품으로 동작합니다. 아래 제품은 이 사이트에 실제로 적용되어 있습니다.",
+
+  solutionsTitle: "파트너가 등록한 솔루션.",
+  solutionsLead: "이미지와 소개 영상을 올리면 R2에 저장되고, Images와 Stream이 화면에 맞게 변환해 보여줍니다.",
+  solutionsEmpty: "아직 등록된 솔루션이 없습니다. 파트너 등록에서 첫 솔루션을 올리면 여기에 나옵니다.",
+  allSolutions: "파트너 솔루션 모두 보기",
+  hasVideo: "영상",
+  virtualPrice: (n: number) => `월 ${n.toLocaleString("ko-KR")}원 (가상 가격)`,
+
+  closeTitle: "패키지부터 살펴보세요.",
+
+  // 패키지
+  packagesPageTitle: "Use Case 패키지",
+  packagesPageLead: "요청이 들어와서 어떤 제품을 거치는지 패키지마다 흐름으로 보여줍니다.",
+  fitLabel: "이런 경우에 맞습니다",
+  outcomesTitle: "이 구성으로 하게 되는 일",
+  includedTitle: "포함된 제품",
+  otherPackages: "다른 패키지",
+  hub: "Cloudflare 네트워크",
+
+  // 제품
+  productsPageTitle: "제품 카탈로그",
+  productsPageLead: "분야를 골라 제품을 살펴보세요.",
+  filterAll: "전체",
+  pointsTitle: "하는 일",
+  usedHereTitle: "이 사이트에서 쓰는 곳",
+  openDocs: "공식 문서 열기",
+  inPackages: "이 제품이 들어 있는 패키지",
+  inNoPackage: "이 제품이 들어 있는 패키지가 아직 없습니다.",
+
+  // 파트너 솔루션
+  solutionsPageTitle: "파트너 솔루션",
+  solutionsPageLead: "파트너가 등록한 가상의 솔루션입니다. 카드에 마우스를 올리면 소개 영상의 미리보기가 재생됩니다.",
+  back: "파트너 솔루션 목록",
+  videoTitle: "소개 영상",
   videoEncoding: "영상을 인코딩하고 있습니다. 잠시 뒤 새로고침하면 재생됩니다.",
   videoOriginal: "Stream에 등록되지 않아 원본 영상을 재생합니다.",
   videoBlocked: "이 영상은 현재 접속한 국가에서 재생할 수 없습니다.",
@@ -20,28 +80,35 @@ export const t = {
   allowedCountries: (codes: string[]) => `허용 국가 ${codes.join(", ")}`,
   viewerCountry: (code: string) => `접속 국가 ${code}`,
   tokenExpires: (at: Date) => `토큰 만료 ${at.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}`,
+
+  // 파트너 등록
+  sellTitle: "파트너 솔루션 등록",
+  sellHint: "이미지와 영상 원본은 R2에 저장되고, 영상은 Stream에도 등록됩니다. 등록한 내용은 데모용이며 실제로 판매되지 않습니다.",
+  sellLoginHint: "솔루션 등록은 파트너만 할 수 있습니다. Cloudflare Access로 로그인해주세요.",
+  sellLogin: "파트너로 로그인",
+  sellSignedInAs: (email: string) => `${email}(으)로 로그인했습니다.`,
+  fieldName: "솔루션 이름",
+  fieldPrice: "월 가격 (원, 가상)",
+  fieldImage: "대표 이미지",
+  fieldVideo: "소개 영상 (선택, MP4, 100MB 이하)",
   playbackTitle: "영상 재생 제한 (선택)",
   fieldSigned: "서명 토큰이 있어야만 재생",
   fieldCountries: "재생 허용 국가 (ISO 코드, 쉼표로 구분)",
   playbackHint: "국가를 지정하면 서명 재생이 함께 켜지고, 원본은 비공개 버킷에 저장됩니다.",
-  sellTitle: "상품 등록",
-  sellHint: "이미지와 영상 원본은 R2에 저장되고, 영상은 Stream에도 등록됩니다.",
-  sellLoginHint: "상품 등록은 판매자만 할 수 있습니다. Cloudflare Access로 로그인해주세요.",
-  sellLogin: "판매자 로그인",
-  sellSignedInAs: (email: string) => `${email}(으)로 로그인했습니다.`,
-  fieldName: "상품명",
-  fieldPrice: "가격 (원)",
-  fieldImage: "상품 이미지",
-  fieldVideo: "소개 영상 (선택, MP4, 100MB 이하)",
-  submit: "등록",
+  submit: "솔루션 등록",
   submitting: "올리는 중입니다",
   submitFailed: "등록하지 못했습니다",
-  won: (n: number) => `${n.toLocaleString("ko-KR")}원`,
+
+  // 푸터
+  footPackages: "패키지",
+  footCategories: "분야",
+  footDemo: "데모",
+  trademark: "Cloudflare와 제품 이름은 Cloudflare, Inc.의 상표입니다.",
 };
 
 export const errorText: Record<string, string> = {
-  invalid_fields: "상품명과 가격을 확인해주세요.",
-  image_required: "상품 이미지를 선택해주세요.",
+  invalid_fields: "솔루션 이름과 가격을 확인해주세요.",
+  image_required: "대표 이미지를 선택해주세요.",
   image_too_large: "이미지는 20MB 이하만 올릴 수 있습니다.",
   invalid_video: "영상 파일 형식을 확인해주세요.",
   invalid_countries: "국가는 KR, JP처럼 두 글자 코드로 적어주세요.",

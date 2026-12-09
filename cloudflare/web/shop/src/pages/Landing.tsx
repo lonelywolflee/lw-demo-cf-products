@@ -2,6 +2,7 @@ import { categories, findPackage, packages, products } from "../catalog.ts";
 import { listProducts } from "../api.ts";
 import { PackageCard, ProductCard, SolutionCard } from "../components/Cards.tsx";
 import { Flow } from "../components/Flow.tsx";
+import { packageFlows } from "../diagrams.ts";
 import { useLoad } from "../hooks.ts";
 import { t } from "../strings.ts";
 
@@ -39,7 +40,8 @@ export function Landing() {
             <div className="frame-body">
               <p className="frame-title">{featured.name}</p>
               <p className="frame-sub">{featured.summary}</p>
-              <Flow pkg={featured} marks />
+              <Flow rows={packageFlows[featured.id] ?? []} />
+              <p className="flow-note">{t.diagramNote}</p>
             </div>
           </a>
         </div>
@@ -51,7 +53,7 @@ export function Landing() {
             <h2>{t.packagesTitle}</h2>
             <p>{t.packagesLead}</p>
           </div>
-          <ul className="grid cols-4">
+          <ul className="grid cols-2">
             {packages.map((p) => (
               <li key={p.id}>
                 <PackageCard pkg={p} />

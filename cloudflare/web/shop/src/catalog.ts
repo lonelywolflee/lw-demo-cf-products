@@ -304,7 +304,7 @@ export const products: CatalogProduct[] = [
     id: "images",
     category: "developer-platform",
     name: "Images",
-    summary: "이미지를 저장하고, 요청하는 화면에 맞는 크기와 포맷으로 변환합니다.",
+    summary: "직접 저장한 이미지나 다른 곳에 둔 원본을, 요청하는 화면에 맞는 크기와 포맷으로 변환합니다.",
     points: [
       "URL 옵션으로 크기, 품질, 맞춤 방식을 정합니다",
       "브라우저가 지원하면 AVIF, WebP로 내보냅니다",
@@ -317,7 +317,7 @@ export const products: CatalogProduct[] = [
     id: "stream",
     category: "developer-platform",
     name: "Stream",
-    summary: "영상을 올리면 인코딩, 저장, 적응형 재생, 플레이어까지 처리합니다.",
+    summary: "영상을 올리거나 URL에서 가져오면 인코딩, 저장, 적응형 재생, 플레이어까지 처리합니다.",
     points: [
       "네트워크 상태에 맞는 화질로 재생합니다",
       "서명 토큰으로 재생을 허용할 대상을 제한합니다",
@@ -325,6 +325,19 @@ export const products: CatalogProduct[] = [
     ],
     docs: `${DOCS}/stream/`,
     usedHere: "솔루션 소개 영상의 재생",
+  },
+  {
+    id: "media-transformations",
+    category: "developer-platform",
+    name: "Media Transformations",
+    summary: "R2 같은 곳에 둔 영상을 복사하지 않고, URL 옵션만으로 짧은 클립과 썸네일로 변환합니다.",
+    points: [
+      "영상의 크기를 바꾸거나 구간을 잘라 MP4 클립으로 내보냅니다",
+      "원하는 시점의 프레임을 이미지로 뽑아 썸네일로 씁니다",
+      "입력은 100MB, 10분까지이고 클립은 60초까지 만듭니다",
+    ],
+    docs: `${DOCS}/stream/transform-videos/`,
+    usedHere: "솔루션 카드의 썸네일과 미리보기 클립",
   },
   {
     id: "d1",
@@ -418,7 +431,7 @@ export const packages: CatalogPackage[] = [
     name: "미디어 전송",
     summary: "이미지와 영상을 한 번 올리고, 화면마다 맞는 형태로 내보냅니다.",
     fit: "상품 이미지, 강의 영상, 사용자 업로드처럼 미디어가 많은 서비스",
-    products: ["r2", "images", "stream", "cache"],
+    products: ["r2", "images", "stream", "media-transformations", "cache"],
     outcomes: [
       "원본은 R2에 한 벌만 두고 egress 요금 없이 꺼냅니다",
       "이미지는 요청하는 화면의 크기와 포맷으로 변환됩니다",

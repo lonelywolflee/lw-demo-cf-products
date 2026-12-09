@@ -880,7 +880,7 @@ a.frame:hover {
 
 .built-list {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--dark-line);
 }
 .built-list a {
@@ -891,7 +891,7 @@ a.frame:hover {
   padding: 28px 20px 28px 0;
   border-bottom: 1px solid var(--dark-line);
 }
-.built-list li + li a {
+.built-list li:not(:nth-child(3n + 1)) a {
   padding-left: 20px;
   border-left: 1px solid var(--dark-line);
 }
@@ -1266,7 +1266,7 @@ a.frame:hover {
   .built-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .built-list li + li a {
+  .built-list li:not(:nth-child(3n + 1)) a {
     padding-left: 0;
     border-left: 0;
   }

@@ -13,7 +13,7 @@ export function Sell() {
     setError(undefined);
     try {
       const { product } = await registerProduct(new FormData(event.currentTarget));
-      window.location.hash = `/p/${product.id}`;
+      window.location.hash = `/solutions/${product.id}`;
     } catch (e) {
       const code = e instanceof Error ? e.message : "";
       setError(errorText[code] ?? t.submitFailed);
@@ -22,13 +22,13 @@ export function Sell() {
   }
 
   const session = useLoad(sellerSession, []);
-  if (session.state !== "ready") return <p className="muted">{t.loading}</p>;
+  if (session.state !== "ready") return <p className="page wrap muted">{t.loading}</p>;
   if (!session.data.signedIn) {
     return (
-      <section className="sell">
+      <section className="page wrap sell">
         <h1>{t.sellTitle}</h1>
-        <p className="muted">{t.sellLoginHint}</p>
-        <a className="button" href={SELLER_LOGIN_URL}>
+        <p className="lead">{t.sellLoginHint}</p>
+        <a className="button primary" href={SELLER_LOGIN_URL}>
           {t.sellLogin}
         </a>
       </section>
@@ -36,9 +36,9 @@ export function Sell() {
   }
 
   return (
-    <section className="sell">
+    <section className="page wrap sell">
       <h1>{t.sellTitle}</h1>
-      <p className="muted">{t.sellHint}</p>
+      <p className="lead">{t.sellHint}</p>
       {session.data.email && <p className="muted">{t.sellSignedInAs(session.data.email)}</p>}
       <form onSubmit={submit}>
         <label>
@@ -70,7 +70,7 @@ export function Sell() {
           <p className="muted">{t.playbackHint}</p>
         </fieldset>
         {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={busy}>
+        <button className="button primary" type="submit" disabled={busy}>
           {busy ? t.submitting : t.submit}
         </button>
       </form>

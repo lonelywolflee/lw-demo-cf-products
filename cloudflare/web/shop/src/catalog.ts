@@ -75,9 +75,9 @@ export const products: CatalogProduct[] = [
     name: "DDoS Protection",
     summary: "네트워크 계층과 HTTP 계층의 DDoS 공격을 자동으로 탐지하고 완화합니다.",
     points: [
-      "공격 트래픽을 Cloudflare 네트워크의 edge에서 걸러냅니다",
+      "공격 트래픽을 Cloudflare 네트워크의 edge에서 차단합니다",
       "관리형 규칙이 상시 동작하며 민감도와 동작을 조정할 수 있습니다",
-      "완화한 공격 트래픽에 따로 요금을 매기지 않습니다",
+      "공격 규모와 관계없이 추가 요금이 없습니다",
     ],
     docs: `${DOCS}/ddos-protection/`,
   },
@@ -133,7 +133,7 @@ export const products: CatalogProduct[] = [
     id: "load-balancing",
     category: "appsec-cdn",
     name: "Load Balancing",
-    summary: "여러 origin에 트래픽을 나누고, 장애가 난 origin을 자동으로 뺍니다.",
+    summary: "여러 origin에 트래픽을 분산하고, 장애가 난 origin을 자동으로 제외합니다.",
     points: [
       "health check로 origin 상태를 계속 확인합니다",
       "정상인 pool로 자동 전환(failover)합니다",
@@ -147,8 +147,8 @@ export const products: CatalogProduct[] = [
     name: "Waiting Room",
     summary: "트래픽이 몰릴 때 방문자를 가상 대기열에 세워 origin을 보호합니다.",
     points: [
-      "동시 접속자 수가 한도를 넘으면 대기 화면으로 보냅니다",
-      "예상 대기 시간을 보여주고 순서대로 들여보냅니다",
+      "동시 접속자 수가 한도를 넘으면 대기열 화면을 보여줍니다",
+      "예상 대기 시간을 보여주고 순서대로 입장시킵니다",
       "세일, 티켓 오픈 같은 이벤트 시간에 맞춰 예약합니다",
     ],
     docs: `${DOCS}/waiting-room/`,
@@ -157,7 +157,7 @@ export const products: CatalogProduct[] = [
     id: "access",
     category: "sase-ztna",
     name: "Access",
-    summary: "사내 앱 앞에서 신원을 확인하고, 정책에 맞는 사람만 들여보냅니다.",
+    summary: "사내 앱 앞에서 신원을 확인하고, 정책을 충족한 사용자만 접속시킵니다.",
     points: [
       "앱마다 이메일, 그룹, 국가, 기기 상태 기준의 정책을 둡니다",
       "기존 IdP와 연동하거나 일회용 PIN으로 로그인합니다",
@@ -172,7 +172,7 @@ export const products: CatalogProduct[] = [
     name: "Cloudflare Tunnel",
     summary: "인바운드 포트를 열지 않고 사설 네트워크의 앱을 Cloudflare에 연결합니다.",
     points: [
-      "cloudflared가 안에서 밖으로 연결을 맺습니다",
+      "cloudflared가 아웃바운드 연결만 맺습니다",
       "공인 IP와 방화벽 예외 없이 앱을 공개하거나 Access 뒤에 둡니다",
       "HTTP 외에 SSH, RDP 같은 프로토콜도 연결합니다",
     ],
@@ -185,7 +185,7 @@ export const products: CatalogProduct[] = [
     summary: "직원이 인터넷으로 나가는 트래픽을 DNS, 네트워크, HTTP 단계에서 검사합니다.",
     points: [
       "악성, 피싱 도메인과 정책에 어긋나는 범주를 차단합니다",
-      "HTTP 요청을 열어 보고 업로드와 다운로드를 통제합니다",
+      "HTTPS 트래픽을 복호화해 업로드와 다운로드를 통제합니다",
       "사용자와 기기별 활동 로그를 남깁니다",
     ],
     docs: `${DOCS}/cloudflare-one/`,
@@ -206,7 +206,7 @@ export const products: CatalogProduct[] = [
     id: "dlp",
     category: "sase-ztna",
     name: "Data Loss Prevention",
-    summary: "트래픽에서 민감한 데이터를 찾아 밖으로 나가는 것을 막습니다.",
+    summary: "트래픽에서 민감한 데이터를 탐지해 외부 유출을 막습니다.",
     points: [
       "카드 번호, 주민번호 같은 패턴을 프로필로 정의합니다",
       "Gateway의 HTTP 정책에서 업로드와 다운로드를 검사합니다",
@@ -257,7 +257,7 @@ export const products: CatalogProduct[] = [
     summary: "자체 IP 대역 전체를 네트워크 계층 DDoS로부터 보호합니다.",
     points: [
       "IP prefix를 Cloudflare가 BGP로 광고합니다",
-      "공격 트래픽을 걸러낸 뒤 터널이나 전용 회선으로 전달합니다",
+      "공격 트래픽을 차단한 뒤 터널이나 전용 회선으로 전달합니다",
       "웹이 아닌 모든 IP 서비스를 대상으로 합니다",
     ],
     docs: `${DOCS}/magic-transit/`,
@@ -266,7 +266,7 @@ export const products: CatalogProduct[] = [
     id: "magic-wan",
     category: "network",
     name: "Magic WAN",
-    summary: "본사, 지사, 데이터센터, 클라우드를 Cloudflare 네트워크로 잇습니다.",
+    summary: "본사, 지사, 데이터센터, 클라우드를 Cloudflare 네트워크로 연결합니다.",
     points: [
       "IPsec, GRE 터널이나 전용 회선으로 각 거점을 연결합니다",
       "거점 사이의 트래픽에 같은 보안 정책을 적용합니다",
@@ -346,7 +346,7 @@ export const products: CatalogProduct[] = [
     summary: "Workers에서 바로 쓰는 서버리스 SQL 데이터베이스입니다.",
     points: [
       "SQLite 문법으로 질의합니다",
-      "용량 계획 없이 데이터베이스를 만듭니다",
+      "서버 프로비저닝 없이 데이터베이스를 만듭니다",
       "특정 시점으로 되돌리는 Time Travel을 지원합니다",
     ],
     docs: `${DOCS}/d1/`,
@@ -379,7 +379,7 @@ export const products: CatalogProduct[] = [
     id: "queues",
     category: "developer-platform",
     name: "Queues",
-    summary: "작업을 메시지로 넘겨 요청과 분리해서 처리합니다.",
+    summary: "작업을 메시지로 전달해 요청 처리와 분리합니다.",
     points: [
       "Worker가 메시지를 보내고 다른 Worker가 묶음으로 받습니다",
       "실패한 메시지를 다시 시도합니다",
@@ -395,7 +395,7 @@ export const products: CatalogProduct[] = [
     points: [
       "텍스트 생성, 임베딩, 이미지, 음성 모델을 고릅니다",
       "Worker에서 바인딩으로 호출합니다",
-      "GPU를 직접 운영하지 않고 쓴 만큼만 냅니다",
+      "GPU를 직접 운영하지 않고 사용량만큼 과금됩니다",
     ],
     docs: `${DOCS}/workers-ai/`,
   },
@@ -415,7 +415,7 @@ export const products: CatalogProduct[] = [
     id: "vectorize",
     category: "developer-platform",
     name: "Vectorize",
-    summary: "임베딩을 저장하고 비슷한 것을 찾는 벡터 데이터베이스입니다.",
+    summary: "임베딩을 저장하고 유사도로 검색하는 벡터 데이터베이스입니다.",
     points: [
       "의미 기반 검색과 추천을 만듭니다",
       "Workers AI의 임베딩 모델과 함께 씁니다",
@@ -433,7 +433,7 @@ export const packages: CatalogPackage[] = [
     fit: "상품 이미지, 강의 영상, 사용자 업로드처럼 미디어가 많은 서비스",
     products: ["r2", "images", "stream", "media-transformations", "cache"],
     outcomes: [
-      "원본은 R2에 한 벌만 두고 egress 요금 없이 꺼냅니다",
+      "원본은 R2에 하나만 두고 egress 요금 없이 제공합니다",
       "이미지는 요청하는 화면의 크기와 포맷으로 변환됩니다",
       "영상은 인코딩되어 네트워크 상태에 맞는 화질로 재생됩니다",
     ],
@@ -441,7 +441,7 @@ export const packages: CatalogPackage[] = [
   {
     id: "web-app-protection",
     name: "웹 애플리케이션 보호",
-    summary: "웹 사이트 앞에서 공격, 봇, 남용을 걸러냅니다.",
+    summary: "웹 사이트 앞에서 공격, 봇, 과도한 요청을 차단합니다.",
     fit: "로그인과 결제가 있는 공개 웹 서비스",
     products: ["waf", "ddos-protection", "bot-management", "rate-limiting", "turnstile"],
     outcomes: [
@@ -457,7 +457,7 @@ export const packages: CatalogPackage[] = [
     fit: "모바일 앱과 파트너에게 API를 제공하는 서비스",
     products: ["api-shield", "waf", "rate-limiting", "bot-management"],
     outcomes: [
-      "문서에 없는 엔드포인트를 트래픽에서 찾아냅니다",
+      "문서화되지 않은 엔드포인트를 트래픽에서 탐지합니다",
       "스키마에 맞지 않는 요청을 차단합니다",
       "클라이언트별 호출량을 제한합니다",
     ],
@@ -507,17 +507,17 @@ export const packages: CatalogPackage[] = [
     outcomes: [
       "정적 화면과 API를 하나의 Worker로 배포합니다",
       "관계형 데이터는 D1에, 설정과 세션은 KV에 둡니다",
-      "오래 걸리는 작업은 Queues로 넘겨 응답과 분리합니다",
+      "오래 걸리는 작업은 Queues로 전달해 응답과 분리합니다",
     ],
   },
   {
     id: "network-protection",
     name: "네트워크 보호와 연결",
-    summary: "웹이 아닌 서비스와 IP 대역 전체를 보호하고, 거점을 하나의 네트워크로 잇습니다.",
+    summary: "웹이 아닌 서비스와 IP 대역 전체를 보호하고, 거점을 하나의 네트워크로 연결합니다.",
     fit: "자체 IP 대역, 데이터센터, 여러 지사를 운영하는 조직",
     products: ["magic-transit", "magic-wan", "spectrum", "dns"],
     outcomes: [
-      "네트워크 계층 DDoS를 Cloudflare에서 걸러낸 뒤 전달받습니다",
+      "네트워크 계층 DDoS를 Cloudflare에서 차단한 뒤 전달받습니다",
       "TCP, UDP 서비스의 origin IP를 숨깁니다",
       "지사와 데이터센터 사이의 트래픽을 Cloudflare 네트워크로 보냅니다",
     ],

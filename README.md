@@ -2,7 +2,7 @@
 
 # Cloudflare 제품 데모
 
-**가상의 쇼핑몰 하나에 Cloudflare 제품을 실제로 적용하고, 공격과 방어, 지표를 한 흐름으로 보여주는 데모**
+**가상의 SaaS 마켓플레이스에 Cloudflare 제품을 실제로 적용하고, 공격과 방어, 지표를 한 흐름으로 보여주는 데모**
 
 ![Workers](https://img.shields.io/badge/Cloudflare-Workers-F6821F?logo=cloudflare&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -11,7 +11,7 @@
 ![Terraform](https://img.shields.io/badge/Terraform-cloudflare%20v5-844FBA?logo=terraform&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-workspace-F69220?logo=pnpm&logoColor=white)
 
-[쇼핑몰](https://cf-demo-shop.lonelywolf.pro) · [데모 콘솔](https://cf-demo-console.lonelywolf.pro) · [기획 문서](plan/README.md)
+[마켓플레이스](https://cf-demo-shop.lonelywolf.pro) · [데모 콘솔](https://cf-demo-console.lonelywolf.pro) · [기획 문서](plan/README.md)
 
 </div>
 
@@ -30,7 +30,7 @@
 
 데모는 세 가지 화면으로 이루어집니다.
 
-- **shop**: 가상의 쇼핑몰 Lumen Market. Cloudflare가 보호하고 가속하는 대상입니다.
+- **shop**: 가상의 SaaS 마켓플레이스 CF SaaS Marketplace. 실제 Cloudflare 제품과 Use Case 패키지를 전시하며, Cloudflare가 보호하고 가속하는 대상입니다. 실제 판매 페이지가 아닙니다.
 - **console**: 발표자가 고객에게 보여주는 화면. feature마다 설명, 실시간 지표 패널, Cloudflare dashboard 링크가 있습니다.
 - **attacker**: 발표자의 로컬에서 실행하는 가상 공격 도구입니다. (예정)
 
@@ -62,12 +62,12 @@ flowchart LR
 
 ### 미디어 시나리오
 
-판매자가 상품을 등록하는 흐름 하나로 네 제품을 차례로 보여줍니다.
+파트너가 솔루션을 등록하는 흐름 하나로 네 제품을 차례로 보여줍니다.
 
-1. **업로드 (R2)**: 상품 이미지와 소개 영상을 Presigned URL로 R2에 직접 올립니다.
+1. **업로드 (R2)**: 솔루션 이미지와 소개 영상을 Presigned URL로 R2에 직접 올립니다.
 2. **이미지 변환 (Images)**: 목록과 상세 화면이 같은 원본을 서로 다른 크기와 포맷으로 받습니다.
 3. **영상 재생 (Stream)**: 영상이 인코딩되어 네트워크 상태에 맞는 화질로 재생됩니다. 서명 재생이나 허용 국가를 지정하면 조건이 맞을 때만 재생 토큰을 발급합니다.
-4. **영상 변환 (Media Transformations)**: 상품 카드의 썸네일과 마우스를 올렸을 때의 미리보기 클립을 원본에서 바로 만듭니다.
+4. **영상 변환 (Media Transformations)**: 솔루션 카드의 썸네일과 마우스를 올렸을 때의 미리보기 클립을 원본에서 바로 만듭니다.
 
 ## 시작하기
 
@@ -142,10 +142,10 @@ pnpm deploy:console
 ```
 cloudflare/
 ├─ web/
-│  ├─ shop/                  쇼핑몰 UI
+│  ├─ shop/                  마켓플레이스 UI
 │  └─ console/               데모 콘솔 UI
 ├─ backend/
-│  ├─ shop-api/              쇼핑몰 API. shop UI와 하나의 Worker로 묶입니다
+│  ├─ shop-api/              마켓플레이스 API. shop UI와 하나의 Worker로 묶입니다
 │  └─ console-api/           지표와 feature 메타데이터. console UI와 묶입니다
 ├─ shared/                   web과 backend가 함께 쓰는 코드
 └─ infra/

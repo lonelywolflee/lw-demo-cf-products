@@ -1,0 +1,157 @@
+import { useState } from "react";
+import { formatBytes, getStreamAnalytics, getVideos, type VideoSummary } from "../api.ts";
+import { useLoad } from "../hooks.ts";
+import { t } from "../strings.ts";
+
+/** developer-platform/stream */
+export function StreamPanel({ refreshKey }: { refreshKey: number }) {
+  const videos = useLoad(getVideos, [refreshKey]);
+  const [id, setId] = useState<string>();
+  return (
+    <>
+      {videos.state === "loading" && <p className="muted">{t.loading}</p>}
+      {videos.state === "error" && <p className="error">{t.streamUnavailable}</p>}
+      {videos.state === "ready" && videos.data.length === 0 && <p className="muted">{t.streamEmpty}</p>}
+      {videos.state === "ready" && videos.data.length > 0 && <Videos videos={videos.data} id={id} setId={setId} />}
+      {videos.state === "ready" && <Analytics refreshKey={refreshKey} names={new Map(videos.data.map((v) => [v.id, v.name ?? v.id]))} />}
+      <Versus />
+    </>
+  );
+}
+
+function Videos({ videos, id, setId }: { videos: VideoSummary[]; id: string | undefined; setId: (id: string) => void }) {
+  const selected = videos.find((v) => v.id === id) ?? videos[0]!;
+
+  return (
+    <div className="stream">
+      <ul className="video-list">
+        {videos.map((v) => (
+          <li key={v.id}>
+            <button type="button" aria-pressed={v.id === selected.id} onClick={() => setId(v.id)}>
+              <span>
+                {v.name ?? v.id}
+                {v.signed && <span className="tag private">{t.streamSigned}</span>}
+              </span>
+              <span className={`state ${v.ready ? "ok" : ""}`}>{stateLabel(v)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div>
+        <div className="player">
+          {selected.ready && selected.iframeUrl ? (
+            <iframe
+              key={selected.id}
+              src={selected.iframeUrl}
+              title={selected.name ?? selected.id}
+              allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+              allowFullScreen
+            />
+          ) : (
+            <p className="notice">{selected.iframeUrl ? stateLabel(selected) : t.streamNoPlayer}</p>
+          )}
+        </div>
+        <dl className="stats">
+          <div>
+            <dt>{t.streamState}</dt>
+            <dd>{stateLabel(selected)}</dd>
+          </div>
+          <div>
+            <dt>{t.streamAccess}</dt>
+            <dd>{selected.signed ? t.streamAccessSigned : t.streamAccessPublic}</dd>
+          </div>
+          <div>
+            <dt>{t.streamDuration}</dt>
+            <dd>{selected.duration > 0 ? t.seconds(Math.round(selected.duration)) : t.streamUnknown}</dd>
+          </div>
+          <div>
+            <dt>{t.streamInput}</dt>
+            <dd>{selected.input.width > 0 ? `${selected.input.width}×${selected.input.height}` : t.streamUnknown}</dd>
+          </div>
+          <div>
+            <dt>{t.r2Size}</dt>
+            <dd>{formatBytes(selected.sizeBytes)}</dd>
+          </div>
+          <div>
+            <dt>{t.streamRenditions}</dt>
+            <dd>{selected.renditions.length > 0 ? selected.renditions.join(" · ") : t.streamUnknown}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+/** 국가별 뷰어와 인기 콘텐츠 (GraphQL Analytics API) */
+function Analytics({ refreshKey, names }: { refreshKey: number; names: Map<string, string> }) {
+  const analytics = useLoad(getStreamAnalytics, [refreshKey]);
+  if (analytics.state !== "ready") return null;
+  const data = analytics.data;
+  if (!data.available) {
+    return <p className="note section">{data.reason === "not_configured" ? t.streamAnalyticsOff : t.streamAnalyticsFailed}</p>;
+  }
+  return (
+    <section className="section">
+      <h2>{t.streamAnalyticsTitle(data.days)}</h2>
+      {data.byCountry.length === 0 ? (
+        <p className="muted">{t.streamAnalyticsEmpty}</p>
+      ) : (
+        <div className="compare">
+          <Bars title={t.streamByCountry} rows={data.byCountry.map((r) => ({ label: r.country, minutes: r.minutes }))} />
+          <Bars title={t.streamByVideo} rows={data.byVideo.map((r) => ({ label: names.get(r.id) ?? r.id, minutes: r.minutes }))} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Bars({ title, rows }: { title: string; rows: { label: string; minutes: number }[] }) {
+  const max = Math.max(...rows.map((r) => r.minutes), 0.001);
+  return (
+    <div>
+      <h3>{title}</h3>
+      <ul className="bars">
+        {rows.map((r) => (
+          <li key={r.label}>
+            <span className="bar-label">{r.label}</span>
+            <span className="bar-track">
+              <span className="bar" style={{ width: `${(r.minutes / max) * 100}%` }} />
+            </span>
+            <span className="num">{t.streamMinutes(r.minutes)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Stream과 R2의 역할 구분 */
+function Versus() {
+  return (
+    <section className="section">
+      <h2>{t.vsTitle}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>{t.vsAspect}</th>
+            <th>Stream</th>
+            <th>R2</th>
+          </tr>
+        </thead>
+        <tbody>
+          {t.vsRows.map(([aspect, stream, r2]) => (
+            <tr key={aspect}>
+              <th scope="row">{aspect}</th>
+              <td>{stream}</td>
+              <td>{r2}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function stateLabel(v: VideoSummary): string {
+  return v.pctComplete && !v.ready ? `${v.state} ${Math.round(Number(v.pctComplete))}%` : v.state;
+}

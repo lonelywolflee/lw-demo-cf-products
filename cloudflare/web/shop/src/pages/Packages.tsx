@@ -1,6 +1,7 @@
 import { findPackage, packages, productsOf } from "../catalog.ts";
 import { PackageCard, ProductCard } from "../components/Cards.tsx";
 import { Flow } from "../components/Flow.tsx";
+import { packageFlows } from "../diagrams.ts";
 import { NotFound } from "../components/Layout.tsx";
 import { t } from "../strings.ts";
 
@@ -11,7 +12,7 @@ export function Packages() {
         <h1>{t.packagesPageTitle}</h1>
         <p className="lead">{t.packagesPageLead}</p>
       </div>
-      <ul className="grid cols-4">
+      <ul className="grid cols-2">
         {packages.map((p) => (
           <li key={p.id}>
             <PackageCard pkg={p} />
@@ -30,7 +31,7 @@ export function PackageDetail({ id }: { id: string }) {
       <a className="back" href="#/packages">
         {t.packagesPageTitle}
       </a>
-      <div className="detail-grid">
+      <div className="detail-stack">
         <div className="page-head">
           <h1>{pkg.name}</h1>
           <p className="lead">{pkg.summary}</p>
@@ -49,7 +50,8 @@ export function PackageDetail({ id }: { id: string }) {
             <span className="frame-path">{t.framePath(pkg.id)}</span>
           </div>
           <div className="frame-body">
-            <Flow pkg={pkg} marks />
+            <Flow rows={packageFlows[pkg.id] ?? []} marks />
+            <p className="flow-note">{t.diagramNote}</p>
           </div>
         </div>
       </div>
@@ -76,10 +78,10 @@ export function PackageDetail({ id }: { id: string }) {
 
       <section className="block">
         <h2>{t.otherPackages}</h2>
-        <ul className="grid cols-4">
+        <ul className="grid cols-2">
           {packages
             .filter((p) => p.id !== pkg.id)
-            .slice(0, 4)
+            .slice(0, 2)
             .map((p) => (
               <li key={p.id}>
                 <PackageCard pkg={p} />

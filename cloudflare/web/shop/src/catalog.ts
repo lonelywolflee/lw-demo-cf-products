@@ -29,9 +29,7 @@ export type CatalogPackage = {
   summary: string;
   /** 어떤 상황에 맞는지 */
   fit: string;
-  /** 흐름도의 왼쪽: 무엇이 들어오는지 */
-  input: string;
-  /** 흐름도의 오른쪽 갈래와 포함 제품. 제품 id의 순서가 곧 표시 순서다 */
+  /** 포함 제품. 제품 id의 순서가 곧 표시 순서다. 요청 경로는 diagrams.ts에 있다 */
   products: string[];
   /** 이 구성으로 하게 되는 일 */
   outcomes: [string, string, string];
@@ -420,7 +418,6 @@ export const packages: CatalogPackage[] = [
     name: "미디어 전송",
     summary: "이미지와 영상을 한 번 올리고, 화면마다 맞는 형태로 내보냅니다.",
     fit: "상품 이미지, 강의 영상, 사용자 업로드처럼 미디어가 많은 서비스",
-    input: "원본 이미지와 영상",
     products: ["r2", "images", "stream", "cache"],
     outcomes: [
       "원본은 R2에 한 벌만 두고 egress 요금 없이 꺼냅니다",
@@ -433,7 +430,6 @@ export const packages: CatalogPackage[] = [
     name: "웹 애플리케이션 보호",
     summary: "웹 사이트 앞에서 공격, 봇, 남용을 걸러냅니다.",
     fit: "로그인과 결제가 있는 공개 웹 서비스",
-    input: "방문자와 공격 트래픽",
     products: ["waf", "ddos-protection", "bot-management", "rate-limiting", "turnstile"],
     outcomes: [
       "SQL injection, XSS 요청이 origin에 닿기 전에 차단됩니다",
@@ -446,7 +442,6 @@ export const packages: CatalogPackage[] = [
     name: "API 보호",
     summary: "어떤 API가 열려 있는지 파악하고, 약속된 형식의 요청만 받습니다.",
     fit: "모바일 앱과 파트너에게 API를 제공하는 서비스",
-    input: "앱과 파트너의 API 호출",
     products: ["api-shield", "waf", "rate-limiting", "bot-management"],
     outcomes: [
       "문서에 없는 엔드포인트를 트래픽에서 찾아냅니다",
@@ -459,7 +454,6 @@ export const packages: CatalogPackage[] = [
     name: "Zero Trust 원격 접속",
     summary: "VPN 없이, 확인된 사람과 기기만 사내 앱에 연결합니다.",
     fit: "재택과 외부 협력사가 사내 시스템에 접속하는 조직",
-    input: "직원과 협력사의 접속",
     products: ["access", "tunnel", "gateway", "browser-isolation"],
     outcomes: [
       "앱마다 누가 들어올 수 있는지 정책으로 정합니다",
@@ -472,7 +466,6 @@ export const packages: CatalogPackage[] = [
     name: "글로벌 성능과 가용성",
     summary: "어느 지역에서든 빠르게 응답하고, origin 장애에도 서비스를 이어갑니다.",
     fit: "여러 지역에 사용자가 있거나 이벤트 트래픽이 몰리는 서비스",
-    input: "전 세계 방문자의 요청",
     products: ["cache", "load-balancing", "argo-smart-routing", "waiting-room", "dns"],
     outcomes: [
       "콘텐츠를 방문자와 가까운 edge에서 응답합니다",
@@ -485,7 +478,6 @@ export const packages: CatalogPackage[] = [
     name: "AI 애플리케이션",
     summary: "모델 실행, 검색, 관측까지 AI 기능에 필요한 것을 서버 없이 구성합니다.",
     fit: "검색, 요약, 챗봇 같은 AI 기능을 서비스에 넣으려는 팀",
-    input: "사용자의 질문과 문서",
     products: ["workers", "workers-ai", "vectorize", "ai-gateway"],
     outcomes: [
       "GPU를 운영하지 않고 모델을 호출합니다",
@@ -498,7 +490,6 @@ export const packages: CatalogPackage[] = [
     name: "서버리스 풀스택",
     summary: "화면, API, 데이터베이스, 비동기 작업을 서버 없이 한 플랫폼에 올립니다.",
     fit: "인프라 운영 없이 새 서비스를 빠르게 내놓으려는 팀",
-    input: "사용자의 요청",
     products: ["workers", "d1", "kv", "durable-objects", "queues"],
     outcomes: [
       "정적 화면과 API를 하나의 Worker로 배포합니다",
@@ -511,7 +502,6 @@ export const packages: CatalogPackage[] = [
     name: "네트워크 보호와 연결",
     summary: "웹이 아닌 서비스와 IP 대역 전체를 보호하고, 거점을 하나의 네트워크로 잇습니다.",
     fit: "자체 IP 대역, 데이터센터, 여러 지사를 운영하는 조직",
-    input: "IP 대역으로 들어오는 트래픽",
     products: ["magic-transit", "magic-wan", "spectrum", "dns"],
     outcomes: [
       "네트워크 계층 DDoS를 Cloudflare에서 걸러낸 뒤 전달받습니다",

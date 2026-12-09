@@ -39,7 +39,7 @@ const row = (label: string | undefined, ...steps: FlowStep[]): FlowRow => ({ lab
 export const packageFlows: Record<string, FlowRow[]> = {
   "media-delivery": [
     row("업로드", out("파트너|이미지와 영상 원본"), cfOne(["r2", "원본 저장"]), cfOne(["stream", "영상을 복사해 인코딩, 저장"])),
-    row("이미지 조회", out("방문자"), cf(["cache", "변환 결과를 edge에 저장"]), cf(["images", "화면에 맞게 변환"]), cf(["r2", "원본 이미지"])),
+    row("이미지 조회", out("방문자"), cf(["cache", "변환 결과를 edge에 캐시"]), cf(["images", "화면에 맞게 변환"]), cf(["r2", "원본 이미지"])),
     row("영상 재생", out("방문자"), cf(["stream", "저장한 영상을 화질에 맞춰 전송"])),
     row("영상 미리보기", out("방문자"), cf(["media-transformations", "썸네일과 짧은 클립 생성"]), cf(["r2", "원본 영상"])),
   ],
@@ -49,39 +49,39 @@ export const packageFlows: Record<string, FlowRow[]> = {
       out("방문자", "공격자와 봇"),
       cf(["ddos-protection", "대량 공격 완화"]),
       cf(["bot-management", "봇 점수 계산"]),
-      cf(["waf", "공격 요청과 점수 낮은 요청 차단"], ["rate-limiting", "과도한 요청 제한"]),
+      cf(["waf", "공격 요청, 봇 점수 낮은 요청 차단"], ["rate-limiting", "과도한 요청 제한"]),
       out("origin|웹 서버"),
     ),
-    row("가입, 로그인 폼", out("방문자|폼을 연다"), cf(["turnstile", "사람인지 확인하고 토큰 발급"])),
+    row("가입, 로그인 폼", out("방문자|폼 접속"), cf(["turnstile", "사람인지 확인하고 토큰 발급"])),
     row("폼 제출 검증", out("origin|받은 토큰 확인"), cf(["turnstile", "토큰 검증 API"])),
   ],
   "api-protection": [
     row(
       "API 호출",
       out("모바일 앱", "파트너 시스템"),
-      cf(["api-shield", "엔드포인트 파악, 스키마 검증"]),
+      cf(["api-shield", "엔드포인트 탐지, 스키마 검증"]),
       cf(["waf", "공격 요청 차단"], ["rate-limiting", "호출량 제한"], ["bot-management", "자동화 호출 구분"]),
       out("origin|API 서버"),
     ),
   ],
   "zero-trust-access": [
-    row("사내 앱 접속", out("직원", "협력사"), cf(["access", "신원과 정책 확인"]), cf(["tunnel", "바깥으로 여는 연결"]), out("사내 앱|공개 IP 없음")),
+    row("사내 앱 접속", out("직원", "협력사"), cf(["access", "신원과 정책 확인"]), cf(["tunnel", "아웃바운드 연결로 전달"]), out("사내 앱|공개 IP 없음")),
     row("인터넷 사용", out("직원 기기"), cf(["gateway", "DNS와 HTTP 검사"]), cf(["browser-isolation", "원격 브라우저에서 실행"]), out("인터넷")),
   ],
   "global-performance": [
-    row("이름 조회", out("방문자"), cf(["dns", "도메인의 주소 응답"])),
+    row("DNS 조회", out("방문자"), cf(["dns", "도메인의 IP 주소 응답"])),
     row(
       "웹 요청",
       out("방문자"),
-      cf(["waiting-room", "정원을 넘으면 대기"]),
-      cf(["cache", "저장된 응답은 바로 반환"]),
+      cf(["waiting-room", "허용 인원을 넘으면 대기"]),
+      cf(["cache", "캐시된 응답은 바로 반환"]),
       cf(["load-balancing", "정상 origin 선택"], ["argo-smart-routing", "빠른 경로 선택"]),
       out("origin A", "origin B"),
     ),
   ],
   "ai-application": [
     row("문서 색인", out("문서"), cfOne(["workers-ai", "임베딩 생성"]), cfOne(["vectorize", "벡터 저장"])),
-    row("관련 문서 검색", out("사용자|질문"), cf(["workers", "앱 코드 실행"]), cf(["vectorize", "뜻이 가까운 문서 반환"])),
+    row("관련 문서 검색", out("사용자|질문"), cf(["workers", "앱 코드 실행"]), cf(["vectorize", "의미가 유사한 문서 반환"])),
     row("답변 생성", cf(["workers", "질문과 문서 전달"]), cf(["ai-gateway", "캐시, 로그, 속도 제한"]), cf(["workers-ai", "모델 추론"])),
   ],
   "serverless-fullstack": [
@@ -93,10 +93,10 @@ export const packageFlows: Record<string, FlowRow[]> = {
     ),
   ],
   "network-protection": [
-    row("IP 대역 보호", out("인터넷 트래픽"), cfOne(["magic-transit", "IP 대역 광고, 공격 제거"]), outOne("데이터센터|터널로 받고 응답은 직접 반환")),
+    row("IP 대역 보호", out("인터넷 트래픽"), cfOne(["magic-transit", "BGP로 IP 대역 광고, 공격 차단"]), outOne("데이터센터|터널로 받고 응답은 직접 반환")),
     row("거점 연결", out("지사"), cf(["magic-wan", "거점 사이 라우팅"]), out("데이터센터", "클라우드 VPC")),
     row("TCP, UDP 서비스", out("클라이언트"), cf(["spectrum", "프록시, origin IP 숨김"]), out("origin|게임, 메일 서버")),
-    row("이름 조회", out("클라이언트"), cf(["dns", "도메인의 주소 응답"])),
+    row("DNS 조회", out("클라이언트"), cf(["dns", "도메인의 IP 주소 응답"])),
   ],
 };
 
@@ -114,14 +114,14 @@ export const productUseCases: Record<string, UseCase> = {
     rows: [row(undefined, out("방문자", "공격 트래픽"), cf(["ddos-protection", "공격 패턴을 탐지해 자동 완화"]), out("origin|정상 요청만 도착"))],
   },
   "bot-management": {
-    title: "가격 정보를 긁어가는 스크래퍼 구분",
+    title: "가격 정보를 수집하는 스크래퍼 탐지",
     rows: [row(undefined, out("사람", "자동화 봇"), cf(["bot-management", "요청마다 봇 점수"]), cf(["waf", "점수로 차단, 챌린지"]), out("origin"))],
   },
   turnstile: {
     title: "CAPTCHA 없이 가입 폼의 자동 제출 방지",
     rows: [
-      row("토큰 발급", out("방문자|폼을 연다"), cf(["turnstile", "위젯이 토큰 발급"])),
-      row("폼 제출", out("방문자|폼과 토큰 제출"), out("내 서버|통과하면 처리"), cf(["turnstile", "토큰 검증 API"])),
+      row("토큰 발급", out("방문자|폼 접속"), cf(["turnstile", "위젯이 토큰 발급"])),
+      row("폼 제출", out("방문자|폼과 토큰 제출"), out("내 서버|검증 통과 시 처리"), cf(["turnstile", "토큰 검증 API"])),
     ],
   },
   "api-shield": {
@@ -130,15 +130,15 @@ export const productUseCases: Record<string, UseCase> = {
   },
   cache: {
     title: "정적 콘텐츠를 방문자 가까이에서 응답",
-    rows: [row(undefined, out("방문자"), cf(["cache", "저장된 응답은 바로 반환"]), out("origin|저장된 것이 없을 때만 조회"))],
+    rows: [row(undefined, out("방문자"), cf(["cache", "캐시된 응답은 바로 반환"]), out("origin|캐시에 없을 때만 요청"))],
   },
   "load-balancing": {
     title: "origin 장애 때 다른 origin으로 전환",
     rows: [row(undefined, out("방문자"), cf(["load-balancing", "상태 확인 후 정상 origin 선택"]), out("origin A|장애", "origin B|정상"))],
   },
   "waiting-room": {
-    title: "티켓 오픈처럼 접속이 몰리는 순간",
-    rows: [row(undefined, out("몰려드는 방문자"), cf(["waiting-room", "정원을 넘으면 대기열 화면"]), out("origin|정해진 인원만 입장"))],
+    title: "티켓 오픈처럼 접속이 몰리는 시간대",
+    rows: [row(undefined, out("동시 접속 방문자"), cf(["waiting-room", "허용 인원을 넘으면 대기열 화면"]), out("origin|허용 인원만 입장"))],
   },
   access: {
     title: "VPN 없이 사내 관리 도구에 로그인",
@@ -147,8 +147,8 @@ export const productUseCases: Record<string, UseCase> = {
   tunnel: {
     title: "공개 IP 없이 사내 앱을 Cloudflare에 연결",
     rows: [
-      row("연결 만들기", out("cloudflared|사내에서 실행"), cfOne(["tunnel", "안에서 바깥으로 연결 유지"])),
-      row("요청 전달", out("사용자"), cf(["tunnel", "만들어 둔 연결로 전달"]), out("cloudflared"), out("사내 앱|인바운드 포트 닫힘")),
+      row("터널 연결", out("cloudflared|사내에서 실행"), cfOne(["tunnel", "아웃바운드 연결 유지"])),
+      row("요청 전달", out("사용자"), cf(["tunnel", "유지 중인 연결로 전달"]), out("cloudflared"), out("사내 앱|인바운드 포트 닫힘")),
     ],
   },
   gateway: {
@@ -156,16 +156,16 @@ export const productUseCases: Record<string, UseCase> = {
     rows: [row(undefined, out("직원 기기"), cf(["gateway", "DNS, 네트워크, HTTP 정책 검사"]), out("인터넷|허용된 곳만"))],
   },
   "browser-isolation": {
-    title: "위험할 수 있는 사이트를 원격에서 열기",
-    rows: [row(undefined, out("직원|화면만 전달받음"), cf(["browser-isolation", "원격 브라우저가 페이지 실행"]), out("웹 사이트"))],
+    title: "신뢰할 수 없는 사이트를 격리해서 열기",
+    rows: [row(undefined, out("직원|화면만 전달받음"), cf(["browser-isolation", "원격 브라우저에서 페이지 실행"]), out("웹 사이트"))],
   },
   dlp: {
-    title: "고객 정보가 외부 서비스로 올라가는 것 차단",
+    title: "고객 정보의 외부 서비스 업로드 차단",
     rows: [row(undefined, out("직원|파일 업로드"), cf(["gateway", "HTTP 본문을 열어 DLP 프로필 적용"], ["dlp", "민감한 데이터 패턴 탐지"]), out("외부 SaaS|통과한 것만"))],
   },
   dns: {
-    title: "도메인의 이름 조회에 응답",
-    rows: [row(undefined, out("방문자|도메인 조회"), cf(["dns", "권한 있는 네임서버로 응답"]))],
+    title: "도메인의 DNS 질의에 응답",
+    rows: [row(undefined, out("방문자|DNS 질의"), cf(["dns", "권한 네임서버로 응답"]))],
   },
   spectrum: {
     title: "게임 서버처럼 웹이 아닌 서비스 보호",
@@ -177,7 +177,7 @@ export const productUseCases: Record<string, UseCase> = {
   },
   "magic-transit": {
     title: "자체 IP 대역 전체를 DDoS에서 보호",
-    rows: [row(undefined, out("인터넷 트래픽"), cfOne(["magic-transit", "IP 대역 광고, 공격 제거"]), outOne("데이터센터|터널로 받고 응답은 직접 반환"))],
+    rows: [row(undefined, out("인터넷 트래픽"), cfOne(["magic-transit", "BGP로 IP 대역 광고, 공격 차단"]), outOne("데이터센터|터널로 받고 응답은 직접 반환"))],
   },
   "magic-wan": {
     title: "지사와 데이터센터를 하나의 네트워크로",
@@ -197,8 +197,8 @@ export const productUseCases: Record<string, UseCase> = {
   images: {
     title: "원본 하나로 화면마다 맞는 이미지 제공",
     rows: [
-      row("다른 곳에 둔 원본을 변환", out("휴대폰", "데스크톱"), cf(["images", "요청한 크기와 포맷으로 변환"]), cf(["r2", "원본 한 벌"])),
-      row("Images에 저장해 두고 제공", out("휴대폰", "데스크톱"), cf(["images", "저장한 이미지를 변형해 전송"])),
+      row("외부 저장소의 원본 변환", out("휴대폰", "데스크톱"), cf(["images", "요청한 크기와 포맷으로 변환"]), cf(["r2", "원본 하나"])),
+      row("Images에 저장한 이미지 제공", out("휴대폰", "데스크톱"), cf(["images", "저장한 이미지를 변환해 전송"])),
     ],
   },
   stream: {
@@ -211,7 +211,7 @@ export const productUseCases: Record<string, UseCase> = {
   "media-transformations": {
     title: "원본 영상에서 썸네일과 미리보기 클립 만들기",
     rows: [
-      row("미리보기 클립", out("방문자|카드에 마우스를 올림"), cf(["media-transformations", "앞부분 몇 초를 작은 MP4로"]), cf(["r2", "원본 영상"])),
+      row("미리보기 클립", out("방문자|카드에 마우스를 올림"), cf(["media-transformations", "앞부분 몇 초를 저해상도 MP4로"]), cf(["r2", "원본 영상"])),
       row("썸네일", out("방문자"), cf(["media-transformations", "지정한 시점의 프레임을 이미지로"]), cf(["r2", "원본 영상"])),
     ],
   },
@@ -225,11 +225,11 @@ export const productUseCases: Record<string, UseCase> = {
   },
   "durable-objects": {
     title: "여러 사용자가 같은 채팅방 상태 공유",
-    rows: [row(undefined, out("사용자 A", "사용자 B"), cf(["workers", "같은 객체로 전달"]), cf(["durable-objects", "채팅방 하나의 상태 보관"]))],
+    rows: [row(undefined, out("사용자 A", "사용자 B"), cf(["workers", "같은 객체로 라우팅"]), cf(["durable-objects", "채팅방 하나의 상태 보관"]))],
   },
   queues: {
     title: "오래 걸리는 작업을 응답과 분리",
-    rows: [row(undefined, out("사용자|바로 응답받음"), cf(["workers", "메시지를 넣는다"]), cfOne(["queues", "메시지 보관"]), cfOne(["workers", "나중에 꺼내 처리"]))],
+    rows: [row(undefined, out("사용자|즉시 응답받음"), cf(["workers", "메시지 전송"]), cfOne(["queues", "메시지 보관"]), cfOne(["workers", "비동기로 처리"]))],
   },
   "workers-ai": {
     title: "Worker에서 모델을 호출해 요약 만들기",
@@ -240,10 +240,10 @@ export const productUseCases: Record<string, UseCase> = {
     rows: [row(undefined, out("AI 앱"), cf(["ai-gateway", "캐시, 로그, 속도 제한"]), out("모델 제공자"))],
   },
   vectorize: {
-    title: "질문과 뜻이 가까운 문서 찾기",
+    title: "질문과 의미가 유사한 문서 검색",
     rows: [
-      row("질문을 임베딩으로", out("사용자|질문"), cf(["workers", "API 코드"]), cf(["workers-ai", "임베딩 생성"])),
-      row("검색", cf(["workers", "임베딩 전달"]), cf(["vectorize", "가까운 벡터 반환"])),
+      row("질문 임베딩", out("사용자|질문"), cf(["workers", "API 코드"]), cf(["workers-ai", "임베딩 생성"])),
+      row("검색", cf(["workers", "임베딩 전달"]), cf(["vectorize", "유사한 벡터 반환"])),
     ],
   },
 };

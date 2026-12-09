@@ -1,6 +1,7 @@
 import type { Product } from "@demo/shared";
 import { useState } from "react";
 import { categoryName, type CatalogPackage, type CatalogProduct } from "../catalog.ts";
+import { packageFlows } from "../diagrams.ts";
 import { previewSources, TransformedImage } from "../media.tsx";
 import { t } from "../strings.ts";
 import { Flow } from "./Flow.tsx";
@@ -9,7 +10,7 @@ export function PackageCard({ pkg }: { pkg: CatalogPackage }) {
   return (
     <a className="card package-card" href={`#/packages/${pkg.id}`}>
       <div className="card-visual">
-        <Flow pkg={pkg} size="sm" />
+        <Flow rows={packageFlows[pkg.id] ?? []} size="sm" />
       </div>
       <div className="card-text">
         <h3>{pkg.name}</h3>

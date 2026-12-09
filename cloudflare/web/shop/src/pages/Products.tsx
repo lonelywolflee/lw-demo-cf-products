@@ -1,5 +1,7 @@
 import { categories, categoryName, findProduct, packagesWith, products, type CategoryId } from "../catalog.ts";
 import { PackageCard, ProductCard } from "../components/Cards.tsx";
+import { Flow } from "../components/Flow.tsx";
+import { productUseCases } from "../diagrams.ts";
 import { NotFound } from "../components/Layout.tsx";
 import { t } from "../strings.ts";
 
@@ -48,6 +50,7 @@ export function ProductDetail({ id }: { id: string }) {
   const product = findProduct(id);
   if (!product) return <NotFound />;
   const inPackages = packagesWith(product.id);
+  const useCase = productUseCases[product.id];
   return (
     <article className="page wrap">
       <a className="back" href={`#/products?c=${product.category}`}>
@@ -81,12 +84,25 @@ export function ProductDetail({ id }: { id: string }) {
         </div>
       </div>
 
+      {useCase && (
+        <section className="block">
+          <h2>{t.useCaseTitle}</h2>
+          <div className="frame">
+            <div className="frame-body">
+              <p className="frame-title">{useCase.title}</p>
+              <Flow rows={useCase.rows} />
+              <p className="flow-note">{t.diagramNote}</p>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="block">
         <h2>{t.inPackages}</h2>
         {inPackages.length === 0 ? (
           <p className="muted">{t.inNoPackage}</p>
         ) : (
-          <ul className="grid cols-4">
+          <ul className="grid cols-2">
             {inPackages.map((p) => (
               <li key={p.id}>
                 <PackageCard pkg={p} />

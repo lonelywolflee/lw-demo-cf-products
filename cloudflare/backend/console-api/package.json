@@ -1,0 +1,17 @@
+{
+  "name": "@demo/console-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@demo/shared": "workspace:*",
+    "hono": "^4.13.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.160.0"
+  }
+}

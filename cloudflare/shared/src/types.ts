@@ -1,0 +1,37 @@
+/** shop-api가 돌려주는 상품. 미디어 경로는 MEDIA_BASE_URL 기준 절대 URL이거나 같은 origin의 경로다. */
+export type Product = {
+  id: string;
+  name: string;
+  price: number;
+  createdAt: string;
+  imageUrl: string;
+  hasVideo: boolean;
+  /** 공개 영상의 원본 URL. 서명 URL로만 재생하는 영상은 원본을 공개하지 않으므로 없다. */
+  videoUrl?: string;
+  stream?: StreamInfo;
+};
+
+export type StreamInfo = {
+  id: string;
+  ready: boolean;
+  state: string;
+  /** 서명 토큰이 있어야 재생되는 영상인지 */
+  signed: boolean;
+  /** 재생을 허용한 국가. 비어 있으면 모든 국가 */
+  allowedCountries: string[];
+  /** 요청이 들어온 국가 (Cloudflare가 판별) */
+  viewerCountry?: string;
+  /** 허용 국가가 아니어서 토큰을 발급하지 않았는지 */
+  blocked: boolean;
+  tokenExpiresAt?: string;
+  iframeUrl?: string;
+  previewUrl?: string;
+  thumbnailUrl?: string;
+};
+
+/** POST /api/uploads의 응답. direct가 false면 Worker를 거쳐 올린다. */
+export type UploadPlan =
+  | { direct: false }
+  | { direct: true; productId: string; image: UploadTarget; video?: UploadTarget };
+
+export type UploadTarget = { key: string; url: string };

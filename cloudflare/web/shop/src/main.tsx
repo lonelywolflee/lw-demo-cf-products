@@ -1,31 +1,42 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { Footer, Header, NotFound } from "./components/Layout.tsx";
 import { useRoute } from "./hooks.ts";
-import { ProductDetail } from "./pages/ProductDetail.tsx";
-import { ProductList } from "./pages/ProductList.tsx";
+import { Landing } from "./pages/Landing.tsx";
+import { PackageDetail, Packages } from "./pages/Packages.tsx";
+import { ProductDetail, Products } from "./pages/Products.tsx";
 import { Sell } from "./pages/Sell.tsx";
+import { SolutionDetail } from "./pages/SolutionDetail.tsx";
+import { Solutions } from "./pages/Solutions.tsx";
 import { t } from "./strings.ts";
 import "./styles.css";
 
+function Page({ path, query }: { path: string; query: URLSearchParams }) {
+  const [, section, id] = path.split("/");
+  if (path === "/") return <Landing />;
+  if (section === "packages") return id ? <PackageDetail id={id} /> : <Packages />;
+  if (section === "products") return id ? <ProductDetail id={id} /> : <Products category={query.get("c")} />;
+  if (section === "solutions") return id ? <SolutionDetail id={id} /> : <Solutions />;
+  if (path === "/sell") return <Sell />;
+  return <NotFound />;
+}
+
 function App() {
   const route = useRoute();
-  const detail = route.match(/^\/p\/([\w-]+)$/);
+  const [path = "/", search = ""] = route.split("?");
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [route]);
   return (
     <>
-      <header>
-        <a className="brand" href="#/">
-          {t.brand}
-        </a>
-        <nav>
-          <a href="#/" aria-current={route === "/" ? "page" : undefined}>
-            {t.navProducts}
-          </a>
-          <a href="#/sell" aria-current={route === "/sell" ? "page" : undefined}>
-            {t.navSell}
-          </a>
-        </nav>
-      </header>
-      <main>{detail ? <ProductDetail id={detail[1]!} /> : route === "/sell" ? <Sell /> : <ProductList />}</main>
+      <a className="skip" href="#main" onClick={(e) => (e.preventDefault(), document.getElementById("main")?.focus())}>
+        {t.skip}
+      </a>
+      <Header path={path} />
+      <main id="main" tabIndex={-1}>
+        <Page path={path} query={new URLSearchParams(search)} />
+      </main>
+      <Footer />
     </>
   );
 }

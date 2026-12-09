@@ -567,6 +567,7 @@ a.frame:hover {
 .flow-wire {
   position: relative;
   flex: none;
+  --travel: 28px;
   width: 40px;
   height: 14px;
   margin-inline: 3px;
@@ -602,41 +603,41 @@ a.frame:hover {
 }
 @keyframes pulse {
   0% {
-    left: 0;
+    transform: translateX(0);
     opacity: 0;
   }
   10% {
     opacity: 1;
   }
   45% {
-    left: calc(100% - 12px);
+    transform: translateX(var(--travel));
     opacity: 1;
   }
   55%,
   100% {
-    left: calc(100% - 12px);
+    transform: translateX(var(--travel));
     opacity: 0;
   }
 }
 @keyframes pulse-both {
   0% {
-    left: 4px;
+    transform: translateX(4px);
     opacity: 0;
   }
   8% {
     opacity: 1;
   }
   40% {
-    left: calc(100% - 12px);
+    transform: translateX(var(--travel));
     opacity: 1;
   }
   80% {
-    left: 4px;
+    transform: translateX(4px);
     opacity: 1;
   }
   90%,
   100% {
-    left: 4px;
+    transform: translateX(4px);
     opacity: 0;
   }
 }
@@ -676,6 +677,7 @@ a.frame:hover {
   font-size: 10px;
 }
 .flow-sm .flow-wire {
+  --travel: 16px;
   width: 26px;
   height: 10px;
   margin-inline: 2px;
@@ -698,6 +700,7 @@ a.frame:hover {
   min-width: 110px;
 }
 .flow-md .flow-wire {
+  --travel: 22px;
   width: 34px;
   height: 12px;
 }
@@ -706,7 +709,8 @@ a.frame:hover {
 }
 
 /* 폭이 모자라면 줄바꿈하지 않고 위에서 아래로 읽는 배치로 바꾼다 */
-@container (max-width: 520px) {
+/* 기준 폭은 가장 넓은 경로의 폭이다 (lg 824px, sm 558px, md 426px). 경로를 넓히면 함께 올린다 */
+@container (max-width: 840px) {
   .flow-lg .flow-row,
   .flow-lg .flow-cf-steps {
     flex-direction: column;
@@ -726,9 +730,21 @@ a.frame:hover {
     align-self: stretch;
   }
 }
-@container (max-width: 400px) {
+@container (max-width: 570px) {
   .flow-sm .flow-row,
-  .flow-sm .flow-cf-steps,
+  .flow-sm .flow-cf-steps {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .flow-sm .flow-wire {
+    transform: rotate(90deg);
+    margin: 9px 0 9px 4px;
+  }
+  .flow-sm .flow-wire i {
+    display: none;
+  }
+}
+@container (max-width: 440px) {
   .flow-md .flow-row,
   .flow-md .flow-cf-steps {
     flex-direction: column;
@@ -739,13 +755,6 @@ a.frame:hover {
     margin: 12px 0 12px 5px;
   }
   .flow-md .flow-wire i {
-    display: none;
-  }
-  .flow-sm .flow-wire {
-    transform: rotate(90deg);
-    margin: 9px 0 9px 4px;
-  }
-  .flow-sm .flow-wire i {
     display: none;
   }
 }
@@ -1229,9 +1238,17 @@ a.frame:hover {
 }
 
 /* ── 좁은 화면 ──────────────────────────────────────── */
-@media (max-width: 1280px) {
+@media (max-width: 1400px) {
   .cols-2 {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1240px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    min-height: 0;
   }
 }
 @media (max-width: 1100px) {

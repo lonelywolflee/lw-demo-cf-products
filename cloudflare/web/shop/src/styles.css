@@ -376,8 +376,8 @@ h3 {
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: clamp(32px, 5vw, 88px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 72px);
   align-items: center;
 }
 .hero-copy {
@@ -487,29 +487,43 @@ a.frame:hover {
 }
 
 .flow {
+  --wire: #8c8279;
+  container-type: inline-size;
   display: grid;
-  gap: 14px;
+  gap: 18px;
   font-size: 14px;
+  overflow-x: auto;
 }
-.flow-row {
+.flow-path {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.flow-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.flow-row,
+.flow-cf-steps {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  row-gap: 8px;
 }
 .flow-step {
   display: grid;
   gap: 6px;
+  flex: none;
 }
 .flow-node {
   display: grid;
   gap: 2px;
   justify-items: start;
   padding: 9px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r2);
   background: var(--bg);
   line-height: 1.35;
+  white-space: nowrap;
 }
 .flow-name {
   font-weight: 600;
@@ -522,20 +536,16 @@ a.frame:hover {
   margin-top: 4px;
 }
 .flow-cf {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  row-gap: 8px;
+  --wire: #c9bfb3;
+  flex: none;
+  display: grid;
+  gap: 8px;
   min-width: 124px;
-  padding: 30px 12px 12px;
+  padding: 9px 12px 12px;
   border-radius: var(--r3);
   background: var(--dark);
 }
 .flow-cf-label {
-  position: absolute;
-  top: 9px;
-  left: 13px;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.02em;
@@ -556,38 +566,39 @@ a.frame:hover {
 }
 .flow-wire {
   position: relative;
-  flex: 0 0 28px;
-  height: 1px;
-  background: var(--line-strong);
+  flex: none;
+  width: 40px;
+  height: 14px;
+  margin-inline: 3px;
+  color: var(--wire);
 }
-.flow-wire::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: -3px;
-  width: 6px;
-  height: 6px;
-  border-top: 1px solid var(--line-strong);
-  border-right: 1px solid var(--line-strong);
-  transform: rotate(45deg);
+.flow-wire svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
-.flow-cf .flow-wire,
-.flow-cf .flow-wire::after {
-  border-color: #7d7268;
-}
-.flow-cf .flow-wire {
-  background: #7d7268;
+.flow-wire .head {
+  fill: currentColor;
+  stroke-width: 1;
+  stroke-linejoin: round;
 }
 .flow-wire i {
   position: absolute;
-  top: -3px;
+  top: 3px;
   left: 0;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--accent);
   opacity: 0;
   animation: pulse 2.8s calc(var(--r, 0) * 0.5s) ease-in-out infinite;
+}
+.flow-wire.both i {
+  animation-name: pulse-both;
 }
 @keyframes pulse {
   0% {
@@ -598,12 +609,34 @@ a.frame:hover {
     opacity: 1;
   }
   45% {
-    left: calc(100% - 7px);
+    left: calc(100% - 12px);
     opacity: 1;
   }
   55%,
   100% {
-    left: calc(100% - 7px);
+    left: calc(100% - 12px);
+    opacity: 0;
+  }
+}
+@keyframes pulse-both {
+  0% {
+    left: 4px;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  40% {
+    left: calc(100% - 12px);
+    opacity: 1;
+  }
+  80% {
+    left: 4px;
+    opacity: 1;
+  }
+  90%,
+  100% {
+    left: 4px;
     opacity: 0;
   }
 }
@@ -614,8 +647,14 @@ a.frame:hover {
 }
 
 .flow-sm {
-  gap: 8px;
+  gap: 10px;
   font-size: 12px;
+}
+.flow-sm .flow-path {
+  gap: 4px;
+}
+.flow-sm .flow-label {
+  font-size: 10.5px;
 }
 .flow-sm .flow-step {
   gap: 3px;
@@ -623,38 +662,92 @@ a.frame:hover {
 .flow-sm .flow-node {
   padding: 4px 7px;
   border-radius: var(--r1);
-  white-space: nowrap;
 }
 .flow-sm .flow-name {
   font-weight: 500;
 }
 .flow-sm .flow-cf {
+  gap: 5px;
   min-width: 92px;
-  padding: 22px 7px 7px;
+  padding: 6px 7px 7px;
   border-radius: var(--r2);
 }
 .flow-sm .flow-cf-label {
-  top: 6px;
-  left: 8px;
   font-size: 10px;
 }
 .flow-sm .flow-wire {
-  flex-basis: 14px;
-}
-.flow-sm .flow-wire::after {
-  width: 4px;
-  height: 4px;
-  top: -2px;
+  width: 26px;
+  height: 10px;
+  margin-inline: 2px;
 }
 .flow-sm .flow-wire i {
-  width: 5px;
-  height: 5px;
-  top: -2px;
+  width: 6px;
+  height: 6px;
+  top: 2px;
   animation-play-state: paused;
 }
 .card:hover .flow-sm i,
 .card:focus-visible .flow-sm i {
   animation-play-state: running;
+}
+
+.flow-md .flow-node {
+  padding: 8px 11px;
+}
+.flow-md .flow-cf {
+  min-width: 110px;
+}
+.flow-md .flow-wire {
+  width: 34px;
+  height: 12px;
+}
+.flow-md .flow-wire i {
+  top: 2px;
+}
+
+/* 폭이 모자라면 줄바꿈하지 않고 위에서 아래로 읽는 배치로 바꾼다 */
+@container (max-width: 520px) {
+  .flow-lg .flow-row,
+  .flow-lg .flow-cf-steps {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .flow-lg .flow-wire {
+    transform: rotate(90deg);
+    margin: 14px 0 14px 6px;
+  }
+  .flow-lg .flow-wire i {
+    display: none;
+  }
+  .flow-lg .flow-path {
+    justify-items: stretch;
+  }
+  .flow-lg .flow-cf {
+    align-self: stretch;
+  }
+}
+@container (max-width: 400px) {
+  .flow-sm .flow-row,
+  .flow-sm .flow-cf-steps,
+  .flow-md .flow-row,
+  .flow-md .flow-cf-steps {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .flow-md .flow-wire {
+    transform: rotate(90deg);
+    margin: 12px 0 12px 5px;
+  }
+  .flow-md .flow-wire i {
+    display: none;
+  }
+  .flow-sm .flow-wire {
+    transform: rotate(90deg);
+    margin: 9px 0 9px 4px;
+  }
+  .flow-sm .flow-wire i {
+    display: none;
+  }
 }
 
 /* ── 섹션 ───────────────────────────────────────────── */
@@ -705,8 +798,8 @@ a.frame:hover {
   display: grid;
   gap: 8px;
 }
-.detail-stack .frame-body {
-  overflow-x: auto;
+.frame-body > * {
+  min-width: 0;
 }
 
 .card {
@@ -1136,6 +1229,11 @@ a.frame:hover {
 }
 
 /* ── 좁은 화면 ──────────────────────────────────────── */
+@media (max-width: 1280px) {
+  .cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 1100px) {
   .cols-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1224,32 +1322,6 @@ a.frame:hover {
   }
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* 좁은 화면에서는 흐름도를 위에서 아래로 읽는다 */
-  .flow-row,
-  .flow-cf {
-    flex-direction: column;
-    align-items: stretch;
-    flex-wrap: nowrap;
-    row-gap: 0;
-  }
-  .flow .flow-wire {
-    flex: 0 0 18px;
-    width: 1px;
-    height: 18px;
-    margin-left: 22px;
-  }
-  .flow .flow-wire::after {
-    top: auto;
-    right: -3px;
-    bottom: 0;
-    transform: rotate(135deg);
-  }
-  .flow-wire i {
-    display: none;
-  }
-  .flow {
-    gap: 20px;
   }
   .empty {
     padding: 24px;

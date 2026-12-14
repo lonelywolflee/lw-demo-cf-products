@@ -27,14 +27,14 @@ const cfNodes = (items: NodeInput[]): FlowNode[] =>
   });
 
 /** Cloudflare 밖: 방문자, origin, 사내 앱 등. "이름|설명" 형식으로 설명을 붙인다. 앞 단계와 요청, 응답을 주고받는다. */
-const out = (...labels: string[]): FlowStep => ({ cf: false, both: true, nodes: outNodes(labels) });
+export const out = (...labels: string[]): FlowStep => ({ cf: false, both: true, nodes: outNodes(labels) });
 /** Cloudflare 밖의 대상으로 데이터를 넘기기만 한다 */
-const outOne = (...labels: string[]): FlowStep => ({ cf: false, both: false, nodes: outNodes(labels) });
+export const outOne = (...labels: string[]): FlowStep => ({ cf: false, both: false, nodes: outNodes(labels) });
 /** Cloudflare 제품. 제품 id만 적거나 [id, 하는 일]로 적는다. 앞 단계와 요청, 응답을 주고받는다. */
-const cf = (...items: NodeInput[]): FlowStep => ({ cf: true, both: true, nodes: cfNodes(items) });
+export const cf = (...items: NodeInput[]): FlowStep => ({ cf: true, both: true, nodes: cfNodes(items) });
 /** 앞 단계가 데이터를 넘기기만 하는 Cloudflare 제품 */
-const cfOne = (...items: NodeInput[]): FlowStep => ({ cf: true, both: false, nodes: cfNodes(items) });
-const row = (label: string | undefined, ...steps: FlowStep[]): FlowRow => ({ label, steps });
+export const cfOne = (...items: NodeInput[]): FlowStep => ({ cf: true, both: false, nodes: cfNodes(items) });
+export const row = (label: string | undefined, ...steps: FlowStep[]): FlowRow => ({ label, steps });
 
 export const packageFlows: Record<string, FlowRow[]> = {
   "media-delivery": [

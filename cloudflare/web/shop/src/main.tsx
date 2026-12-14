@@ -2,6 +2,7 @@ import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Footer, Header, NotFound } from "./components/Layout.tsx";
 import { useRoute } from "./hooks.ts";
+import { Architecture } from "./pages/Architecture.tsx";
 import { Landing } from "./pages/Landing.tsx";
 import { PackageDetail, Packages } from "./pages/Packages.tsx";
 import { ProductDetail, Products } from "./pages/Products.tsx";
@@ -17,6 +18,7 @@ function Page({ path, query }: { path: string; query: URLSearchParams }) {
   if (section === "packages") return id ? <PackageDetail id={id} /> : <Packages />;
   if (section === "products") return id ? <ProductDetail id={id} /> : <Products category={query.get("c")} />;
   if (section === "solutions") return id ? <SolutionDetail id={id} /> : <Solutions />;
+  if (path === "/architecture") return <Architecture />;
   if (path === "/sell") return <Sell />;
   return <NotFound />;
 }

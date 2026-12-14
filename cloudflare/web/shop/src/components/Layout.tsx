@@ -6,6 +6,7 @@ const links = [
   { href: "#/packages", label: t.navPackages, section: "packages" },
   { href: "#/products", label: t.navProducts, section: "products" },
   { href: "#/solutions", label: t.navSolutions, section: "solutions" },
+  { href: "#/architecture", label: t.navArch, section: "architecture" },
   { href: "#/sell", label: t.navSell, section: "sell" },
 ];
 
@@ -94,6 +95,9 @@ export function Footer() {
           <ul>
             <li>
               <a href="#/solutions">{t.navSolutions}</a>
+            </li>
+            <li>
+              <a href="#/architecture">{t.navArch}</a>
             </li>
             <li>
               <a href="#/sell">{t.navSell}</a>

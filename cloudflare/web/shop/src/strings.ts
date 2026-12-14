@@ -10,6 +10,7 @@ export const t = {
   navPackages: "패키지",
   navProducts: "제품",
   navSolutions: "파트너 솔루션",
+  navArch: "사이트 구성",
   navSell: "파트너 등록",
 
   loading: "불러오는 중입니다",
@@ -56,6 +57,19 @@ export const t = {
   otherPackages: "다른 패키지",
   hub: "Cloudflare",
   diagramNote: "경로를 단순화한 개념도입니다. 양방향 화살표는 요청을 보내고 응답을 받는 관계이고, 한 방향 화살표는 업로드나 복사처럼 데이터를 넘기기만 하는 관계입니다. 실제 검사 순서와 구성은 설정에 따라 달라집니다.",
+
+  // 사이트 구성
+  archEyebrow: "실제 구성도",
+  archTitle: "이 사이트는 이렇게 만들어졌습니다",
+  archLead: "지금 보고 있는 CF SaaS Marketplace가 어떤 Cloudflare 제품으로 동작하는지, 실제 호스트 이름과 자원 이름으로 보여줍니다. 서버는 한 대도 없습니다.",
+  archMapLabel: "이 사이트의 구성도",
+  archZone: "zone",
+  archMapNote: "상자 하나가 실제로 만들어져 있는 자원 하나이고, 누르면 제품 설명으로 이동합니다. 이 그림에 없는 제품은 카탈로그에 소개만 되어 있고 이 사이트에는 적용하지 않았습니다.",
+  archScenariosTitle: "요청이 지나가는 길",
+  archScenariosLead: "이 사이트에서 실제로 일어나는 다섯 가지 일을 요청 경로로 따라갑니다.",
+  archDefsTitle: "구성은 모두 코드에 있습니다",
+  archDefsLead: "Cloudflare 설정은 dashboard에서 손으로 바꾸지 않고 Terraform과 wrangler 설정 파일로 관리합니다. 그래서 같은 데모를 처음부터 다시 만들 수 있습니다.",
+  archSee: "구성도 보기",
 
   // 제품
   productsPageTitle: "제품 카탈로그",

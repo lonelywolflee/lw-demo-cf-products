@@ -164,7 +164,7 @@ export const products: CatalogProduct[] = [
       "VPN 없이 브라우저로 사내 앱에 접속합니다",
     ],
     docs: `${DOCS}/cloudflare-one/`,
-    usedHere: "파트너 등록 API와 데모 콘솔의 로그인",
+    usedHere: "파트너 관리 API와 데모 콘솔의 로그인",
   },
   {
     id: "tunnel",

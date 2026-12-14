@@ -1282,6 +1282,9 @@ a.frame:hover {
 .sell fieldset .muted {
   font-size: 14px;
 }
+.sell-form-title {
+  margin-top: 16px;
+}
 .sell textarea {
   width: 100%;
   min-height: 132px;

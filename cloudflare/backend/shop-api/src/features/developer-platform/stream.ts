@@ -27,6 +27,27 @@ export async function registerVideo(
   }
 }
 
+/** 이미 등록된 영상의 서명 재생 여부를 바꾼다. 실패하면 false. */
+export async function setSigned(stream: StreamBinding, id: string, signed: boolean): Promise<boolean> {
+  try {
+    await stream.video(id).update({ requireSignedURLs: signed });
+    return true;
+  } catch (error) {
+    console.warn("Stream update failed", id, error);
+    return false;
+  }
+}
+
+/** 인코딩이 끝났는지. 알 수 없으면 undefined. */
+export async function isReady(stream: StreamBinding, id: string): Promise<boolean | undefined> {
+  try {
+    return (await stream.video(id).details()).readyToStream;
+  } catch (error) {
+    console.warn("Stream details failed", id, error);
+    return undefined;
+  }
+}
+
 /** 솔루션을 지울 때 Stream의 영상도 지운다. 실패하면 false를 돌려주고 삭제는 계속된다. */
 export async function removeVideo(stream: StreamBinding, id: string): Promise<boolean> {
   try {

@@ -8,6 +8,15 @@ export async function putMedia(bucket: R2Bucket, key: string, file: File): Promi
   });
 }
 
+/** 객체를 다른 버킷으로 옮긴다. 공개 영상을 서명 재생으로 바꾸거나 그 반대일 때 쓴다. 없으면 false. */
+export async function moveObject(from: R2Bucket, to: R2Bucket, key: string): Promise<boolean> {
+  const object = await from.get(key);
+  if (!object) return false;
+  await to.put(key, object.body, { httpMetadata: object.httpMetadata });
+  await from.delete(key);
+  return true;
+}
+
 /** MEDIA_BASE_URL이 있으면 R2 사용자 지정 도메인의 URL을, 없으면 이 Worker의 경로를 돌려준다. */
 export function mediaUrlFor(mediaBaseUrl: string, key: string): string {
   return mediaBaseUrl ? `${mediaBaseUrl.replace(/\/$/, "")}/${key}` : `${MEDIA_PREFIX}${key}`;

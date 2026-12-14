@@ -1,8 +1,8 @@
 import { normalizeDescription, parseCountries } from "@demo/shared";
 import { Hono } from "hono";
 import type { AppEnv } from "./env.ts";
-import { MEDIA_PREFIX, mediaUrlFor, putMedia, serveMedia } from "./features/developer-platform/r2.ts";
-import { registerVideo, removeVideo, type PlaybackPolicy } from "./features/developer-platform/stream.ts";
+import { MEDIA_PREFIX, mediaUrlFor, moveObject, putMedia, serveMedia } from "./features/developer-platform/r2.ts";
+import { isReady, registerVideo, removeVideo, setSigned, type PlaybackPolicy } from "./features/developer-platform/stream.ts";
 import { deleteProduct, getProduct, listProducts, saveProduct, toProduct, type ProductRecord } from "./products.ts";
 import {
   extension,
@@ -10,6 +10,7 @@ import {
   imageKeyFor,
   isImageKey,
   isVideoKey,
+  newRevision,
   planUpload,
   UUID,
   verifyUploaded,
@@ -20,6 +21,29 @@ import {
 const NAME_MAX_LENGTH = 80;
 const validName = (name: string) => name !== "" && name.length <= NAME_MAX_LENGTH;
 const validPrice = (price: number) => Number.isFinite(price) && price >= 0;
+
+/** 국가 제한은 서명 토큰으로 강제하므로, 국가를 지정하면 서명 재생이 된다. 국가 형식이 틀리면 undefined. */
+function playbackPolicy(signed: boolean, countriesInput: string): PlaybackPolicy | undefined {
+  const countries = parseCountries(countriesInput);
+  return countries && { signed: signed || countries.length > 0, allowedCountries: countries };
+}
+
+/**
+ * record.videoKey의 원본을 Stream에 등록하고 저장한다.
+ * 비공개 원본은 Stream이 가져갈 수 있도록 일회용 주소를 만든다.
+ */
+async function registerStream(env: AppEnv, requestUrl: string, record: ProductRecord): Promise<void> {
+  if (!record.videoKey) return;
+  let source = mediaUrlFor(env.MEDIA_BASE_URL, record.videoKey);
+  if (record.playback.signed) {
+    record.ingestToken = crypto.randomUUID();
+    source = `/api/ingest/${record.id}/${record.ingestToken}`;
+    // Stream이 가져가기 전에 주소가 유효해야 하므로 먼저 저장한다.
+    await saveProduct(env.PRIVATE, record);
+  }
+  record.streamId = await registerVideo(env.STREAM, new URL(source, requestUrl).toString(), record.name, record.playback);
+  await saveProduct(env.PRIVATE, record);
+}
 
 const app = new Hono<{ Bindings: AppEnv }>();
 
@@ -53,11 +77,24 @@ app.get("/api/seller/login", (c) => c.redirect("/#/sell"));
 
 /** 업로드 방법을 정한다. R2 API 키가 있으면 Presigned URL을 돌려준다. */
 app.post("/api/seller/uploads", async (c) => {
-  const body = await c.req.json<{ signed?: boolean; image?: FileInfo; video?: FileInfo }>().catch(() => undefined);
+  const body = await c.req
+    .json<{ signed?: boolean; image?: FileInfo; video?: FileInfo; productId?: string }>()
+    .catch(() => undefined);
   if (!body) return c.json({ error: "invalid_fields" }, 400);
+
+  if (body.productId !== undefined) {
+    // 등록된 솔루션의 파일 교체. 영상이 갈 버킷은 요청이 아니라 저장된 재생 제한으로 정한다.
+    const record = UUID.test(body.productId) ? await getProduct(c.env.PRIVATE, body.productId) : undefined;
+    if (!record) return c.json({ error: "not_found" }, 404);
+    const error = fileError(body.image, body.video, false);
+    if (error) return c.json({ error }, error.endsWith("_too_large") ? 413 : 400);
+    const existing = { id: record.id, revision: newRevision() };
+    return c.json(await planUpload(c.env, record.playback.signed, body.image, body.video, existing));
+  }
+
   const error = fileError(body.image, body.video);
   if (error) return c.json({ error }, error.endsWith("_too_large") ? 413 : 400);
-  return c.json(await planUpload(c.env, body.signed === true, body.image!, body.video));
+  return c.json(await planUpload(c.env, body.signed === true, body.image, body.video));
 });
 
 app.post("/api/seller/products", async (c) => {
@@ -68,10 +105,8 @@ app.post("/api/seller/products", async (c) => {
   const description = normalizeDescription(String(form.get("description") ?? ""));
   if (description === undefined) return c.json({ error: "description_too_long" }, 400);
 
-  const countries = parseCountries(String(form.get("countries") ?? ""));
-  if (!countries) return c.json({ error: "invalid_countries" }, 400);
-  // 국가 제한은 서명 토큰으로 강제하므로, 국가를 지정하면 서명 재생이 된다.
-  const playback: PlaybackPolicy = { signed: form.get("signed") === "on" || countries.length > 0, allowedCountries: countries };
+  const playback = playbackPolicy(form.get("signed") === "on", String(form.get("countries") ?? ""));
+  if (!playback) return c.json({ error: "invalid_countries" }, 400);
   const videoBucket = playback.signed ? c.env.PRIVATE : c.env.MEDIA;
 
   let id: string;
@@ -108,25 +143,21 @@ app.post("/api/seller/products", async (c) => {
   }
 
   const record: ProductRecord = { id, name, description, price, createdAt: new Date().toISOString(), imageKey, videoKey, playback };
-  if (videoKey) {
-    let source = mediaUrlFor(c.env.MEDIA_BASE_URL, videoKey);
-    if (playback.signed) {
-      record.ingestToken = crypto.randomUUID();
-      source = `/api/ingest/${id}/${record.ingestToken}`;
-      // Stream이 가져가기 전에 주소가 유효해야 하므로 먼저 저장한다.
-      await saveProduct(c.env.PRIVATE, record);
-    }
-    record.streamId = await registerVideo(c.env.STREAM, new URL(source, c.req.url).toString(), name, playback);
-  }
-  await saveProduct(c.env.PRIVATE, record);
+  if (videoKey) await registerStream(c.env, c.req.url, record);
+  else await saveProduct(c.env.PRIVATE, record);
   return c.json(await toProduct(c.env, record, { country: viewerCountry(c.req.raw) }), 201);
 });
 
-/** 이름, 가격, 설명을 고친다. 이미지와 영상은 바꾸지 않는다. 바꾸려면 지우고 다시 등록한다. */
+/**
+ * 이름, 가격, 설명, 재생 제한을 고친다. 파일 교체는 PUT /api/seller/products/:id/media로 한다.
+ * signed와 countries를 보내지 않으면 재생 제한은 그대로 둔다.
+ */
 app.patch("/api/seller/products/:id", async (c) => {
   const record = await getProduct(c.env.PRIVATE, c.req.param("id"));
   if (!record) return c.json({ error: "not_found" }, 404);
-  const body = await c.req.json<{ name?: unknown; price?: unknown; description?: unknown }>().catch(() => undefined);
+  const body = await c.req
+    .json<{ name?: unknown; price?: unknown; description?: unknown; signed?: unknown; countries?: unknown }>()
+    .catch(() => undefined);
   if (!body) return c.json({ error: "invalid_fields" }, 400);
 
   const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -135,9 +166,103 @@ app.patch("/api/seller/products/:id", async (c) => {
   const description = normalizeDescription(typeof body.description === "string" ? body.description : "");
   if (description === undefined) return c.json({ error: "description_too_long" }, 400);
 
-  const updated: ProductRecord = { ...record, name, price, description };
+  let playback = record.playback;
+  if (body.signed !== undefined || body.countries !== undefined) {
+    const next = playbackPolicy(
+      typeof body.signed === "boolean" ? body.signed : record.playback.signed,
+      typeof body.countries === "string" ? body.countries : record.playback.allowedCountries.join(","),
+    );
+    if (!next) return c.json({ error: "invalid_countries" }, 400);
+    playback = next;
+  }
+
+  const updated: ProductRecord = { ...record, name, price, description, playback };
+  if (playback.signed !== record.playback.signed && record.videoKey) {
+    // 서명 재생을 켜거나 끈다: Stream의 설정을 바꾸고, 원본을 공개 버킷과 비공개 버킷 사이로 옮긴다.
+    if (record.ingestToken && record.streamId) {
+      // Stream이 아직 비공개 원본을 가져가는 중일 수 있다. 그동안 원본을 옮기면 인코딩이 실패한다.
+      if ((await isReady(c.env.STREAM, record.streamId)) === false) return c.json({ error: "video_encoding" }, 409);
+    }
+    if (record.streamId && !(await setSigned(c.env.STREAM, record.streamId, playback.signed))) {
+      return c.json({ error: "stream_update_failed" }, 502);
+    }
+    const [from, to] = playback.signed ? [c.env.MEDIA, c.env.PRIVATE] : [c.env.PRIVATE, c.env.MEDIA];
+    await moveObject(from, to, record.videoKey);
+    delete updated.ingestToken;
+  }
   await saveProduct(c.env.PRIVATE, updated);
   return c.json(await toProduct(c.env, updated));
+});
+
+/**
+ * 이미지나 영상을 다른 파일로 바꾼다. 영상이 없던 솔루션에 영상을 더할 수도 있다.
+ * 새 파일은 새 키에 올리고, 저장이 끝난 뒤에 이전 파일과 Stream의 이전 영상을 지운다.
+ */
+app.put("/api/seller/products/:id/media", async (c) => {
+  const record = await getProduct(c.env.PRIVATE, c.req.param("id"));
+  if (!record) return c.json({ error: "not_found" }, 404);
+  const form = await c.req.formData();
+  const videoBucket = record.playback.signed ? c.env.PRIVATE : c.env.MEDIA;
+  const { id } = record;
+
+  let imageKey: string | undefined;
+  let videoKey: string | undefined;
+  const text = (name: string) => {
+    const value = form.get(name);
+    return typeof value === "string" && value !== "" ? value : undefined;
+  };
+  const file = (name: string) => {
+    const value = form.get(name);
+    return value instanceof File && value.size > 0 ? value : undefined;
+  };
+
+  if (text("imageKey") || text("videoKey")) {
+    // 브라우저가 Presigned URL로 이미 올렸다. 키와 객체를 확인만 한다.
+    imageKey = text("imageKey");
+    videoKey = text("videoKey");
+    const keysOk =
+      (!imageKey || (isImageKey(id, imageKey) && imageKey !== record.imageKey)) &&
+      (!videoKey || (isVideoKey(id, videoKey) && videoKey !== record.videoKey));
+    if (!keysOk) return c.json({ error: "invalid_fields" }, 400);
+    const error =
+      (imageKey && (await verifyUploaded(c.env.MEDIA, imageKey, "image"))) ||
+      (videoKey && (await verifyUploaded(videoBucket, videoKey, "video")));
+    if (error) return c.json({ error }, 400);
+  } else {
+    const image = file("image");
+    const video = file("video");
+    const error = fileError(image, video, false);
+    if (error) return c.json({ error }, error.endsWith("_too_large") ? 413 : 400);
+    const revision = newRevision();
+    if (image) {
+      imageKey = imageKeyFor(id, extension(image.name, "jpg"), revision);
+      await putMedia(c.env.MEDIA, imageKey, image);
+    }
+    if (video) {
+      videoKey = videoKeyFor(id, extension(video.name, "mp4"), revision);
+      await putMedia(videoBucket, videoKey, video);
+    }
+  }
+
+  const old = { imageKey: record.imageKey, videoKey: record.videoKey, streamId: record.streamId };
+  if (imageKey) record.imageKey = imageKey;
+  if (videoKey) {
+    record.videoKey = videoKey;
+    record.streamId = undefined;
+    delete record.ingestToken;
+    await registerStream(c.env, c.req.url, record);
+  } else {
+    await saveProduct(c.env.PRIVATE, record);
+  }
+
+  // 새 파일이 저장된 뒤에 이전 것을 지운다. 여기서 실패해도 솔루션은 새 파일을 가리킨다.
+  let streamRemoved = true;
+  if (imageKey) await c.env.MEDIA.delete(old.imageKey);
+  if (videoKey) {
+    if (old.videoKey) await videoBucket.delete(old.videoKey);
+    if (old.streamId) streamRemoved = await removeVideo(c.env.STREAM, old.streamId);
+  }
+  return c.json({ product: await toProduct(c.env, record), streamRemoved });
 });
 
 /** 솔루션과 그 파일을 지운다: Stream의 영상, R2의 이미지와 영상 원본, 메타데이터. */

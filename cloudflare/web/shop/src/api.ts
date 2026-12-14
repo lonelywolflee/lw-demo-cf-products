@@ -19,6 +19,18 @@ export const getProduct = (id: string) => fetch(`/api/products/${id}`).then((r) 
 const createProduct = (form: FormData) =>
   fetch("/api/seller/products", { method: "POST", body: form }).then((r) => json<Product>(r));
 
+export type ProductEdit = { name: string; price: number; description: string };
+/** 이름, 가격, 설명만 고친다. 이미지와 영상은 바꾸지 않는다. */
+export const updateProduct = (id: string, edit: ProductEdit) =>
+  fetch(`/api/seller/products/${id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(edit),
+  }).then((r) => json<Product>(r));
+/** 솔루션과 그 이미지, 영상 원본, Stream의 영상을 지운다. */
+export const deleteProduct = (id: string) =>
+  fetch(`/api/seller/products/${id}`, { method: "DELETE" }).then((r) => json<{ id: string; streamRemoved: boolean }>(r));
+
 type FileInfo = { name: string; type: string; size: number };
 const info = (file: File): FileInfo => ({ name: file.name, type: file.type, size: file.size });
 
@@ -52,7 +64,7 @@ export async function registerProduct(form: FormData): Promise<{ product: Produc
 
   await Promise.all([putDirect(plan.image, image), plan.video && video ? putDirect(plan.video, video) : undefined]);
   const direct = new FormData();
-  for (const name of ["name", "price", "signed", "countries"]) {
+  for (const name of ["name", "description", "price", "signed", "countries"]) {
     const value = form.get(name);
     if (typeof value === "string") direct.set(name, value);
   }

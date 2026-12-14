@@ -29,6 +29,7 @@ export function SolutionDetail({ id }: { id: string }) {
         <div className="page-head">
           <h1>{p.name}</h1>
           <p className="lead">{t.virtualPrice(p.price)}</p>
+          {p.description && <p className="solution-description">{p.description}</p>}
           <p className="muted">{t.demoNotice}</p>
         </div>
       </div>

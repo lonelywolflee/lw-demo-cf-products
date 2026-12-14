@@ -1235,6 +1235,129 @@ a.frame:hover {
 .sell fieldset .muted {
   font-size: 14px;
 }
+.sell textarea {
+  width: 100%;
+  min-height: 132px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r2);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.sell textarea:focus-visible {
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+.field-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.field-note .count {
+  font-family: var(--mono);
+}
+.field-note .count.over {
+  color: var(--danger);
+}
+
+/* 등록한 솔루션 관리 */
+.manage {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 760px;
+  margin-top: clamp(32px, 5vw, 64px);
+  padding-top: clamp(28px, 4vw, 48px);
+  border-top: 1px solid var(--line);
+}
+.manage > .muted {
+  max-width: 60ch;
+}
+.manage-list {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.manage-list > li {
+  display: grid;
+  gap: 14px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.manage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.manage-row > div:first-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.manage-row strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.manage .actions {
+  gap: 8px;
+}
+.button.small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.button.danger:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.manage-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--danger);
+  border-radius: var(--r3);
+  font-size: 15px;
+}
+.sell .manage form {
+  margin-top: 0;
+  max-width: none;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r3);
+  background: var(--surface);
+}
+
+/* 솔루션 설명 */
+.solution-description {
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 1.75;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
 
 /* ── 푸터 ───────────────────────────────────────────── */
 .site-footer {

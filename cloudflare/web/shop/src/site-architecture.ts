@@ -1,6 +1,7 @@
 /**
  * "사이트 구성" 화면의 내용: 이 데모 사이트가 실제로 쓰는 Cloudflare 제품과 요청 경로.
- * 코드(backend/shop-api, backend/console-api), wrangler.jsonc, infra/의 Terraform에 있는 것만 적는다.
+ * 코드(backend/shop-api, backend/console-api), wrangler.jsonc, infra/의 Terraform에 있는 것과,
+ * Cloudflare를 거치는 호스트 이름에 따로 설정하지 않아도 동작하는 것(DDoS Protection, CDN 캐시)만 적는다.
  * 구성을 바꾸면 이 파일도 함께 고친다. 적용하지 않은 제품을 그리지 않는다.
  */
 import { cf, cfOne, out, row, type FlowRow } from "./diagrams.ts";
@@ -35,10 +36,28 @@ export const tiers: ArchTier[] = [
     nodes: [
       { key: "dns", productId: "dns", resource: "lonelywolf.pro", role: "cf-demo-shop, cf-demo-media, cf-demo-console 세 호스트 이름을 Cloudflare로 연결합니다" },
       {
+        key: "ddos",
+        productId: "ddos-protection",
+        resource: "기본 동작 · 세 호스트 이름 전체",
+        role: "이 사이트로 오는 모든 요청에서 DDoS 공격을 탐지하고 막습니다. 따로 설정한 것은 없습니다",
+      },
+    ],
+  },
+  {
+    name: "통과",
+    note: "들여보낼 요청과 바로 응답할 요청을 가리는 곳",
+    nodes: [
+      {
         key: "access",
         productId: "access",
         resource: "cf-demo-shop/api/seller/* · cf-demo-console 전체",
         role: "일회용 PIN으로 로그인한, 허용 목록의 이메일만 통과시킵니다",
+      },
+      {
+        key: "cache",
+        productId: "cache",
+        resource: "기본 캐시 동작",
+        role: "화면 파일, 이미지와 영상 원본, 변환된 이미지를 edge에 캐시해 같은 요청에 바로 응답합니다",
       },
     ],
   },
@@ -89,15 +108,22 @@ export type Scenario = {
 export const scenarios: Scenario[] = [
   {
     short: "화면과 목록",
-    trace: [both("visitor", "dns"), both("visitor", "worker-shop"), both("worker-shop", "r2-private")],
+    trace: [both("visitor", "dns"), both("visitor", "ddos"), both("ddos", "cache"), both("cache", "worker-shop"), both("worker-shop", "r2-private")],
     title: "화면을 열고 솔루션 목록을 받는다",
     lead: "방문자의 요청은 Worker 하나가 모두 받습니다. 별도의 웹 서버나 데이터베이스 서버가 없습니다.",
     rows: [
-      row("화면", out("방문자|cf-demo-shop.lonelywolf.pro"), cf(["workers", "빌드한 React 화면을 정적 파일로 응답"])),
+      row(
+        "화면",
+        out("방문자|cf-demo-shop.lonelywolf.pro"),
+        cf(["ddos-protection", "모든 요청에 기본 동작"]),
+        cf(["cache", "캐시된 화면 파일은 바로 응답"]),
+        cf(["workers", "빌드한 React 화면을 정적 파일로 응답"]),
+      ),
       row("솔루션 목록", out("방문자|GET /api/products"), cf(["workers", "API 처리"]), cf(["r2", "cf-demo-private의 솔루션 정보"])),
     ],
     steps: [
-      "브라우저가 cf-demo-shop.lonelywolf.pro를 열면 Worker가 정적 파일을 돌려줍니다.",
+      "이 사이트로 오는 모든 요청은 먼저 DDoS Protection을 거칩니다. 다른 경로에서도 같지만 그림에서는 이 경로에만 그렸습니다.",
+      "브라우저가 cf-demo-shop.lonelywolf.pro를 열면 Worker가 정적 파일을 돌려줍니다. 한 번 응답한 화면 파일은 CDN 캐시가 바로 응답합니다.",
       "화면이 /api/products를 호출하면 같은 Worker가 비공개 버킷에서 솔루션 정보(JSON)를 읽어 응답합니다.",
       "/api와 /media 경로만 Worker 코드가 실행되고, 나머지 경로는 정적 파일이 바로 응답합니다.",
     ],
@@ -127,20 +153,28 @@ export const scenarios: Scenario[] = [
   },
   {
     short: "이미지와 미리보기",
-    trace: [both("visitor", "images"), both("images", "r2-media"), both("visitor", "media"), both("media", "r2-media")],
+    trace: [both("visitor", "cache"), both("cache", "images"), both("images", "r2-media"), both("cache", "media"), both("media", "r2-media")],
     title: "이미지와 영상 미리보기를 화면에 맞게 받는다",
     lead: "원본은 R2에 하나만 있고, 크기별 파일을 미리 만들어 두지 않습니다.",
     rows: [
-      row("이미지", out("방문자|/cdn-cgi/image/width=…"), cf(["images", "요청한 폭으로 변환"]), cf(["r2", "cf-demo-media의 원본 이미지"])),
+      row(
+        "이미지",
+        out("방문자|/cdn-cgi/image/width=…"),
+        cf(["cache", "변환 결과를 캐시"]),
+        cf(["images", "요청한 폭으로 변환"]),
+        cf(["r2", "cf-demo-media의 원본 이미지"]),
+      ),
       row(
         "미리보기",
         out("방문자|카드에 마우스를 올림"),
+        cf(["cache", "변환 결과를 캐시"]),
         cf(["media-transformations", "프레임 한 장, 4초 클립"]),
         cf(["r2", "cf-demo-media의 원본 영상"]),
       ),
     ],
     steps: [
       "솔루션 카드와 상세 화면의 이미지는 주소에 폭을 넣어 요청합니다. Images가 공개 버킷의 원본을 읽어 그 크기로 변환합니다.",
+      "변환 결과는 CDN 캐시에 남아, 같은 크기를 다시 요청하면 변환 없이 바로 응답합니다.",
       "영상이 있는 카드는 Media Transformations가 원본 영상에서 뽑은 프레임 한 장을 썸네일로 씁니다.",
       "카드에 마우스를 올리면 같은 원본에서 만든 소리 없는 4초 클립이 재생됩니다. 서명 재생 영상은 원본이 비공개라 미리보기가 없습니다.",
     ],
@@ -197,4 +231,5 @@ export const definitions: Definition[] = [
   { what: "/api/seller/*의 Access 애플리케이션과 정책", where: "infra/modules/sase-ztna/access-admin" },
   { what: "콘솔의 Access 애플리케이션과 정책", where: "infra/modules/sase-ztna/access-console" },
   { what: "Worker의 호스트 이름과 R2, Stream 바인딩", where: "backend/shop-api/wrangler.jsonc · backend/console-api/wrangler.jsonc" },
+  { what: "DDoS Protection과 CDN 캐시", where: "기본 동작 (설정 없음)" },
 ];

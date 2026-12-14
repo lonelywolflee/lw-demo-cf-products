@@ -305,7 +305,7 @@ export const products: CatalogProduct[] = [
     id: "images",
     category: "developer-platform",
     name: "Images",
-    summary: "직접 저장한 이미지나 다른 곳에 둔 원본을, 요청하는 화면에 맞는 크기와 포맷으로 변환합니다.",
+    summary: "이미지를 저장해서 제공하는 기능과, 다른 곳에 둔 원본을 화면에 맞는 크기와 포맷으로 변환하는 기능이 있습니다. 변환만 따로 쓸 수 있습니다.",
     points: [
       "URL 옵션으로 크기, 품질, 맞춤 방식을 정합니다",
       "브라우저가 지원하면 AVIF, WebP로 내보냅니다",
@@ -331,7 +331,7 @@ export const products: CatalogProduct[] = [
     id: "media-transformations",
     category: "developer-platform",
     name: "Media Transformations",
-    summary: "R2 같은 곳에 둔 영상을 복사하지 않고, URL 옵션만으로 짧은 클립과 썸네일로 변환합니다.",
+    summary: "R2 같은 곳에 둔 영상을 Stream에 올리지 않고, URL 옵션만으로 짧은 클립과 썸네일로 변환합니다.",
     points: [
       "영상의 크기를 바꾸거나 구간을 잘라 MP4 클립으로 내보냅니다",
       "원하는 시점의 프레임을 이미지로 뽑아 썸네일로 씁니다",

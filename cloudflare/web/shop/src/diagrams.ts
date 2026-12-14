@@ -98,6 +98,26 @@ export const packageFlows: Record<string, FlowRow[]> = {
     row("TCP, UDP 서비스", out("클라이언트"), cf(["spectrum", "프록시, origin IP 숨김"]), out("origin|게임, 메일 서버")),
     row("DNS 조회", out("클라이언트"), cf(["dns", "도메인의 IP 주소 응답"])),
   ],
+  "data-platform": [
+    row(
+      "이벤트 수집",
+      out("앱, Worker|이벤트 전송"),
+      cfOne(["basin-pipelines", "SQL로 검증, 변환"]),
+      cfOne(["basin-catalog", "Iceberg 테이블 메타데이터"], ["r2", "데이터 파일 저장"]),
+    ),
+    row("SQL 분석", out("분석가|SQL 쿼리"), cf(["basin-sql", "분산 쿼리 실행"]), cf(["basin-catalog", "테이블 위치 조회"], ["r2", "데이터 파일 읽기"])),
+    row("외부 엔진 연결", out("외부 쿼리 엔진|Iceberg REST"), cf(["basin-catalog", "테이블 메타데이터 응답"]), cf(["r2", "데이터 파일 읽기"])),
+  ],
+  "multi-tenant-platform": [
+    row(
+      "고객 코드 실행",
+      out("고객의 사용자"),
+      cf(["workers", "dispatch Worker: 고객 식별, 한도 적용"]),
+      cf(["workers-for-platforms", "고객별 격리된 Worker 실행"]),
+      cf(["d1", "바인딩으로 제공"], ["kv", "바인딩으로 제공"], ["r2", "바인딩으로 제공"]),
+    ),
+    row("외부 호출 통제", cf(["workers-for-platforms", "고객 코드의 fetch()"]), cf(["workers", "outbound Worker: 차단, 기록"]), out("외부 API")),
+  ],
 };
 
 export const productUseCases: Record<string, UseCase> = {
@@ -245,5 +265,38 @@ export const productUseCases: Record<string, UseCase> = {
       row("질문 임베딩", out("사용자|질문"), cf(["workers", "API 코드"]), cf(["workers-ai", "임베딩 생성"])),
       row("검색", cf(["workers", "임베딩 전달"]), cf(["vectorize", "유사한 벡터 반환"])),
     ],
+  },
+  "workers-for-platforms": {
+    title: "고객이 작성한 코드를 고객별로 격리해 실행",
+    rows: [
+      row(
+        undefined,
+        out("고객의 사용자|customer-a.example.com"),
+        cf(["workers", "dispatch Worker: 호스트 이름으로 고객 식별"]),
+        cf(["workers-for-platforms", "namespace에서 고객의 Worker 실행"]),
+      ),
+    ],
+  },
+  "basin-pipelines": {
+    title: "앱의 클릭 이벤트를 분석용 테이블로 적재",
+    rows: [
+      row(
+        undefined,
+        out("앱, Worker|HTTP 또는 바인딩으로 전송"),
+        cfOne(["basin-pipelines", "SQL로 검증, 필터링, 변환"]),
+        cfOne(["basin-catalog", "Iceberg 테이블"], ["r2", "Parquet, JSON 파일"]),
+      ),
+    ],
+  },
+  "basin-catalog": {
+    title: "R2의 데이터를 여러 쿼리 엔진이 함께 쓰는 테이블로 관리",
+    rows: [
+      row("테이블 조회", out("쿼리 엔진|Iceberg REST"), cf(["basin-catalog", "테이블 메타데이터 응답"]), cf(["r2", "데이터 파일 읽기"])),
+      row("자동 유지보수", cf(["basin-catalog", "compaction, snapshot 만료"]), cf(["r2", "데이터 파일 정리"])),
+    ],
+  },
+  "basin-sql": {
+    title: "R2에 쌓인 이벤트를 SQL로 집계",
+    rows: [row(undefined, out("분석가|SQL 쿼리"), cf(["basin-sql", "분산 쿼리 실행"]), cf(["basin-catalog", "테이블 위치 조회"], ["r2", "데이터 파일 읽기"]))],
   },
 };

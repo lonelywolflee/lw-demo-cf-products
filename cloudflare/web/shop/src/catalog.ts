@@ -80,6 +80,7 @@ export const products: CatalogProduct[] = [
       "공격 규모와 관계없이 추가 요금이 없습니다",
     ],
     docs: `${DOCS}/ddos-protection/`,
+    usedHere: "Cloudflare를 거치는 이 사이트의 모든 요청 (따로 설정하지 않아도 기본으로 동작)",
   },
   {
     id: "bot-management",
@@ -128,6 +129,7 @@ export const products: CatalogProduct[] = [
       "캐시 적중률과 절감한 대역폭을 지표로 확인합니다",
     ],
     docs: `${DOCS}/cache/`,
+    usedHere: "화면 파일, 미디어 도메인의 이미지와 영상 원본, 변환된 이미지 (기본 캐시 동작)",
   },
   {
     id: "load-balancing",

@@ -32,6 +32,16 @@ describe("mediaUrl", () => {
     ).toBe("/cdn-cgi/media/mode=video,time=0s,duration=60s,audio=false/https://shop.example/media/v.mp4");
   });
 
+  it("sends fit=cover only when both width and height are set", () => {
+    const source = "https://shop.example/media/v.mp4";
+    expect(mediaUrl("", source, { mode: "frame", width: 480, height: 360, fit: "cover" })).toBe(
+      `/cdn-cgi/media/mode=frame,width=480,height=360,fit=cover/${source}`,
+    );
+    expect(mediaUrl("", source, { mode: "frame", width: 480, fit: "cover" })).toBe(
+      `/cdn-cgi/media/mode=frame,width=480/${source}`,
+    );
+  });
+
   it("rejects a relative source", () => {
     expect(() => mediaUrl("", "/media/v.mp4", { mode: "frame" })).toThrow();
   });

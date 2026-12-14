@@ -97,6 +97,9 @@ export function Landing() {
           <div className="section-head">
             <h2>{t.builtTitle}</h2>
             <p>{t.builtLead}</p>
+            <a className="button on-dark" href="#/architecture">
+              {t.archSee}
+            </a>
           </div>
           <ul className="built-list">
             {live.map((p) => (

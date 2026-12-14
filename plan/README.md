@@ -23,7 +23,7 @@
 
 데모는 세 가지 화면으로 이루어진다.
 
-- **shop**: 가상의 SaaS 마켓플레이스 "CF SaaS Marketplace"다. 랜딩, Use Case 패키지, 제품 카탈로그, 파트너가 등록한 솔루션(이미지와 소개 영상), 파트너 등록 화면을 갖는다. Cloudflare 제품이 보호하고 가속하는 대상이자 attacker의 공격 대상이다. 실제 판매 페이지가 아니라 데모용 가상 서비스라는 점을 모든 화면에 표시한다.
+- **shop**: 가상의 SaaS 마켓플레이스 "CF SaaS Marketplace"다. 랜딩, Use Case 패키지, 제품 카탈로그, 파트너가 등록한 솔루션(이미지와 소개 영상), 파트너 관리 화면(솔루션 등록, 수정, 삭제)을 갖는다. Cloudflare 제품이 보호하고 가속하는 대상이자 attacker의 공격 대상이다. 실제 판매 페이지가 아니라 데모용 가상 서비스라는 점을 모든 화면에 표시한다.
 - **console**: 발표자가 고객에게 보여주는 화면이다. 4개 카테고리로 feature를 탐색하고, feature마다 설명, 시연 실행, 실시간 지표 패널, Cloudflare dashboard 링크를 제공한다.
 - **attacker**: 발표자의 로컬에서 실행하는 공격 도구다. 시나리오를 골라 shop을 공격하고, 그 결과가 console의 지표 패널과 Cloudflare dashboard에 나타난다.
 

@@ -24,13 +24,13 @@ type Line = { d: string; x: number; y: number; one: boolean };
 /** 선이 상자에 닿는 지점과 상자 사이의 간격 */
 const GAP = 4;
 /** 한 변에 선이 여럿 닿을 때 선 사이의 간격 */
-const SPREAD = 28;
-/** 가로로 꺾는 위치가 다음 줄의 윗변에서 떨어진 거리 */
-const JOG = 18;
-/** 겹치는 선을 서로 떼어 놓는 간격 */
-const LANE = 7;
+const SPREAD = 30;
+/** 가로로 꺾는 가장 아래 자리가 다음 줄의 윗변에서 떨어진 거리 */
+const JOG = 15;
+/** 같은 틈을 지나는 선과 선 사이의 간격 */
+const TRACK = 10;
 /** 꺾이는 모서리의 반지름 */
-const CORNER = 10;
+const CORNER = 8;
 
 /** 꺾은선을 모서리가 둥근 path로 만든다. */
 function roundedPath(points: Pt[]): string {
@@ -62,8 +62,9 @@ function badgeSpot(points: Pt[]): Pt {
 
 /**
  * 선택한 경로의 선을 상자의 실제 위치에서 계산한다.
- * 선은 위 상자의 아랫변에서 아래 상자의 윗변으로 가고, 줄 사이의 빈 곳에서만 가로로 꺾는다.
- * 사이에 다른 줄이 있으면 그 줄의 상자와 상자 사이(또는 바깥)로 지나가 상자를 가로지르지 않는다.
+ * 선은 위 상자의 아랫변에서 아래 상자의 윗변으로 가고, 줄과 줄 사이의 틈에서만 가로로 꺾는다.
+ * 사이에 다른 줄이 있으면 그 줄의 상자 사이(또는 바깥)로 지나가 상자를 가로지르지 않는다.
+ * 같은 틈을 지나는 선에는 서로 다른 자리(track)를 주어 겹치지 않게 한다.
  */
 function buildLines(root: HTMLElement, edges: TraceEdge[]): Line[] {
   const base = root.getBoundingClientRect();
@@ -72,16 +73,21 @@ function buildLines(root: HTMLElement, edges: TraceEdge[]): Line[] {
     const r = el.getBoundingClientRect();
     boxes.set(el.dataset.arch!, { l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top, cx: (r.left + r.right) / 2 - base.left });
   }
-  // 같은 높이에 놓인 상자들을 한 줄로 묶는다.
+  // 같은 높이에 놓인 상자들을 한 줄로 묶는다. 줄 번호가 곧 그 줄 위에 있는 틈의 번호다.
   const rows: Box[][] = [];
   for (const box of [...boxes.values()].sort((p, q) => p.t - q.t || p.l - q.l)) {
     const row = rows.find((r) => Math.abs(r[0]!.t - box.t) < 8);
     if (row) row.push(box);
     else rows.push([box]);
   }
+  const rowOf = (box: Box) => rows.findIndex((row) => row.includes(box));
 
   type End = { key: string; side: "t" | "b"; box: Box; other: number; x: number };
-  const plans = edges.flatMap((edge, index) => {
+  /** 틈 하나에서 가로로 움직이는 구간. y는 자리를 정한 뒤에 채운다 */
+  type Run = { channel: number; from: number; to: number; y: number };
+  type Plan = { edge: TraceEdge; start: End; end: End; sameRow: boolean; reversed: boolean; x: number; runs: Run[] };
+
+  const plans: Plan[] = edges.flatMap((edge) => {
     const a = boxes.get(edge.from);
     const b = boxes.get(edge.to);
     if (!a || !b) return [];
@@ -92,10 +98,10 @@ function buildLines(root: HTMLElement, edges: TraceEdge[]): Line[] {
     const sameRow = !down && !up;
     const start: End = { key: topKey, side: sameRow ? "t" : "b", box: top, other: bottom.cx, x: top.cx };
     const end: End = { key: bottomKey, side: "t", box: bottom, other: top.cx, x: bottom.cx };
-    return [{ edge, index, start, end, sameRow, reversed: up }];
+    return [{ edge, start, end, sameRow, reversed: up, x: 0, runs: [] }];
   });
 
-  // 같은 변에 닿는 선들을 상대편의 위치 순으로 나란히 놓아 서로 덜 엇갈리게 한다.
+  // 같은 변에 닿는 선들을 상대편의 위치 순으로 나란히 놓아 서로 엇갈리지 않게 한다.
   const sides = new Map<string, End[]>();
   for (const plan of plans) {
     for (const end of [plan.start, plan.end]) {
@@ -105,40 +111,66 @@ function buildLines(root: HTMLElement, edges: TraceEdge[]): Line[] {
   }
   for (const ends of sides.values()) {
     ends.sort((p, q) => p.other - q.other);
-    const room = ends[0]!.box.r - ends[0]!.box.l - 48;
+    const room = ends[0]!.box.r - ends[0]!.box.l - 56;
     const step = ends.length > 1 ? Math.min(SPREAD, room / (ends.length - 1)) : 0;
     ends.forEach((end, i) => (end.x = end.box.cx + (i - (ends.length - 1) / 2) * step));
   }
+  for (const plan of plans) plan.x = plan.start.x;
 
-  return plans.map(({ edge, index, start, end, sameRow, reversed }) => {
-    const shift = ((index % 3) - 1) * LANE;
-    const points: Pt[] = [];
-    if (sameRow) {
-      const y = Math.min(start.box.t, end.box.t) - JOG - shift;
-      points.push({ x: start.x, y: start.box.t - GAP }, { x: start.x, y }, { x: end.x, y }, { x: end.x, y: end.box.t - GAP });
-    } else {
-      let x = start.x;
-      points.push({ x, y: start.box.b + GAP });
-      for (const row of rows) {
-        const top = Math.min(...row.map((box) => box.t));
-        const bottom = Math.max(...row.map((box) => box.b));
-        if (top < start.box.b || bottom > end.box.t) continue;
-        if (!row.some((box) => x > box.l - 12 && x < box.r + 12)) continue;
-        // 이 줄을 지나갈 수 있는 자리: 상자 사이의 틈과 줄의 양쪽 바깥
-        const lanes = [row[0]!.l - 22, ...row.slice(1).map((box, i) => (row[i]!.r + box.l) / 2), row.at(-1)!.r + 22];
-        const lane = lanes.reduce((best, c) => (Math.abs(c - x) + Math.abs(c - end.x) < Math.abs(best - x) + Math.abs(best - end.x) ? c : best)) + shift;
-        const y = top - JOG - shift;
-        points.push({ x, y }, { x: lane, y });
-        x = lane;
-      }
-      if (Math.abs(x - end.x) > 1) {
-        const y = end.box.t - JOG - shift;
-        points.push({ x, y }, { x: end.x, y });
-      }
-      points.push({ x: end.x, y: end.box.t - GAP });
+  // 줄을 위에서 아래로 훑으며, 상자에 막힌 선을 그 줄의 틈으로 옮긴다.
+  rows.forEach((row, channel) => {
+    const top = Math.min(...row.map((box) => box.t));
+    const bottom = Math.max(...row.map((box) => box.b));
+    // 이 줄을 지나갈 수 있는 자리: 줄의 양쪽 바깥과 상자 사이의 틈
+    const lanes = [row[0]!.l - 24, ...row.slice(1).map((box, i) => (row[i]!.r + box.l) / 2), row.at(-1)!.r + 24];
+    const users = new Map<number, Plan[]>();
+    for (const plan of plans) {
+      if (plan.sameRow || top < plan.start.box.b || bottom > plan.end.box.t) continue;
+      if (!row.some((box) => plan.x > box.l - 14 && plan.x < box.r + 14)) continue;
+      // 돌아가는 거리가 같으면 도착할 상자와 가까운 틈을 골라, 선들이 한 틈에 몰리지 않게 한다.
+      const cost = (c: number) => Math.abs(c - plan.x) + Math.abs(c - plan.end.x) + Math.abs(c - plan.end.x) / 1000;
+      const lane = lanes.reduce((best, c, i) => (cost(c) < cost(lanes[best]!) ? i : best), 0);
+      users.set(lane, [...(users.get(lane) ?? []), plan]);
     }
-    if (reversed) points.reverse();
-    return { d: roundedPath(points), ...badgeSpot(points), one: edge.one === true };
+    for (const [lane, group] of users) {
+      // 출발 위치 순으로 나란히 놓으면 틈 안에서 선이 서로 넘어가지 않는다.
+      group.sort((p, q) => p.x - q.x);
+      group.forEach((plan, i) => {
+        const x = lanes[lane]! + (i - (group.length - 1) / 2) * TRACK;
+        plan.runs.push({ channel, from: plan.x, to: x, y: 0 });
+        plan.x = x;
+      });
+    }
+  });
+  for (const plan of plans) {
+    const channel = rowOf(plan.end.box);
+    if (plan.sameRow) plan.runs.push({ channel, from: plan.start.x, to: plan.end.x, y: 0 });
+    else if (Math.abs(plan.x - plan.end.x) > 1) plan.runs.push({ channel, from: plan.x, to: plan.end.x, y: 0 });
+  }
+
+  // 틈마다 가로 구간에 자리를 준다. 오른쪽으로 가는 선은 출발이 오른쪽일수록, 왼쪽으로 가는 선은
+  // 출발이 왼쪽일수록 위쪽 자리를 주면 같은 상자에서 나온 선끼리 넘어가지 않는다.
+  rows.forEach((row, channel) => {
+    const runs = plans.flatMap((plan) => plan.runs.filter((run) => run.channel === channel));
+    const right = runs.filter((run) => run.to >= run.from).sort((p, q) => q.from - p.from);
+    const left = runs.filter((run) => run.to < run.from).sort((p, q) => p.from - q.from);
+    const tracks: Run[][] = [];
+    for (const run of [...right, ...left]) {
+      const [lo, hi] = [Math.min(run.from, run.to) - TRACK, Math.max(run.from, run.to) + TRACK];
+      const free = tracks.find((track) => track.every((other) => Math.max(other.from, other.to) < lo || Math.min(other.from, other.to) > hi));
+      if (free) free.push(run);
+      else tracks.push([run]);
+    }
+    const top = Math.min(...row.map((box) => box.t));
+    tracks.forEach((track, i) => track.forEach((run) => (run.y = top - JOG - (tracks.length - 1 - i) * TRACK)));
+  });
+
+  return plans.map((plan) => {
+    const points: Pt[] = [{ x: plan.start.x, y: plan.sameRow ? plan.start.box.t - GAP : plan.start.box.b + GAP }];
+    for (const run of plan.runs) points.push({ x: run.from, y: run.y }, { x: run.to, y: run.y });
+    points.push({ x: plan.end.x, y: plan.end.box.t - GAP });
+    if (plan.reversed) points.reverse();
+    return { d: roundedPath(points), ...badgeSpot(points), one: plan.edge.one === true };
   });
 }
 

@@ -6,6 +6,8 @@
 import { cf, cfOne, out, row, type FlowRow } from "./diagrams.ts";
 
 export type ArchNode = {
+  /** 구성도에서 이 상자를 가리키는 이름. 경로(trace)가 이 값을 쓴다 */
+  key: string;
   /** catalog.ts의 제품 id */
   productId: string;
   /** 실제 자원 이름이나 주소 */
@@ -16,12 +18,12 @@ export type ArchNode = {
 
 export type ArchTier = { name: string; note: string; nodes: ArchNode[] };
 
-export type ArchActor = { name: string; does: string };
+export type ArchActor = { key: string; name: string; does: string };
 
 export const actors: ArchActor[] = [
-  { name: "방문자", does: "제품, 패키지, 파트너 솔루션을 봅니다" },
-  { name: "파트너", does: "로그인한 뒤 솔루션의 이미지와 영상을 올립니다" },
-  { name: "운영자", does: "데모 콘솔에서 버킷과 영상의 상태를 봅니다" },
+  { key: "visitor", name: "방문자", does: "제품, 패키지, 파트너 솔루션을 봅니다" },
+  { key: "partner", name: "파트너", does: "로그인한 뒤 솔루션의 이미지와 영상을 올립니다" },
+  { key: "operator", name: "운영자", does: "데모 콘솔에서 버킷과 영상의 상태를 봅니다" },
 ];
 
 export const zone = "lonelywolf.pro";
@@ -31,8 +33,9 @@ export const tiers: ArchTier[] = [
     name: "입구",
     note: "요청이 가장 먼저 닿는 곳",
     nodes: [
-      { productId: "dns", resource: "lonelywolf.pro", role: "cf-demo-shop, cf-demo-media, cf-demo-console 세 호스트 이름을 Cloudflare로 연결합니다" },
+      { key: "dns", productId: "dns", resource: "lonelywolf.pro", role: "cf-demo-shop, cf-demo-media, cf-demo-console 세 호스트 이름을 Cloudflare로 연결합니다" },
       {
+        key: "access",
         productId: "access",
         resource: "cf-demo-shop/api/seller/* · cf-demo-console 전체",
         role: "일회용 PIN으로 로그인한, 허용 목록의 이메일만 통과시킵니다",
@@ -43,24 +46,39 @@ export const tiers: ArchTier[] = [
     name: "실행",
     note: "화면과 API를 처리하는 코드",
     nodes: [
-      { productId: "workers", resource: "cf-demo-shop", role: "지금 보고 있는 화면(정적 파일)과 /api를 Worker 하나로 제공합니다" },
-      { productId: "workers", resource: "cf-demo-console", role: "데모 콘솔의 화면과, 버킷과 영상 상태를 조회하는 API를 제공합니다" },
+      { key: "worker-shop", productId: "workers", resource: "cf-demo-shop", role: "지금 보고 있는 화면(정적 파일)과 /api를 Worker 하나로 제공합니다" },
+      { key: "worker-console", productId: "workers", resource: "cf-demo-console", role: "데모 콘솔의 화면과, 버킷과 영상 상태를 조회하는 API를 제공합니다" },
     ],
   },
   {
-    name: "저장과 미디어",
-    note: "Worker가 바인딩으로 쓰거나 브라우저가 직접 받는 곳",
+    name: "미디어",
+    note: "이미지와 영상을 변환하고 재생하는 곳",
     nodes: [
-      { productId: "r2", resource: "cf-demo-media", role: "공개 버킷입니다. 이미지와 공개 영상의 원본을 cf-demo-media.lonelywolf.pro로 제공합니다" },
-      { productId: "r2", resource: "cf-demo-private", role: "비공개 버킷입니다. 솔루션 정보(JSON)와 서명 재생 영상의 원본을 둡니다. 공개 주소가 없습니다" },
-      { productId: "images", resource: "/cdn-cgi/image/", role: "R2의 원본 이미지를 화면 크기에 맞춰 변환합니다" },
-      { productId: "media-transformations", resource: "/cdn-cgi/media/", role: "R2의 공개 영상에서 썸네일과 4초짜리 미리보기 클립을 만듭니다" },
-      { productId: "stream", resource: "STREAM 바인딩", role: "영상을 가져가 인코딩하고, 서명 토큰이 있는 요청에만 재생을 허용합니다" },
+      { key: "images", productId: "images", resource: "/cdn-cgi/image/", role: "R2의 원본 이미지를 화면 크기에 맞춰 변환합니다" },
+      { key: "media", productId: "media-transformations", resource: "/cdn-cgi/media/", role: "R2의 공개 영상에서 썸네일과 4초짜리 미리보기 클립을 만듭니다" },
+      { key: "stream", productId: "stream", resource: "STREAM 바인딩", role: "영상을 가져가 인코딩하고, 서명 토큰이 있는 요청에만 재생을 허용합니다" },
+    ],
+  },
+  {
+    name: "저장",
+    note: "원본 파일과 솔루션 정보를 두는 버킷",
+    nodes: [
+      { key: "r2-media", productId: "r2", resource: "cf-demo-media", role: "공개 버킷입니다. 이미지와 공개 영상의 원본을 cf-demo-media.lonelywolf.pro로 제공합니다" },
+      { key: "r2-private", productId: "r2", resource: "cf-demo-private", role: "비공개 버킷입니다. 솔루션 정보(JSON)와 서명 재생 영상의 원본을 둡니다. 공개 주소가 없습니다" },
     ],
   },
 ];
 
+/** 구성도 위에 그리는 선 하나. 순서가 곧 번호다. one이면 데이터를 넘기기만 하는 한 방향 선이다 */
+export type TraceEdge = { from: string; to: string; one?: boolean };
+const both = (from: string, to: string): TraceEdge => ({ from, to });
+const one = (from: string, to: string): TraceEdge => ({ from, to, one: true });
+
 export type Scenario = {
+  /** 구성도의 선택 버튼에 쓰는 짧은 이름 */
+  short: string;
+  /** 구성도에서 이 경로가 지나가는 상자들 */
+  trace: TraceEdge[];
   title: string;
   lead: string;
   rows: FlowRow[];
@@ -70,6 +88,8 @@ export type Scenario = {
 
 export const scenarios: Scenario[] = [
   {
+    short: "화면과 목록",
+    trace: [both("visitor", "dns"), both("visitor", "worker-shop"), both("worker-shop", "r2-private")],
     title: "화면을 열고 솔루션 목록을 받는다",
     lead: "방문자의 요청은 Worker 하나가 모두 받습니다. 별도의 웹 서버나 데이터베이스 서버가 없습니다.",
     rows: [
@@ -83,6 +103,8 @@ export const scenarios: Scenario[] = [
     ],
   },
   {
+    short: "파트너 등록",
+    trace: [both("partner", "access"), both("access", "worker-shop"), one("worker-shop", "r2-media"), one("worker-shop", "r2-private"), one("worker-shop", "stream"), both("stream", "r2-media")],
     title: "파트너가 로그인하고 솔루션을 등록한다",
     lead: "쓰기 API는 /api/seller/* 아래에만 있고, 이 경로 전체를 Access가 막고 있습니다.",
     rows: [
@@ -104,6 +126,8 @@ export const scenarios: Scenario[] = [
     ],
   },
   {
+    short: "이미지와 미리보기",
+    trace: [both("visitor", "images"), both("images", "r2-media"), both("visitor", "media"), both("media", "r2-media")],
     title: "이미지와 영상 미리보기를 화면에 맞게 받는다",
     lead: "원본은 R2에 하나만 있고, 크기별 파일을 미리 만들어 두지 않습니다.",
     rows: [
@@ -122,6 +146,8 @@ export const scenarios: Scenario[] = [
     ],
   },
   {
+    short: "영상 재생",
+    trace: [both("visitor", "worker-shop"), both("worker-shop", "stream"), both("visitor", "stream")],
     title: "허용한 시청자에게만 영상을 재생한다",
     lead: "재생은 Stream이 맡고, 누구에게 허용할지는 Worker가 정합니다.",
     rows: [
@@ -141,6 +167,8 @@ export const scenarios: Scenario[] = [
     ],
   },
   {
+    short: "데모 콘솔",
+    trace: [both("operator", "access"), both("access", "worker-console"), both("worker-console", "r2-media"), both("worker-console", "r2-private"), both("worker-console", "stream")],
     title: "운영자가 데모 콘솔에서 상태를 본다",
     lead: "콘솔에는 버킷을 바꾸는 API가 있어서, 호스트 전체를 Access 뒤에 두었습니다.",
     rows: [

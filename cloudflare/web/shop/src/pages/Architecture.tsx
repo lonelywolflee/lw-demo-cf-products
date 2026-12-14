@@ -180,7 +180,9 @@ function ArchMap({ selected, onSelect }: { selected: number | null; onSelect: (i
   const [lines, setLines] = useState<Line[]>([]);
   const scenario = selected === null ? undefined : scenarios[selected];
   const active = new Set(scenario?.trace.flatMap((e) => [e.from, e.to]));
-  const state = (key: string) => (scenario ? (active.has(key) ? "on" : "off") : undefined);
+  const always = new Set(tiers.flatMap((tier) => tier.nodes.filter((n) => n.always).map((n) => n.key)));
+  /** on: 고른 경로가 지나는 상자. base: 모든 요청이 거치므로 흐리게 하지 않는 상자. */
+  const state = (key: string) => (scenario ? (active.has(key) ? "on" : always.has(key) ? "base" : "off") : undefined);
 
   useLayoutEffect(() => {
     const root = stage.current;
@@ -256,6 +258,7 @@ function ArchMap({ selected, onSelect }: { selected: number | null; onSelect: (i
                   <li key={n.key}>
                     <a href={`#/products/${n.productId}`} data-arch={n.key} data-state={state(n.key)}>
                       <span className="arch-node-name">{findProduct(n.productId)?.name ?? n.productId}</span>
+                      {n.always && <span className="arch-always">{t.archAlways}</span>}
                       <code>{n.resource}</code>
                       <span className="arch-node-role">{n.role}</span>
                     </a>

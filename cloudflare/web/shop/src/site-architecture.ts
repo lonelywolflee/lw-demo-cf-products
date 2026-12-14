@@ -15,6 +15,8 @@ export type ArchNode = {
   resource: string;
   /** 이 사이트에서 맡은 일 */
   role: string;
+  /** 모든 요청이 거치는 것. 경로마다 선을 그리지 않고, 어느 경로를 골라도 켜 둔다 */
+  always?: true;
 };
 
 export type ArchTier = { name: string; note: string; nodes: ArchNode[] };
@@ -34,12 +36,19 @@ export const tiers: ArchTier[] = [
     name: "입구",
     note: "요청이 가장 먼저 닿는 곳",
     nodes: [
-      { key: "dns", productId: "dns", resource: "lonelywolf.pro", role: "cf-demo-shop, cf-demo-media, cf-demo-console 세 호스트 이름을 Cloudflare로 연결합니다" },
+      {
+        key: "dns",
+        productId: "dns",
+        resource: "lonelywolf.pro",
+        role: "cf-demo-shop, cf-demo-media, cf-demo-console 세 호스트 이름을 Cloudflare로 연결합니다. 이 조회 없이는 사이트에 닿을 수 없습니다",
+        always: true,
+      },
       {
         key: "ddos",
         productId: "ddos-protection",
         resource: "기본 동작 · 세 호스트 이름 전체",
         role: "이 사이트로 오는 모든 요청에서 DDoS 공격을 탐지하고 막습니다. 따로 설정한 것은 없습니다",
+        always: true,
       },
     ],
   },
@@ -108,7 +117,7 @@ export type Scenario = {
 export const scenarios: Scenario[] = [
   {
     short: "화면과 목록",
-    trace: [both("visitor", "dns"), both("visitor", "ddos"), both("ddos", "cache"), both("cache", "worker-shop"), both("worker-shop", "r2-private")],
+    trace: [both("visitor", "cache"), both("cache", "worker-shop"), both("worker-shop", "r2-private")],
     title: "화면을 열고 솔루션 목록을 받는다",
     lead: "방문자의 요청은 Worker 하나가 모두 받습니다. 별도의 웹 서버나 데이터베이스 서버가 없습니다.",
     rows: [
@@ -122,7 +131,7 @@ export const scenarios: Scenario[] = [
       row("솔루션 목록", out("방문자|GET /api/products"), cf(["workers", "API 처리"]), cf(["r2", "cf-demo-private의 솔루션 정보"])),
     ],
     steps: [
-      "이 사이트로 오는 모든 요청은 먼저 DDoS Protection을 거칩니다. 다른 경로에서도 같지만 그림에서는 이 경로에만 그렸습니다.",
+      "어느 경로든 요청은 먼저 DNS로 호스트 이름을 찾고 DDoS Protection을 거칩니다. 그림에서는 두 상자를 항상 켜 두고 선은 그리지 않았습니다.",
       "브라우저가 cf-demo-shop.lonelywolf.pro를 열면 Worker가 정적 파일을 돌려줍니다. 한 번 응답한 화면 파일은 CDN 캐시가 바로 응답합니다.",
       "화면이 /api/products를 호출하면 같은 Worker가 비공개 버킷에서 솔루션 정보(JSON)를 읽어 응답합니다.",
       "/api와 /media 경로만 Worker 코드가 실행되고, 나머지 경로는 정적 파일이 바로 응답합니다.",

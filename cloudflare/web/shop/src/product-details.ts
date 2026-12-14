@@ -220,7 +220,7 @@ export const productDetails: Record<string, ProductDetails> = {
       "WebSocket 연결을 오래 유지해야 할 때",
     ],
     billing:
-      "요청 수와 실행 시간(GB-s)이고, 저장소는 읽은 행 수, 쓴 행 수, 저장 용량(GB-month)입니다. 실행 시간은 CPU 시간이 아니라 객체가 메모리에 떠 있는 시간입니다.",
+      "요청 수와 객체가 메모리에 떠 있던 시간입니다. 이 시간은 CPU 시간이 아니라 실제로 흐른 시간이어서 I/O를 기다리는 동안도 포함되고, 128MB를 쓴 것으로 계산해 GB-s 단위로 셉니다. 요청이 없어 hibernate할 수 있는 동안은 세지 않습니다. 저장소는 읽은 행 수, 쓴 행 수, 저장 용량(GB-month)입니다.",
   },
   queues: {
     form: "메시지를 보내는 producer 바인딩과 받는 consumer Worker로 쓰는 관리형 큐입니다. HTTP로 가져가는 pull 방식도 있습니다.",

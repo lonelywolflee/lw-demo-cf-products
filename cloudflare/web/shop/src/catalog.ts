@@ -225,6 +225,7 @@ export const products: CatalogProduct[] = [
       "레코드별로 프록시 여부를 정해 다른 제품과 연결합니다",
     ],
     docs: `${DOCS}/dns/`,
+    usedHere: "이 사이트의 세 호스트 이름",
   },
   {
     id: "spectrum",

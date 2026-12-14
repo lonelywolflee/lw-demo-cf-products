@@ -1402,3 +1402,324 @@ a.frame:hover {
     transition: none !important;
   }
 }
+
+/* 사이트 구성 */
+.button.on-dark {
+  justify-self: start;
+  border-color: var(--dark-line);
+  background: transparent;
+  color: var(--dark-ink);
+}
+.button.on-dark:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.arch-map {
+  display: grid;
+}
+.arch-actors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 28px);
+  padding: 0 clamp(20px, 3vw, 44px);
+  list-style: none;
+}
+.arch-actors li {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 16px 18px 18px;
+  margin-bottom: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r3);
+  background: var(--surface);
+}
+.arch-actor-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+.arch-actor-does {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* 사람에서 Cloudflare로 내려가는 선. 점은 장식이다. */
+.arch-drop {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 44px;
+  margin-left: -1px;
+  background: var(--line-strong);
+}
+.arch-drop::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  bottom: -1px;
+  border: 6px solid transparent;
+  border-top: 8px solid var(--line-strong);
+  border-bottom: 0;
+}
+.arch-drop::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: arch-drop 2.6s var(--ease) infinite;
+}
+.arch-actors li:nth-child(2) .arch-drop::after {
+  animation-delay: 0.6s;
+}
+.arch-actors li:nth-child(3) .arch-drop::after {
+  animation-delay: 1.2s;
+}
+@keyframes arch-drop {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+}
+.arch-board {
+  display: grid;
+  padding: clamp(20px, 3vw, 44px);
+  border-radius: var(--r3);
+  color: var(--dark-ink);
+  background-color: var(--dark);
+  background-image:
+    linear-gradient(rgba(244, 239, 232, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 239, 232, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  box-shadow: 0 32px 64px -36px rgba(27, 23, 20, 0.55);
+}
+.arch-zone {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-bottom: 20px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--dark-muted);
+}
+.arch-zone-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dark-ink);
+}
+.arch-zone-brand::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.arch-zone code,
+.arch-nodes code {
+  font-family: var(--mono);
+  color: var(--accent);
+}
+.arch-tier {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(150px, 2fr) minmax(0, 9fr);
+  gap: clamp(16px, 3vw, 40px);
+  padding: 28px 0;
+  border-top: 1px solid var(--dark-line);
+}
+.arch-tier:last-child {
+  padding-bottom: 4px;
+}
+/* 층 사이의 아래 방향 표시 */
+.arch-tier + .arch-tier::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  background: var(--dark);
+  transform: rotate(45deg);
+}
+.arch-tier-head {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.arch-num {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent-deep);
+}
+.arch-board .arch-num {
+  color: var(--accent);
+}
+.arch-tier-head h2 {
+  font-size: clamp(20px, 1.8vw, 24px);
+  letter-spacing: -0.015em;
+}
+.arch-tier-head p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dark-muted);
+}
+.arch-nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+.arch-nodes a {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  height: 100%;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--dark-line);
+  border-radius: var(--r2);
+  background: #241f1b;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+.arch-nodes a:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.arch-node-name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.arch-nodes code {
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.arch-node-role {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--dark-muted);
+}
+.arch-map > .flow-note {
+  margin-top: 16px;
+}
+.scenarios {
+  display: grid;
+  gap: clamp(40px, 5vw, 72px);
+  list-style: none;
+  padding: 0;
+}
+.scenario {
+  display: grid;
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-strong);
+}
+.scenario-head {
+  display: grid;
+  gap: 6px;
+  max-width: 760px;
+}
+.scenario-head h3 {
+  margin: 0;
+  font-size: clamp(20px, 1.9vw, 26px);
+  letter-spacing: -0.015em;
+}
+.scenario-head p {
+  color: var(--muted);
+}
+.scenario-steps {
+  counter-reset: s;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px clamp(20px, 3vw, 40px);
+  list-style: none;
+  padding: 0;
+}
+.scenario-steps li {
+  counter-increment: s;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.scenario-steps li::before {
+  content: counter(s);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent-deep);
+}
+.block > .flow-note {
+  margin-top: 24px;
+}
+.arch-defs {
+  border-top: 1px solid var(--line-strong);
+}
+.arch-defs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 32px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.arch-defs code {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--accent-deep);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .arch-actors {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 0;
+  }
+  .arch-actors li {
+    margin-bottom: 0;
+  }
+  .arch-actors li:last-child {
+    margin-bottom: 44px;
+  }
+  .arch-actors li:not(:last-child) .arch-drop {
+    display: none;
+  }
+  .arch-tier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arch-defs > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arch-drop::after {
+    animation: none;
+    opacity: 0;
+  }
+}

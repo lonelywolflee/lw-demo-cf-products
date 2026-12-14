@@ -23,13 +23,12 @@ export function TransformedImage(props: { src: string; alt: string; widths: numb
 
 /**
  * developer-platform/media-transformations: 원본 영상에서 만든 썸네일과 무음 미리보기 클립.
- * 카드의 썸네일 칸(4:3)에 맞춰 자른다. fit=cover는 width와 height를 함께 보내야 한다.
+ * 폭만 지정해 원본 비율을 유지한다. 카드에서는 자르지 않고 칸 안에 전체를 보여준다.
  */
 export function previewSources(videoUrl: string, width: number) {
   const source = toAbsolute(videoUrl, window.location.origin);
-  const height = Math.round((width * 3) / 4);
   return {
-    poster: mediaUrl("", source, { mode: "frame", time: 1, width, height, fit: "cover" }),
-    clip: mediaUrl("", source, { mode: "video", time: 0, duration: 4, width, height, fit: "cover", audio: false }),
+    poster: mediaUrl("", source, { mode: "frame", time: 1, width }),
+    clip: mediaUrl("", source, { mode: "video", time: 0, duration: 4, width, audio: false }),
   };
 }

@@ -27,6 +27,17 @@ export async function registerVideo(
   }
 }
 
+/** 솔루션을 지울 때 Stream의 영상도 지운다. 실패하면 false를 돌려주고 삭제는 계속된다. */
+export async function removeVideo(stream: StreamBinding, id: string): Promise<boolean> {
+  try {
+    await stream.video(id).delete();
+    return true;
+  } catch (error) {
+    console.warn("Stream delete failed", id, error);
+    return false;
+  }
+}
+
 /**
  * 서명 재생 영상은 요청 국가를 확인한 뒤에만 토큰을 발급한다 (Workers 연계).
  * 같은 국가 규칙을 토큰에도 넣어, 토큰이 다른 나라로 전달되어도 Stream이 재생을 막는다.

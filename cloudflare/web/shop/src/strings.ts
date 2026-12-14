@@ -136,7 +136,7 @@ export const t = {
   fieldNewImage: "대표 이미지 바꾸기 (선택)",
   fieldNewVideo: (hasVideo: boolean) => `${hasVideo ? "소개 영상 바꾸기" : "소개 영상 추가"} (선택, MP4, 100MB 이하)`,
   newVideoHint: "영상을 바꾸면 Stream의 이전 영상이 지워지고, 새 영상의 인코딩이 끝날 때까지 재생되지 않습니다.",
-  playbackEditHint: "서명 재생을 켜면 원본이 비공개 버킷으로, 끄면 공개 버킷으로 옮겨집니다. 공개였던 원본은 캐시에 최대 1시간 남을 수 있습니다.",
+  playbackEditHint: "서명 재생을 켜면 원본이 비공개 버킷으로, 끄면 공개 버킷으로 옮겨집니다. 공개였던 원본은 CDN과 브라우저 캐시에 몇 시간 남을 수 있습니다.",
   manageMediaFailed: "이름과 재생 제한은 저장했지만 파일은 바꾸지 못했습니다",
   manageEmpty: "아직 등록한 솔루션이 없습니다. 새 솔루션 등록을 눌러 시작하세요.",
   manageRegistered: (at: Date) => `${at.toLocaleDateString("ko-KR")} 등록`,

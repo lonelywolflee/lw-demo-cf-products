@@ -6,7 +6,6 @@ const links = [
   { href: "#/packages", label: t.navPackages, section: "packages" },
   { href: "#/products", label: t.navProducts, section: "products" },
   { href: "#/solutions", label: t.navSolutions, section: "solutions" },
-  { href: "#/architecture", label: t.navArch, section: "architecture" },
   { href: "#/sell", label: t.navSell, section: "sell" },
 ];
 
@@ -23,17 +22,24 @@ function Brand() {
   );
 }
 
-/** 데모 표시 줄은 헤더와 함께 고정되어 어느 화면, 어느 스크롤 위치에서도 보인다. */
+/** 데모 표시 줄은 헤더와 함께 고정되어 어느 화면, 어느 스크롤 위치에서도 보인다. 사이트 구성으로 가는 버튼도 여기에 둔다. */
 export function Header({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const section = path.split("/")[1];
   return (
     <header className="site-header">
-      <p className="demo-strip" role="note">
-        <span className="demo-dot" aria-hidden="true" />
-        {t.demoNoticeShort}
-      </p>
+      <div className="demo-strip">
+        <div className="wrap">
+          <p role="note">
+            <span className="demo-dot" aria-hidden="true" />
+            {t.demoNoticeShort}
+          </p>
+          <a className="strip-button" href="#/architecture" aria-current={section === "architecture" ? "page" : undefined}>
+            {t.stripArch}
+          </a>
+        </div>
+      </div>
       <div className="wrap nav-row">
         <Brand />
         <button

@@ -1,22 +1,30 @@
+import { DESCRIPTION_MAX_BYTES, normalizeDescription, utf8Bytes, type Product } from "@demo/shared";
 import { useState, type FormEvent } from "react";
-import { registerProduct, SELLER_LOGIN_URL, sellerSession } from "../api.ts";
+import { deleteProduct, listProducts, registerProduct, SELLER_LOGIN_URL, sellerSession, updateProduct } from "../api.ts";
 import { useLoad } from "../hooks.ts";
 import { errorText, t } from "../strings.ts";
+
+const NAME_MAX_LENGTH = 80;
+const errorMessage = (e: unknown, fallback: string) => errorText[e instanceof Error ? e.message : ""] ?? fallback;
 
 export function Sell() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [description, setDescription] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (normalizeDescription(description) === undefined) {
+      setError(errorText.description_too_long);
+      return;
+    }
     setBusy(true);
     setError(undefined);
     try {
       const { product } = await registerProduct(new FormData(event.currentTarget));
       window.location.hash = `/solutions/${product.id}`;
     } catch (e) {
-      const code = e instanceof Error ? e.message : "";
-      setError(errorText[code] ?? t.submitFailed);
+      setError(errorMessage(e, t.submitFailed));
       setBusy(false);
     }
   }
@@ -43,8 +51,9 @@ export function Sell() {
       <form onSubmit={submit}>
         <label>
           {t.fieldName}
-          <input name="name" required maxLength={80} />
+          <input name="name" required maxLength={NAME_MAX_LENGTH} />
         </label>
+        <DescriptionField value={description} onChange={setDescription} />
         <label>
           {t.fieldPrice}
           <input name="price" type="number" min={0} step={100} required />
@@ -74,6 +83,163 @@ export function Sell() {
           {busy ? t.submitting : t.submit}
         </button>
       </form>
+      <ManageSolutions />
     </section>
+  );
+}
+
+/** 설명 입력. 길이를 글자 수가 아니라 서버와 같은 UTF-8 바이트 수로 센다. */
+function DescriptionField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const used = utf8Bytes(value.replace(/\r\n?/g, "\n").trim());
+  return (
+    <label>
+      {t.fieldDescription}
+      <textarea name="description" value={value} onChange={(e) => onChange(e.target.value)} rows={5} />
+      <span className="field-note">
+        <span>{t.descriptionHint(DESCRIPTION_MAX_BYTES)}</span>
+        <span className={used > DESCRIPTION_MAX_BYTES ? "count over" : "count"} aria-live="polite">
+          {t.descriptionCount(used, DESCRIPTION_MAX_BYTES)}
+        </span>
+      </span>
+    </label>
+  );
+}
+
+/** 등록한 솔루션을 고치거나 지운다. 로그인한 파트너는 모든 솔루션을 관리할 수 있다. */
+function ManageSolutions() {
+  const [version, setVersion] = useState(0);
+  const [notice, setNotice] = useState<string>();
+  const solutions = useLoad(listProducts, [version]);
+  const reload = (message?: string) => {
+    setNotice(message);
+    setVersion((v) => v + 1);
+  };
+
+  return (
+    <section className="manage">
+      <h2>{t.manageTitle}</h2>
+      <p className="muted">{t.manageLead}</p>
+      {notice && <p className="error">{notice}</p>}
+      {solutions.state === "loading" && <p className="muted">{t.loading}</p>}
+      {solutions.state === "error" && <p className="error">{t.loadFailed}</p>}
+      {solutions.state === "ready" && solutions.data.length === 0 && <p className="muted">{t.manageEmpty}</p>}
+      {solutions.state === "ready" && solutions.data.length > 0 && (
+        <ul className="manage-list">
+          {solutions.data.map((p) => (
+            <ManageItem key={p.id} product={p} onChanged={reload} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function ManageItem({ product, onChanged }: { product: Product; onChanged: (message?: string) => void }) {
+  const [mode, setMode] = useState<"view" | "edit" | "delete">("view");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const [description, setDescription] = useState(product.description);
+
+  const close = () => {
+    setMode("view");
+    setError(undefined);
+    setDescription(product.description);
+  };
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const normalized = normalizeDescription(description);
+    if (normalized === undefined) {
+      setError(errorText.description_too_long);
+      return;
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      await updateProduct(product.id, {
+        name: String(form.get("name") ?? ""),
+        price: Number(form.get("price")),
+        description: normalized,
+      });
+      onChanged();
+    } catch (e) {
+      setError(errorMessage(e, t.manageSaveFailed));
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    setBusy(true);
+    setError(undefined);
+    try {
+      const result = await deleteProduct(product.id);
+      onChanged(result.streamRemoved ? undefined : t.manageStreamLeft);
+    } catch (e) {
+      setError(errorMessage(e, t.manageDeleteFailed));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li>
+      <div className="manage-row">
+        <div>
+          <strong>{product.name}</strong>
+          <span className="meta">
+            {t.virtualPrice(product.price)} · {t.manageRegistered(new Date(product.createdAt))}
+          </span>
+        </div>
+        {mode === "view" && (
+          <div className="actions">
+            <a className="button small" href={`#/solutions/${product.id}`}>
+              {t.manageView}
+            </a>
+            <button className="button small" type="button" onClick={() => setMode("edit")}>
+              {t.manageEdit}
+            </button>
+            <button className="button small danger" type="button" onClick={() => setMode("delete")}>
+              {t.manageDelete}
+            </button>
+          </div>
+        )}
+      </div>
+      {mode === "edit" && (
+        <form onSubmit={save}>
+          <label>
+            {t.fieldName}
+            <input name="name" required maxLength={NAME_MAX_LENGTH} defaultValue={product.name} />
+          </label>
+          <DescriptionField value={description} onChange={setDescription} />
+          <label>
+            {t.fieldPrice}
+            <input name="price" type="number" min={0} step={100} required defaultValue={product.price} />
+          </label>
+          {error && <p className="error">{error}</p>}
+          <div className="actions">
+            <button className="button small primary" type="submit" disabled={busy}>
+              {busy ? t.manageSaving : t.manageSave}
+            </button>
+            <button className="button small" type="button" onClick={close} disabled={busy}>
+              {t.manageCancel}
+            </button>
+          </div>
+        </form>
+      )}
+      {mode === "delete" && (
+        <div className="manage-confirm" role="alert">
+          <p>{t.manageDeleteConfirm}</p>
+          {error && <p className="error">{error}</p>}
+          <div className="actions">
+            <button className="button small danger" type="button" onClick={remove} disabled={busy}>
+              {busy ? t.manageDeleting : t.manageDeleteYes}
+            </button>
+            <button className="button small" type="button" onClick={close} disabled={busy}>
+              {t.manageCancel}
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
   );
 }

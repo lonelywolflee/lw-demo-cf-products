@@ -11,6 +11,7 @@ export const t = {
   navProducts: "제품",
   navSolutions: "파트너 솔루션",
   navArch: "사이트 구성",
+  stripArch: "제품 구성",
   navSell: "파트너 등록",
 
   loading: "불러오는 중입니다",

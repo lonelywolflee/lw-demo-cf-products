@@ -46,7 +46,8 @@ export function mediaOptionString(o: MediaOptions): string {
   if (o.mode === "video" && o.duration !== undefined) parts.push(`duration=${clamp(o.duration, 1, 60)}s`);
   if (o.width) parts.push(`width=${clamp(o.width, 10, 2000)}`);
   if (o.height) parts.push(`height=${clamp(o.height, 10, 2000)}`);
-  if (o.fit) parts.push(`fit=${o.fit}`);
+  // fit=cover는 width와 height가 모두 있어야 한다. 하나만 있으면 요청 전체가 400(9401)으로 거부된다.
+  if (o.fit && (o.fit !== "cover" || (o.width && o.height))) parts.push(`fit=${o.fit}`);
   if (o.mode === "video" && o.audio === false) parts.push("audio=false");
   if (o.mode === "frame" && o.format) parts.push(`format=${o.format}`);
   return parts.join(",");

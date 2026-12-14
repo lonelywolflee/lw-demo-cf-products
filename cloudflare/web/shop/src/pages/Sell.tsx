@@ -48,6 +48,7 @@ export function Sell() {
       <h1>{t.sellTitle}</h1>
       <p className="lead">{t.sellHint}</p>
       {session.data.email && <p className="muted">{t.sellSignedInAs(session.data.email)}</p>}
+      <h2 className="sell-form-title">{t.sellFormTitle}</h2>
       <form onSubmit={submit}>
         <label>
           {t.fieldName}

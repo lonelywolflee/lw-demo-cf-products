@@ -48,7 +48,7 @@ app.get("/api/products/:id", async (c) => {
 /** 판매자 로그인 여부를 알려준다. 로그인하지 않았으면 Access가 이 요청을 로그인 화면으로 돌려보낸다. */
 app.get("/api/seller/session", (c) => c.json({ email: c.req.header("cf-access-authenticated-user-email") ?? null }));
 
-/** 브라우저를 이 주소로 보내면 Access 로그인을 거친 뒤 등록 화면으로 돌아온다. */
+/** 브라우저를 이 주소로 보내면 Access 로그인을 거친 뒤 파트너 관리 화면으로 돌아온다. */
 app.get("/api/seller/login", (c) => c.redirect("/#/sell"));
 
 /** 업로드 방법을 정한다. R2 API 키가 있으면 Presigned URL을 돌려준다. */

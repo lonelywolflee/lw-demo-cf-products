@@ -12,7 +12,7 @@ export const t = {
   navSolutions: "파트너 솔루션",
   navArch: "사이트 구성",
   stripArch: "제품 구성",
-  navSell: "파트너 등록",
+  navSell: "파트너 관리",
 
   loading: "불러오는 중입니다",
   loadFailed: "불러오지 못했습니다. 잠시 뒤 다시 시도해주세요.",
@@ -42,7 +42,7 @@ export const t = {
 
   solutionsTitle: "파트너가 등록한 솔루션",
   solutionsLead: "이미지와 소개 영상을 올리면 R2에 저장되고, Images와 Stream이 화면에 맞게 변환해 보여줍니다.",
-  solutionsEmpty: "아직 등록된 솔루션이 없습니다. 파트너 등록에서 솔루션을 등록하면 여기에 표시됩니다.",
+  solutionsEmpty: "아직 등록된 솔루션이 없습니다. 파트너 관리에서 솔루션을 등록하면 여기에 표시됩니다.",
   allSolutions: "파트너 솔루션 모두 보기",
   hasVideo: "영상",
   virtualPrice: (n: number) => `월 ${n.toLocaleString("ko-KR")}원 (가상 가격)`,
@@ -107,10 +107,11 @@ export const t = {
   viewerCountry: (code: string) => `접속 국가 ${code}`,
   tokenExpires: (at: Date) => `토큰 만료 ${at.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}`,
 
-  // 파트너 등록
-  sellTitle: "파트너 솔루션 등록",
+  // 파트너 관리
+  sellTitle: "파트너 관리",
+  sellFormTitle: "솔루션 등록",
   sellHint: "이미지와 영상 원본은 R2에 저장되고, 영상은 Stream에도 등록됩니다. 등록한 내용은 데모용이며 실제로 판매되지 않습니다.",
-  sellLoginHint: "솔루션 등록은 파트너만 할 수 있습니다. Cloudflare Access로 로그인해주세요.",
+  sellLoginHint: "솔루션 등록과 관리는 파트너만 할 수 있습니다. Cloudflare Access로 로그인해주세요.",
   sellLogin: "파트너로 로그인",
   sellSignedInAs: (email: string) => `${email}(으)로 로그인했습니다.`,
   fieldName: "솔루션 이름",

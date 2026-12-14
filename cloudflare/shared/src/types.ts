@@ -8,6 +8,8 @@ export type Product = {
   createdAt: string;
   imageUrl: string;
   hasVideo: boolean;
+  /** 영상 재생 제한. 영상이 없어도 값은 있다. */
+  playback: { signed: boolean; allowedCountries: string[] };
   /** 공개 영상의 원본 URL. 서명 URL로만 재생하는 영상은 원본을 공개하지 않으므로 없다. */
   videoUrl?: string;
   stream?: StreamInfo;
@@ -31,9 +33,9 @@ export type StreamInfo = {
   thumbnailUrl?: string;
 };
 
-/** POST /api/uploads의 응답. direct가 false면 Worker를 거쳐 올린다. */
+/** POST /api/seller/uploads의 응답. direct가 false면 Worker를 거쳐 올린다. 파일을 교체할 때는 바꿀 것만 들어 있다. */
 export type UploadPlan =
   | { direct: false }
-  | { direct: true; productId: string; image: UploadTarget; video?: UploadTarget };
+  | { direct: true; productId: string; image?: UploadTarget; video?: UploadTarget };
 
 export type UploadTarget = { key: string; url: string };

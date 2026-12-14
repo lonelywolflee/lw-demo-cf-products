@@ -19,8 +19,8 @@ export const getProduct = (id: string) => fetch(`/api/products/${id}`).then((r) 
 const createProduct = (form: FormData) =>
   fetch("/api/seller/products", { method: "POST", body: form }).then((r) => json<Product>(r));
 
-export type ProductEdit = { name: string; price: number; description: string };
-/** 이름, 가격, 설명만 고친다. 이미지와 영상은 바꾸지 않는다. */
+export type ProductEdit = { name: string; price: number; description: string; signed: boolean; countries: string };
+/** 이름, 가격, 설명, 재생 제한을 고친다. 파일은 replaceMedia로 바꾼다. */
 export const updateProduct = (id: string, edit: ProductEdit) =>
   fetch(`/api/seller/products/${id}`, {
     method: "PATCH",
@@ -34,11 +34,12 @@ export const deleteProduct = (id: string) =>
 type FileInfo = { name: string; type: string; size: number };
 const info = (file: File): FileInfo => ({ name: file.name, type: file.type, size: file.size });
 
-const planUpload = (signed: boolean, image: File, video: File | undefined) =>
+/** @param productId 등록된 솔루션의 파일을 교체할 때 그 id */
+const planUpload = (signed: boolean, image: File | undefined, video: File | undefined, productId?: string) =>
   fetch("/api/seller/uploads", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ signed, image: info(image), video: video && info(video) }),
+    body: JSON.stringify({ signed, image: image && info(image), video: video && info(video), productId }),
   }).then((r) => json<UploadPlan>(r));
 
 /** developer-platform/r2: Presigned URL로 브라우저에서 R2로 바로 올린다. */
@@ -61,6 +62,7 @@ export async function registerProduct(form: FormData): Promise<{ product: Produc
 
   const plan = await planUpload(signed, image, video);
   if (!plan.direct) return { product: await createProduct(form), direct: false };
+  if (!plan.image) throw new ApiError("upload_failed");
 
   await Promise.all([putDirect(plan.image, image), plan.video && video ? putDirect(plan.video, video) : undefined]);
   const direct = new FormData();
@@ -72,6 +74,33 @@ export async function registerProduct(form: FormData): Promise<{ product: Produc
   direct.set("imageKey", plan.image.key);
   if (plan.video && video) direct.set("videoKey", plan.video.key);
   return { product: await createProduct(direct), direct: true };
+}
+
+/**
+ * 등록된 솔루션의 이미지나 영상을 다른 파일로 바꾼다. 올리는 방법은 등록할 때와 같다.
+ * @returns streamRemoved가 false면 Stream의 이전 영상을 지우지 못한 것이다
+ */
+export async function replaceMedia(
+  id: string,
+  image: File | undefined,
+  video: File | undefined,
+): Promise<{ product: Product; streamRemoved: boolean }> {
+  const plan = await planUpload(false, image, video, id);
+  const form = new FormData();
+  if (!plan.direct) {
+    if (image) form.set("image", image);
+    if (video) form.set("video", video);
+  } else {
+    await Promise.all([
+      plan.image && image ? putDirect(plan.image, image) : undefined,
+      plan.video && video ? putDirect(plan.video, video) : undefined,
+    ]);
+    if (plan.image && image) form.set("imageKey", plan.image.key);
+    if (plan.video && video) form.set("videoKey", plan.video.key);
+  }
+  return fetch(`/api/seller/products/${id}/media`, { method: "PUT", body: form }).then((r) =>
+    json<{ product: Product; streamRemoved: boolean }>(r),
+  );
 }
 
 /**

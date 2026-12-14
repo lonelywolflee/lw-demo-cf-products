@@ -1,6 +1,14 @@
 import { DESCRIPTION_MAX_BYTES, normalizeDescription, utf8Bytes, type Product } from "@demo/shared";
 import { useState, type FormEvent } from "react";
-import { deleteProduct, listProducts, registerProduct, SELLER_LOGIN_URL, sellerSession, updateProduct } from "../api.ts";
+import {
+  deleteProduct,
+  listProducts,
+  registerProduct,
+  replaceMedia,
+  SELLER_LOGIN_URL,
+  sellerSession,
+  updateProduct,
+} from "../api.ts";
 import { useLoad } from "../hooks.ts";
 import { errorText, t } from "../strings.ts";
 
@@ -155,17 +163,34 @@ function ManageItem({ product, onChanged }: { product: Product; onChanged: (mess
       setError(errorText.description_too_long);
       return;
     }
+    const picked = (name: string) => {
+      const value = form.get(name);
+      return value instanceof File && value.size > 0 ? value : undefined;
+    };
+    const image = picked("image");
+    const video = picked("video");
     setBusy(true);
     setError(undefined);
     try {
+      // 재생 제한을 먼저 저장한다. 새 영상은 그 제한에 맞는 버킷으로 올라간다.
       await updateProduct(product.id, {
         name: String(form.get("name") ?? ""),
         price: Number(form.get("price")),
         description: normalized,
+        signed: form.get("signed") === "on",
+        countries: String(form.get("countries") ?? ""),
       });
-      onChanged();
     } catch (e) {
       setError(errorMessage(e, t.manageSaveFailed));
+      setBusy(false);
+      return;
+    }
+    if (!image && !video) return onChanged();
+    try {
+      const result = await replaceMedia(product.id, image, video);
+      onChanged(result.streamRemoved ? undefined : t.manageStreamLeft);
+    } catch (e) {
+      setError(`${t.manageMediaFailed}: ${errorMessage(e, t.manageSaveFailed)}`);
       setBusy(false);
     }
   }
@@ -216,6 +241,28 @@ function ManageItem({ product, onChanged }: { product: Product; onChanged: (mess
             {t.fieldPrice}
             <input name="price" type="number" min={0} step={100} required defaultValue={product.price} />
           </label>
+          <label>
+            {t.fieldNewImage}
+            <input name="image" type="file" accept="image/*" />
+          </label>
+          <label>
+            {t.fieldNewVideo(product.hasVideo)}
+            <input name="video" type="file" accept="video/mp4" />
+            {product.hasVideo && <span className="field-note">{t.newVideoHint}</span>}
+          </label>
+          <fieldset>
+            <legend>{t.playbackTitle}</legend>
+            <label className="check">
+              <input name="signed" type="checkbox" defaultChecked={product.playback.signed} />
+              {t.fieldSigned}
+            </label>
+            <label>
+              {t.fieldCountries}
+              <input name="countries" placeholder="KR, JP" maxLength={60} defaultValue={product.playback.allowedCountries.join(", ")} />
+            </label>
+            <p className="muted">{t.playbackHint}</p>
+            {product.hasVideo && <p className="muted">{t.playbackEditHint}</p>}
+          </fieldset>
           {error && <p className="error">{error}</p>}
           <div className="actions">
             <button className="button small primary" type="submit" disabled={busy}>

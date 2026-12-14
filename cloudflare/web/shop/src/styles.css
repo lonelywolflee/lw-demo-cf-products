@@ -22,7 +22,7 @@
   --r2: 6px;
   --r3: 8px;
   --gutter: clamp(24px, 5.5vw, 80px);
-  --strip-h: 32px;
+  --strip-h: 64px;
   --nav-h: 64px;
   --header-h: calc(var(--strip-h) + var(--nav-h));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -111,16 +111,63 @@ main:focus {
 }
 .demo-strip {
   height: var(--strip-h);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding-inline: 12px;
   background: var(--dark);
   color: var(--dark-ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
+}
+.demo-strip .wrap {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.demo-strip p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  line-height: 1.35;
+}
+.strip-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid rgba(244, 239, 232, 0.4);
+  border-radius: var(--r2);
+  color: var(--dark-ink);
+  font-size: 14px;
+  font-weight: 600;
   white-space: nowrap;
+  transition:
+    transform 0.15s var(--ease),
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.strip-button::after {
+  content: "→";
+  transition: transform 0.15s var(--ease);
+}
+.strip-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+.strip-button:hover::after {
+  transform: translateX(3px);
+}
+.strip-button:active {
+  transform: translateY(1px) scale(0.985);
+}
+.strip-button[aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
 }
 .demo-dot {
   width: 7px;

@@ -1013,6 +1013,52 @@ a.frame:hover {
   display: grid;
   gap: 20px;
 }
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+}
+.facts > div {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 24px 28px 28px 0;
+}
+.facts > div + div {
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
+}
+.facts dt {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent-deep);
+}
+.facts dd {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.facts ul {
+  display: grid;
+  gap: 8px;
+}
+.facts li {
+  padding-left: 14px;
+  border-left: 2px solid var(--line-strong);
+}
+@media (max-width: 900px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facts > div,
+  .facts > div + div {
+    padding: 20px 0;
+    border-left: 0;
+  }
+  .facts > div + div {
+    border-top: 1px solid var(--line);
+  }
+}
 .used-here {
   display: flex;
   flex-wrap: wrap;

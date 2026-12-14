@@ -10,6 +10,8 @@ import { streamInfo, type PlaybackPolicy } from "./features/developer-platform/s
 export type ProductRecord = {
   id: string;
   name: string;
+  /** 설명 기능을 넣기 전에 등록한 것에는 없다 */
+  description?: string;
   price: number;
   createdAt: string;
   /** 공개 버킷의 키 */
@@ -28,6 +30,14 @@ export async function saveProduct(bucket: R2Bucket, record: ProductRecord): Prom
   await bucket.put(metaKey(record.id), JSON.stringify(record), {
     httpMetadata: { contentType: "application/json" },
   });
+}
+
+/** 메타데이터, 이미지, 영상 원본을 지운다. Stream에 등록된 영상은 호출하는 쪽에서 지운다. */
+export async function deleteProduct(env: Pick<AppEnv, "MEDIA" | "PRIVATE">, record: ProductRecord): Promise<void> {
+  await env.MEDIA.delete(record.imageKey);
+  if (record.videoKey) await (record.playback.signed ? env.PRIVATE : env.MEDIA).delete(record.videoKey);
+  // 메타데이터를 마지막에 지운다. 중간에 실패해도 목록에 남아 있어 다시 지울 수 있다.
+  await env.PRIVATE.delete(metaKey(record.id));
 }
 
 export async function getProduct(bucket: R2Bucket, id: string): Promise<ProductRecord | undefined> {
@@ -53,6 +63,7 @@ export async function toProduct(env: AppEnv, record: ProductRecord, viewer?: { c
   return {
     id: record.id,
     name: record.name,
+    description: record.description ?? "",
     price: record.price,
     createdAt: record.createdAt,
     imageUrl: mediaUrlFor(env.MEDIA_BASE_URL, record.imageKey),

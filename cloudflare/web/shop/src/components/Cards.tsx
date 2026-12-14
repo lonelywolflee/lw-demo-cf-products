@@ -62,6 +62,7 @@ export function SolutionCard({ product }: { product: Product }) {
       </div>
       <div className="card-text">
         <h3>{product.name}</h3>
+        {product.description && <p className="clamp">{product.description}</p>}
         <span className="meta">{t.virtualPrice(product.price)}</span>
       </div>
     </a>

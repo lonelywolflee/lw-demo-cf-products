@@ -141,7 +141,7 @@ Developer Platform을 2단계에 둔 이유는 shop 자체가 Workers, D1, R2 �
 - 영상은 R2에 올린 뒤 Stream이 그 URL에서 가져가도록 등록한다. 비공개 원본은 일회용 값이 들어간 shop-api 주소로 가져가고, 인코딩이 끝나면 그 주소를 닫는다
 - 국가를 지정하면 서명 재생이 함께 켜진다. 국가 제한은 토큰으로만 강제할 수 있기 때문이다
 - IA 라이프사이클은 비공개 버킷에만 건다. 공개 버킷의 원본은 Media Transformations가 계속 읽는데 IA는 읽을 때 비용이 붙는다
-- shop의 쓰기 API(상품 등록, 업로드)는 `/api/seller/` 아래에 두고 `sase-ztna/access-admin`으로 보호한다. 공개 도메인에 로그인 없는 업로드를 열어 둘 수 없어서 첫 마일스톤에 앞당겨 넣었다 (2026-12-09)
+- shop의 쓰기 API(상품 등록, 수정, 삭제, 업로드)는 `/api/seller/` 아래에 두고 `sase-ztna/access-admin`으로 보호한다. 공개 도메인에 로그인 없는 업로드를 열어 둘 수 없어서 첫 마일스톤에 앞당겨 넣었다 (2026-12-09)
 - 상품 정보는 D1 대신 R2에 JSON으로 둔다. `developer-platform/d1`을 만들 때 옮긴다
 - web과 backend가 함께 쓰는 코드를 위해 `cloudflare/shared/`를 추가했다
 

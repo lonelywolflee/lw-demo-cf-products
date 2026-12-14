@@ -1,9 +1,9 @@
-import { parseCountries } from "@demo/shared";
+import { normalizeDescription, parseCountries } from "@demo/shared";
 import { Hono } from "hono";
 import type { AppEnv } from "./env.ts";
 import { MEDIA_PREFIX, mediaUrlFor, putMedia, serveMedia } from "./features/developer-platform/r2.ts";
-import { registerVideo, type PlaybackPolicy } from "./features/developer-platform/stream.ts";
-import { getProduct, listProducts, saveProduct, toProduct, type ProductRecord } from "./products.ts";
+import { registerVideo, removeVideo, type PlaybackPolicy } from "./features/developer-platform/stream.ts";
+import { deleteProduct, getProduct, listProducts, saveProduct, toProduct, type ProductRecord } from "./products.ts";
 import {
   extension,
   fileError,
@@ -16,6 +16,10 @@ import {
   videoKeyFor,
   type FileInfo,
 } from "./uploads.ts";
+
+const NAME_MAX_LENGTH = 80;
+const validName = (name: string) => name !== "" && name.length <= NAME_MAX_LENGTH;
+const validPrice = (price: number) => Number.isFinite(price) && price >= 0;
 
 const app = new Hono<{ Bindings: AppEnv }>();
 
@@ -60,7 +64,9 @@ app.post("/api/seller/products", async (c) => {
   const form = await c.req.formData();
   const name = String(form.get("name") ?? "").trim();
   const price = Number(form.get("price"));
-  if (!name || !Number.isFinite(price) || price < 0) return c.json({ error: "invalid_fields" }, 400);
+  if (!validName(name) || !validPrice(price)) return c.json({ error: "invalid_fields" }, 400);
+  const description = normalizeDescription(String(form.get("description") ?? ""));
+  if (description === undefined) return c.json({ error: "description_too_long" }, 400);
 
   const countries = parseCountries(String(form.get("countries") ?? ""));
   if (!countries) return c.json({ error: "invalid_countries" }, 400);
@@ -101,7 +107,7 @@ app.post("/api/seller/products", async (c) => {
     }
   }
 
-  const record: ProductRecord = { id, name, price, createdAt: new Date().toISOString(), imageKey, videoKey, playback };
+  const record: ProductRecord = { id, name, description, price, createdAt: new Date().toISOString(), imageKey, videoKey, playback };
   if (videoKey) {
     let source = mediaUrlFor(c.env.MEDIA_BASE_URL, videoKey);
     if (playback.signed) {
@@ -114,6 +120,33 @@ app.post("/api/seller/products", async (c) => {
   }
   await saveProduct(c.env.PRIVATE, record);
   return c.json(await toProduct(c.env, record, { country: viewerCountry(c.req.raw) }), 201);
+});
+
+/** 이름, 가격, 설명을 고친다. 이미지와 영상은 바꾸지 않는다. 바꾸려면 지우고 다시 등록한다. */
+app.patch("/api/seller/products/:id", async (c) => {
+  const record = await getProduct(c.env.PRIVATE, c.req.param("id"));
+  if (!record) return c.json({ error: "not_found" }, 404);
+  const body = await c.req.json<{ name?: unknown; price?: unknown; description?: unknown }>().catch(() => undefined);
+  if (!body) return c.json({ error: "invalid_fields" }, 400);
+
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const price = typeof body.price === "number" ? body.price : Number.NaN;
+  if (!validName(name) || !validPrice(price)) return c.json({ error: "invalid_fields" }, 400);
+  const description = normalizeDescription(typeof body.description === "string" ? body.description : "");
+  if (description === undefined) return c.json({ error: "description_too_long" }, 400);
+
+  const updated: ProductRecord = { ...record, name, price, description };
+  await saveProduct(c.env.PRIVATE, updated);
+  return c.json(await toProduct(c.env, updated));
+});
+
+/** 솔루션과 그 파일을 지운다: Stream의 영상, R2의 이미지와 영상 원본, 메타데이터. */
+app.delete("/api/seller/products/:id", async (c) => {
+  const record = await getProduct(c.env.PRIVATE, c.req.param("id"));
+  if (!record) return c.json({ error: "not_found" }, 404);
+  const streamRemoved = record.streamId ? await removeVideo(c.env.STREAM, record.streamId) : true;
+  await deleteProduct(c.env, record);
+  return c.json({ id: record.id, streamRemoved });
 });
 
 /** Stream이 비공개 원본을 가져가는 주소. 상품에 저장된 일회용 값이 맞을 때만 내준다. */

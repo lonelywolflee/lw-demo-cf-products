@@ -10,34 +10,24 @@ import {
   updateProduct,
 } from "../api.ts";
 import { useLoad } from "../hooks.ts";
+import { TransformedImage } from "../media.tsx";
 import { errorText, t } from "../strings.ts";
 
 const NAME_MAX_LENGTH = 80;
 const errorMessage = (e: unknown, fallback: string) => errorText[e instanceof Error ? e.message : ""] ?? fallback;
 
+/** 파트너 관리: 등록된 솔루션 목록에서 등록, 수정, 삭제를 한다. 로그인한 파트너는 모든 솔루션을 관리할 수 있다. */
 export function Sell() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string>();
-  const [description, setDescription] = useState("");
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (normalizeDescription(description) === undefined) {
-      setError(errorText.description_too_long);
-      return;
-    }
-    setBusy(true);
-    setError(undefined);
-    try {
-      const { product } = await registerProduct(new FormData(event.currentTarget));
-      window.location.hash = `/solutions/${product.id}`;
-    } catch (e) {
-      setError(errorMessage(e, t.submitFailed));
-      setBusy(false);
-    }
-  }
-
+  const [version, setVersion] = useState(0);
+  const [notice, setNotice] = useState<string>();
+  const [creating, setCreating] = useState(false);
+  const solutions = useLoad(listProducts, [version]);
   const session = useLoad(sellerSession, []);
+  const reload = (message?: string) => {
+    setNotice(message);
+    setVersion((v) => v + 1);
+  };
+
   if (session.state !== "ready") return <p className="page wrap muted">{t.loading}</p>;
   if (!session.data.signedIn) {
     return (
@@ -56,44 +46,107 @@ export function Sell() {
       <h1>{t.sellTitle}</h1>
       <p className="lead">{t.sellHint}</p>
       {session.data.email && <p className="muted">{t.sellSignedInAs(session.data.email)}</p>}
-      <h2 className="sell-form-title">{t.sellFormTitle}</h2>
-      <form onSubmit={submit}>
-        <label>
-          {t.fieldName}
-          <input name="name" required maxLength={NAME_MAX_LENGTH} />
+      <section className="manage">
+        <div className="manage-bar">
+          <h2>
+            {t.manageTitle}
+            {solutions.state === "ready" && <span className="meta">{t.manageCount(solutions.data.length)}</span>}
+          </h2>
+          {!creating && (
+            <button className="button primary" type="button" onClick={() => setCreating(true)}>
+              {t.manageNew}
+            </button>
+          )}
+        </div>
+        {creating && (
+          <CreateForm
+            onCancel={() => setCreating(false)}
+            onCreated={() => {
+              setCreating(false);
+              reload();
+            }}
+          />
+        )}
+        {notice && <p className="error">{notice}</p>}
+        {solutions.state === "loading" && <p className="muted">{t.loading}</p>}
+        {solutions.state === "error" && <p className="error">{t.loadFailed}</p>}
+        {solutions.state === "ready" && solutions.data.length === 0 && !creating && <p className="muted">{t.manageEmpty}</p>}
+        {solutions.state === "ready" && solutions.data.length > 0 && (
+          <ul className="manage-list">
+            {solutions.data.map((p) => (
+              <ManageItem key={p.id} product={p} onChanged={reload} />
+            ))}
+          </ul>
+        )}
+      </section>
+    </section>
+  );
+}
+
+function CreateForm({ onCreated, onCancel }: { onCreated: () => void; onCancel: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const [description, setDescription] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (normalizeDescription(description) === undefined) {
+      setError(errorText.description_too_long);
+      return;
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      await registerProduct(new FormData(event.currentTarget));
+      onCreated();
+    } catch (e) {
+      setError(errorMessage(e, t.submitFailed));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <h3>{t.sellFormTitle}</h3>
+      <label>
+        {t.fieldName}
+        <input name="name" required maxLength={NAME_MAX_LENGTH} />
+      </label>
+      <DescriptionField value={description} onChange={setDescription} />
+      <label>
+        {t.fieldPrice}
+        <input name="price" type="number" min={0} step={100} required />
+      </label>
+      <label>
+        {t.fieldImage}
+        <input name="image" type="file" accept="image/*" required />
+      </label>
+      <label>
+        {t.fieldVideo}
+        <input name="video" type="file" accept="video/mp4" />
+      </label>
+      <fieldset>
+        <legend>{t.playbackTitle}</legend>
+        <label className="check">
+          <input name="signed" type="checkbox" />
+          {t.fieldSigned}
         </label>
-        <DescriptionField value={description} onChange={setDescription} />
         <label>
-          {t.fieldPrice}
-          <input name="price" type="number" min={0} step={100} required />
+          {t.fieldCountries}
+          <input name="countries" placeholder="KR, JP" maxLength={60} />
         </label>
-        <label>
-          {t.fieldImage}
-          <input name="image" type="file" accept="image/*" required />
-        </label>
-        <label>
-          {t.fieldVideo}
-          <input name="video" type="file" accept="video/mp4" />
-        </label>
-        <fieldset>
-          <legend>{t.playbackTitle}</legend>
-          <label className="check">
-            <input name="signed" type="checkbox" />
-            {t.fieldSigned}
-          </label>
-          <label>
-            {t.fieldCountries}
-            <input name="countries" placeholder="KR, JP" maxLength={60} />
-          </label>
-          <p className="muted">{t.playbackHint}</p>
-        </fieldset>
-        {error && <p className="error">{error}</p>}
+        <p className="muted">{t.playbackHint}</p>
+      </fieldset>
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
         <button className="button primary" type="submit" disabled={busy}>
           {busy ? t.submitting : t.submit}
         </button>
-      </form>
-      <ManageSolutions />
-    </section>
+        <button className="button" type="button" onClick={onCancel} disabled={busy}>
+          {t.manageCancel}
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -111,35 +164,6 @@ function DescriptionField({ value, onChange }: { value: string; onChange: (value
         </span>
       </span>
     </label>
-  );
-}
-
-/** 등록한 솔루션을 고치거나 지운다. 로그인한 파트너는 모든 솔루션을 관리할 수 있다. */
-function ManageSolutions() {
-  const [version, setVersion] = useState(0);
-  const [notice, setNotice] = useState<string>();
-  const solutions = useLoad(listProducts, [version]);
-  const reload = (message?: string) => {
-    setNotice(message);
-    setVersion((v) => v + 1);
-  };
-
-  return (
-    <section className="manage">
-      <h2>{t.manageTitle}</h2>
-      <p className="muted">{t.manageLead}</p>
-      {notice && <p className="error">{notice}</p>}
-      {solutions.state === "loading" && <p className="muted">{t.loading}</p>}
-      {solutions.state === "error" && <p className="error">{t.loadFailed}</p>}
-      {solutions.state === "ready" && solutions.data.length === 0 && <p className="muted">{t.manageEmpty}</p>}
-      {solutions.state === "ready" && solutions.data.length > 0 && (
-        <ul className="manage-list">
-          {solutions.data.map((p) => (
-            <ManageItem key={p.id} product={p} onChanged={reload} />
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }
 
@@ -210,11 +234,23 @@ function ManageItem({ product, onChanged }: { product: Product; onChanged: (mess
   return (
     <li>
       <div className="manage-row">
-        <div>
-          <strong>{product.name}</strong>
-          <span className="meta">
-            {t.virtualPrice(product.price)} · {t.manageRegistered(new Date(product.createdAt))}
+        <div className="manage-info">
+          <span className="manage-thumb">
+            <TransformedImage src={product.imageUrl} alt="" widths={[160, 320]} sizes="80px" />
           </span>
+          <div>
+            <strong>{product.name}</strong>
+            <span className="meta">
+              {t.virtualPrice(product.price)} · {t.manageRegistered(new Date(product.createdAt))}
+            </span>
+            <span className="manage-tags">
+              <span>{product.hasVideo ? t.manageHasVideo : t.manageNoVideo}</span>
+              {product.hasVideo && product.playback.signed && <span>{t.signedBadge}</span>}
+              {product.hasVideo && product.playback.allowedCountries.length > 0 && (
+                <span>{t.allowedCountries(product.playback.allowedCountries)}</span>
+              )}
+            </span>
+          </div>
         </div>
         {mode === "view" && (
           <div className="actions">

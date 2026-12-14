@@ -265,14 +265,14 @@ export const products: CatalogProduct[] = [
   {
     id: "magic-wan",
     category: "network",
-    name: "Magic WAN",
-    summary: "본사, 지사, 데이터센터, 클라우드를 Cloudflare 네트워크로 연결합니다.",
+    name: "Cloudflare WAN",
+    summary: "본사, 지사, 데이터센터, 클라우드를 Cloudflare 네트워크로 연결합니다. 이전 이름은 Magic WAN입니다.",
     points: [
       "IPsec, GRE 터널이나 전용 회선으로 각 거점을 연결합니다",
       "거점 사이의 트래픽에 같은 보안 정책을 적용합니다",
       "Zero Trust 제품과 묶어 SASE 구성을 만듭니다",
     ],
-    docs: `${DOCS}/magic-wan/`,
+    docs: `${DOCS}/cloudflare-wan/`,
   },
   {
     id: "workers",

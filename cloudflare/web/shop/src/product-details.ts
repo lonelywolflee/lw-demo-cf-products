@@ -240,7 +240,7 @@ export const productDetails: Record<string, ProductDetails> = {
       "월 구독에 요청 수, CPU 시간, 올린 스크립트 수가 더해집니다. dispatch Worker, 고객 Worker, outbound Worker를 거쳐도 요청은 1건으로 셉니다.",
   },
   images: {
-    form: "URL 옵션(/cdn-cgi/image/)이나 Worker 바인딩으로 호출하는 변환 기능과, 이미지를 올려 두는 저장소입니다. 저장소 없이 변환만 쓸 수 있습니다.",
+    form: "URL 옵션(/cdn-cgi/image/)이나 Worker 바인딩으로 호출하는 변환 기능과, 이미지를 올려 두는 저장소입니다. 저장소 없이 변환만 쓸 수 있습니다. 영상에서는 Stream이 저장, Media Transformations가 변환에 해당합니다.",
     when: [
       "화면 크기마다 이미지를 미리 만들어 두는 작업을 없애고 싶을 때",
       "원본은 R2나 기존 저장소에 그대로 두고 크기와 포맷만 바꿔 내보낼 때",
@@ -249,7 +249,7 @@ export const productDetails: Record<string, ProductDetails> = {
       "원본을 다른 곳에 두면 한 달 동안의 고유 변환 수(원본과 옵션의 조합)입니다. Images에 저장하면 변환 여부와 관계없이 저장한 이미지 수와 전송한 이미지 수이고, Worker 바인딩으로 변환할 때만 고유 변환 수로 셉니다.",
   },
   stream: {
-    form: "업로드 API, 인코딩, 저장, 재생 주소(HLS, DASH), 임베드 플레이어를 하나의 서비스로 제공합니다.",
+    form: "업로드 API, 인코딩, 저장, 재생 주소(HLS, DASH), 임베드 플레이어를 하나의 서비스로 제공합니다. 다른 곳에 둔 영상을 변환만 하려면 Media Transformations를 씁니다.",
     when: [
       "인코딩 파이프라인과 플레이어를 직접 만들지 않고 영상 기능을 낼 때",
       "긴 영상을 네트워크 상태에 맞춰 화질을 바꿔 가며 재생할 때",
@@ -258,13 +258,13 @@ export const productDetails: Record<string, ProductDetails> = {
     billing: "저장한 영상의 분(minute) 수와 시청자에게 전송한 분 수입니다. 업로드와 인코딩에는 비용이 없습니다.",
   },
   "media-transformations": {
-    form: "zone에서 켜는 URL 기반 변환(/cdn-cgi/media/)입니다. 영상을 따로 올리거나 저장하는 곳이 없습니다.",
+    form: "Stream 문서에 속한 기능이지만 Stream에 영상을 올리지 않고 씁니다. Images의 변환과 같은 방식으로 zone에서 켜고 URL 옵션(/cdn-cgi/media/)으로 호출합니다.",
     when: [
       "목록 화면에 쓸 썸네일과 짧은 미리보기 클립이 필요할 때",
       "짧은 영상을 Stream으로 옮기지 않고 크기만 줄여 내보낼 때",
     ],
     billing:
-      "Images의 변환과 같은 고유 변환 수입니다. 프레임 한 장은 1건, 영상과 오디오는 출력 1초당 1건으로 셉니다.",
+      "Stream의 분 단위가 아니라 Images의 변환과 같은 고유 변환 수입니다. 프레임 한 장은 1건, 영상과 오디오는 출력 1초당 1건으로 셉니다.",
   },
   "workers-ai": {
     form: "Worker 바인딩이나 REST API로 호출하는 모델 추론입니다. 모델 카탈로그에서 골라 씁니다.",

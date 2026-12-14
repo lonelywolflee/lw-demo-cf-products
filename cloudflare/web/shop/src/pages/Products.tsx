@@ -2,6 +2,7 @@ import { categories, categoryName, findProduct, packagesWith, products, type Cat
 import { PackageCard, ProductCard } from "../components/Cards.tsx";
 import { Flow } from "../components/Flow.tsx";
 import { productUseCases } from "../diagrams.ts";
+import { productDetails } from "../product-details.ts";
 import { NotFound } from "../components/Layout.tsx";
 import { t } from "../strings.ts";
 
@@ -51,6 +52,7 @@ export function ProductDetail({ id }: { id: string }) {
   if (!product) return <NotFound />;
   const inPackages = packagesWith(product.id);
   const useCase = productUseCases[product.id];
+  const details = productDetails[product.id];
   return (
     <article className="page wrap">
       <a className="back" href={`#/products?c=${product.category}`}>
@@ -83,6 +85,33 @@ export function ProductDetail({ id }: { id: string }) {
           )}
         </div>
       </div>
+
+      {details && (
+        <section className="block">
+          <h2>{t.factsTitle}</h2>
+          <dl className="facts">
+            <div>
+              <dt>{t.formTitle}</dt>
+              <dd>{details.form}</dd>
+            </div>
+            <div>
+              <dt>{t.whenTitle}</dt>
+              <dd>
+                <ul>
+                  {details.when.map((w) => (
+                    <li key={w}>{w}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt>{t.billingTitle}</dt>
+              <dd>{details.billing}</dd>
+            </div>
+          </dl>
+          <p className="flow-note">{t.billingNote}</p>
+        </section>
+      )}
 
       {useCase && (
         <section className="block">

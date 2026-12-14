@@ -32,7 +32,7 @@ export const t = {
   productCount: (n: number) => `제품 ${n}개`,
 
   productsTitle: "네 분야의 Cloudflare 제품",
-  productsLead: "제품마다 주요 기능 세 가지와 사용 사례, 공식 문서 링크를 정리했습니다.",
+  productsLead: "제품마다 주요 기능, 제공 형태, 쓰는 상황, 비용 발생 단위, 사용 사례를 정리했습니다.",
   allProducts: (n: number) => `제품 ${n}개 모두 보기`,
 
   builtTitle: "이 사이트가 곧 데모입니다",
@@ -62,6 +62,11 @@ export const t = {
   productsPageLead: "분야를 골라 제품을 살펴보세요.",
   filterAll: "전체",
   pointsTitle: "주요 기능",
+  factsTitle: "한눈에 보기",
+  formTitle: "제공 형태",
+  whenTitle: "이럴 때 씁니다",
+  billingTitle: "비용 발생 단위",
+  billingNote: "무엇을 기준으로 비용이 발생하는지만 적었습니다. 단가, 무료 제공량, 요금제별 포함 여부는 공식 문서와 계약에서 확인하세요.",
   useCaseTitle: "사용 사례",
   usedHereTitle: "이 사이트에서의 사용처",
   openDocs: "공식 문서 보기",

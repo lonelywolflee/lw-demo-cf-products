@@ -1113,6 +1113,11 @@ a.frame:hover {
 .card:hover .thumb img {
   transform: scale(1.03);
 }
+/* 미리보기 영상은 자르지 않고 전체를 보여준다. 남는 위아래는 어두운 띠로 채운다. */
+.thumb video {
+  object-fit: contain;
+  background: var(--dark);
+}
 .badge {
   position: absolute;
   left: 10px;

@@ -2,6 +2,8 @@
 export type Product = {
   id: string;
   name: string;
+  /** 파트너가 적은 소개. 없으면 빈 문자열 */
+  description: string;
   price: number;
   createdAt: string;
   imageUrl: string;

@@ -1862,7 +1862,8 @@ button.link {
   z-index: 2;
   border-color: var(--accent);
 }
-.arch-stage.tracing .arch-drop {
+.arch-stage.tracing .arch-drop,
+.arch-stage.tracing .arch-tier + .arch-tier::before {
   display: none;
 }
 @media (max-width: 760px) {

@@ -423,6 +423,54 @@ export const products: CatalogProduct[] = [
     ],
     docs: `${DOCS}/vectorize/`,
   },
+  {
+    id: "workers-for-platforms",
+    category: "developer-platform",
+    name: "Workers for Platforms",
+    summary: "고객이나 AI가 작성한 코드를 고객별로 격리된 Worker에서 실행하는 멀티테넌트 플랫폼을 만듭니다.",
+    points: [
+      "dispatch namespace 하나에 고객의 Worker를 모아 두고 이름으로 호출합니다",
+      "dynamic dispatch Worker가 호스트 이름이나 경로로 고객의 Worker를 골라 호출합니다",
+      "고객별 CPU 시간과 subrequest 한도를 두고, outbound Worker로 외부 호출을 통제합니다",
+    ],
+    docs: `${DOCS}/cloudflare-for-platforms/workers-for-platforms/`,
+  },
+  {
+    id: "basin-pipelines",
+    category: "developer-platform",
+    name: "Basin Pipelines",
+    summary: "이벤트를 받아 SQL로 변환한 뒤 R2에 Iceberg 테이블이나 파일로 적재합니다.",
+    points: [
+      "HTTP 엔드포인트나 Worker 바인딩으로 이벤트를 받습니다",
+      "수집 시점에 SQL로 검증, 필터링, 변환합니다",
+      "Iceberg 테이블 또는 Parquet, JSON 파일로 R2에 기록합니다",
+    ],
+    docs: `${DOCS}/basin-pipelines/`,
+  },
+  {
+    id: "basin-catalog",
+    category: "developer-platform",
+    name: "Basin Catalog",
+    summary: "R2 버킷의 데이터를 Apache Iceberg 테이블로 관리하는 카탈로그입니다.",
+    points: [
+      "Iceberg REST catalog를 제공해 호환되는 외부 쿼리 엔진이 연결합니다",
+      "compaction과 snapshot 만료 같은 테이블 유지보수를 자동으로 합니다",
+      "catalog, namespace, table 단위로 접근 권한을 줍니다",
+    ],
+    docs: `${DOCS}/basin-catalog/`,
+  },
+  {
+    id: "basin-sql",
+    category: "developer-platform",
+    name: "Basin SQL",
+    summary: "Basin Catalog의 테이블을 쿼리 클러스터 없이 SQL로 분석합니다.",
+    points: [
+      "Cloudflare 네트워크에서 분산 OLAP 쿼리를 실행합니다",
+      "쿼리 클러스터를 만들거나 운영하지 않습니다",
+      "R2에 있는 테이블을 egress 요금 없이 읽습니다",
+    ],
+    docs: `${DOCS}/basin-sql/`,
+  },
 ];
 
 export const packages: CatalogPackage[] = [
@@ -520,6 +568,30 @@ export const packages: CatalogPackage[] = [
       "네트워크 계층 DDoS를 Cloudflare에서 차단한 뒤 전달받습니다",
       "TCP, UDP 서비스의 origin IP를 숨깁니다",
       "지사와 데이터센터 사이의 트래픽을 Cloudflare 네트워크로 보냅니다",
+    ],
+  },
+  {
+    id: "data-platform",
+    name: "데이터 플랫폼 (Basin)",
+    summary: "이벤트 수집, Iceberg 테이블 관리, SQL 분석을 R2 위에서 서버 없이 구성합니다.",
+    fit: "로그와 이벤트를 모아 분석하려는데 스트리밍 인프라와 쿼리 클러스터를 운영하고 싶지 않은 팀",
+    products: ["basin-pipelines", "basin-catalog", "basin-sql", "r2"],
+    outcomes: [
+      "앱과 Worker가 보낸 이벤트를 SQL로 변환해 Iceberg 테이블로 적재합니다",
+      "적재한 테이블을 Basin SQL로 바로 조회합니다",
+      "같은 테이블을 호환되는 외부 쿼리 엔진에서도 읽습니다",
+    ],
+  },
+  {
+    id: "multi-tenant-platform",
+    name: "고객 코드를 실행하는 플랫폼",
+    summary: "고객이 작성한 코드를 고객별로 격리해 실행하는 서비스를 만듭니다.",
+    fit: "고객에게 확장 기능, 사이트 빌더, AI가 생성한 앱의 실행 환경을 제공하려는 SaaS",
+    products: ["workers-for-platforms", "workers", "d1", "kv", "r2"],
+    outcomes: [
+      "고객마다 격리된 Worker에서 코드를 실행합니다",
+      "요금제에 따라 고객별 CPU 시간과 subrequest 한도를 다르게 둡니다",
+      "고객 코드가 외부로 보내는 요청을 차단하거나 기록합니다",
     ],
   },
 ];

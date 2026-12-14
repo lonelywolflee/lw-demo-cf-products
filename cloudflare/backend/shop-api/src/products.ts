@@ -68,6 +68,7 @@ export async function toProduct(env: AppEnv, record: ProductRecord, viewer?: { c
     createdAt: record.createdAt,
     imageUrl: mediaUrlFor(env.MEDIA_BASE_URL, record.imageKey),
     hasVideo: record.videoKey !== undefined,
+    playback: record.playback,
     videoUrl: record.videoKey && !record.playback.signed ? mediaUrlFor(env.MEDIA_BASE_URL, record.videoKey) : undefined,
     stream:
       viewer && record.streamId ? await streamInfo(env.STREAM, record.streamId, record.playback, viewer.country) : undefined,

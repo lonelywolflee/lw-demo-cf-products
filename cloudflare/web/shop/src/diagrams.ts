@@ -145,7 +145,7 @@ export const productUseCases: Record<string, UseCase> = {
     ],
   },
   "api-shield": {
-    title: "약속된 형식의 API 요청만 통과",
+    title: "스키마에 맞는 API 요청만 통과",
     rows: [row(undefined, out("모바일 앱", "파트너 시스템"), cf(["api-shield", "스키마와 다른 요청 차단"]), out("origin|API 서버"))],
   },
   cache: {

@@ -28,7 +28,7 @@ export const t = {
   framePath: (id: string) => `packages / ${id}`,
   liveHere: "이 사이트에 적용됨",
 
-  packagesTitle: "해결하려는 과제에서 시작하는 패키지",
+  packagesTitle: "과제별 Use Case 패키지",
   packagesLead: "제품 이름을 몰라도 상황에 맞는 패키지를 고르면 필요한 제품 구성을 볼 수 있습니다.",
   allPackages: (n: number) => `패키지 ${n}개 모두 보기`,
   productCount: (n: number) => `제품 ${n}개`,
@@ -37,8 +37,8 @@ export const t = {
   productsLead: "제품마다 주요 기능, 제공 형태, 쓰는 상황, 비용 발생 단위, 사용 사례를 정리했습니다.",
   allProducts: (n: number) => `제품 ${n}개 모두 보기`,
 
-  builtTitle: "이 사이트가 곧 데모입니다",
-  builtLead: "지금 보고 있는 화면도 Cloudflare 제품으로 동작합니다. 아래 제품은 이 사이트에 실제로 적용되어 있습니다.",
+  builtTitle: "이 사이트도 Cloudflare 제품으로 운영합니다",
+  builtLead: "아래 제품은 지금 보고 있는 이 사이트에 실제로 적용되어 있습니다.",
 
   solutionsTitle: "파트너가 등록한 솔루션",
   solutionsLead: "이미지와 소개 영상을 올리면 R2에 저장되고, Images와 Stream이 화면에 맞게 변환해 보여줍니다.",
@@ -61,8 +61,8 @@ export const t = {
 
   // 사이트 구성
   archEyebrow: "실제 구성도",
-  archTitle: "이 사이트는 이렇게 만들어졌습니다",
-  archLead: "지금 보고 있는 CF SaaS Marketplace가 어떤 Cloudflare 제품으로 동작하는지, 실제 호스트 이름과 자원 이름으로 보여줍니다. 서버는 한 대도 없습니다.",
+  archTitle: "이 사이트의 구성",
+  archLead: "지금 보고 있는 CF SaaS Marketplace가 어떤 Cloudflare 제품으로 동작하는지, 실제 호스트 이름과 자원 이름으로 보여줍니다. 직접 운영하는 서버는 없습니다.",
   archMapLabel: "이 사이트의 구성도",
   archZone: "zone",
   archTraceLabel: "구성도에서 볼 경로",
@@ -71,10 +71,10 @@ export const t = {
   archAlways: "모든 요청",
   archTraceShow: "구성도에서 보기",
   archMapNote: "상자 하나가 실제로 만들어져 있는 자원이거나 기본으로 동작하는 기능 하나이고, 누르면 제품 설명으로 이동합니다. 이 그림에 없는 제품은 카탈로그에 소개만 되어 있고 이 사이트에는 적용하지 않았습니다.",
-  archScenariosTitle: "요청이 지나가는 길",
+  archScenariosTitle: "요청 경로",
   archScenariosLead: "이 사이트에서 실제로 일어나는 다섯 가지 일을 요청 경로로 따라갑니다.",
-  archDefsTitle: "구성은 모두 코드에 있습니다",
-  archDefsLead: "Cloudflare 설정은 dashboard에서 손으로 바꾸지 않고 Terraform과 wrangler 설정 파일로 관리합니다. 그래서 같은 데모를 처음부터 다시 만들 수 있습니다.",
+  archDefsTitle: "코드로 관리하는 구성",
+  archDefsLead: "Cloudflare 설정은 dashboard에서 손으로 바꾸지 않고 Terraform과 wrangler 설정 파일로 관리하므로 같은 데모를 처음부터 다시 만들 수 있습니다.",
   archSee: "구성도 보기",
 
   // 제품
@@ -111,13 +111,13 @@ export const t = {
   // 파트너 관리
   sellTitle: "파트너 관리",
   sellFormTitle: "솔루션 등록",
-  sellHint: "솔루션을 등록하고, 고치고, 지웁니다. 이미지와 영상 원본은 R2에 저장되고 영상은 Stream에도 등록됩니다. 등록한 내용은 데모용이며 실제로 판매되지 않습니다.",
+  sellHint: "솔루션을 등록, 수정, 삭제합니다. 이미지와 영상 원본은 R2에 저장되고 영상은 Stream에도 등록됩니다. 등록한 내용은 데모용이며 실제로 판매되지 않습니다.",
   sellLoginHint: "솔루션 등록과 관리는 파트너만 할 수 있습니다. Cloudflare Access로 로그인해주세요.",
   sellLogin: "파트너로 로그인",
   sellSignedInAs: (email: string) => `${email}(으)로 로그인했습니다.`,
   fieldName: "솔루션 이름",
   fieldDescription: "설명 (선택)",
-  descriptionHint: (max: number) => `최대 ${max}바이트입니다. 한글은 한 글자에 3바이트로 셉니다.`,
+  descriptionHint: (max: number) => `최대 ${max}바이트입니다. 한글은 한 글자가 3바이트입니다.`,
   descriptionCount: (used: number, max: number) => `${used} / ${max}바이트`,
   fieldPrice: "월 가격 (원, 가상)",
   fieldImage: "대표 이미지",

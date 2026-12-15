@@ -37,9 +37,9 @@ export type CatalogPackage = {
 
 export const categories: CatalogCategory[] = [
   { id: "appsec-cdn", name: "애플리케이션 보안과 성능", summary: "웹 사이트와 API 앞에서 공격을 막고 응답을 빠르게 합니다." },
-  { id: "sase-ztna", name: "Zero Trust", summary: "사람과 기기를 확인한 뒤에만 사내 앱과 인터넷에 연결합니다." },
+  { id: "sase-ztna", name: "Zero Trust", summary: "사용자와 기기를 확인한 다음 사내 앱과 인터넷 접속을 허용합니다." },
   { id: "network", name: "네트워크", summary: "DNS부터 IP 대역 전체까지 네트워크 계층을 보호하고 연결합니다." },
-  { id: "developer-platform", name: "개발자 플랫폼", summary: "서버 없이 코드, 데이터, 미디어, AI를 전 세계에서 실행합니다." },
+  { id: "developer-platform", name: "개발자 플랫폼", summary: "서버를 운영하지 않고 코드 실행, 데이터 저장, 미디어 처리, AI 추론을 Cloudflare 네트워크에서 처리합니다." },
 ];
 
 const DOCS = "https://developers.cloudflare.com";
@@ -49,11 +49,11 @@ export const products: CatalogProduct[] = [
     id: "waf",
     category: "appsec-cdn",
     name: "WAF",
-    summary: "SQL injection, XSS 같은 웹 공격 요청을 origin에 닿기 전에 차단합니다.",
+    summary: "SQL injection, XSS 같은 웹 공격 요청을 origin에 도달하기 전에 차단합니다.",
     points: [
       "Cloudflare 관리형 규칙과 OWASP 규칙으로 알려진 공격 패턴을 막습니다",
-      "국가, 경로, 헤더 같은 조건으로 사용자 지정 규칙을 만듭니다",
-      "차단하거나 챌린지한 요청이 보안 이벤트로 남습니다",
+      "국가, 경로, 헤더를 조건으로 사용자 지정 규칙을 작성합니다",
+      "차단하거나 챌린지한 요청은 보안 이벤트에 기록됩니다",
     ],
     docs: `${DOCS}/waf/`,
   },
@@ -63,8 +63,8 @@ export const products: CatalogProduct[] = [
     name: "Rate Limiting",
     summary: "같은 클라이언트의 반복 요청이 임계치를 넘으면 차단하거나 챌린지합니다.",
     points: [
-      "로그인, 검색, 결제처럼 남용되기 쉬운 경로에 따로 임계치를 둡니다",
-      "IP 외에 헤더, 쿠키, API 키 같은 값으로 요청을 셉니다",
+      "로그인, 결제처럼 남용되기 쉬운 경로에는 임계치를 따로 설정합니다",
+      "IP뿐 아니라 헤더, 쿠키, API 키 값을 기준으로 요청 수를 집계합니다",
       "WAF 규칙의 한 종류로 같은 화면에서 관리합니다",
     ],
     docs: `${DOCS}/waf/rate-limiting-rules/`,
@@ -161,7 +161,7 @@ export const products: CatalogProduct[] = [
     name: "Access",
     summary: "사내 앱 앞에서 신원을 확인하고, 정책을 충족한 사용자만 접속시킵니다.",
     points: [
-      "앱마다 이메일, 그룹, 국가, 기기 상태 기준의 정책을 둡니다",
+      "앱마다 이메일, 그룹, 국가, 기기 상태를 조건으로 정책을 설정합니다",
       "기존 IdP와 연동하거나 일회용 PIN으로 로그인합니다",
       "VPN 없이 브라우저로 사내 앱에 접속합니다",
     ],
@@ -175,7 +175,7 @@ export const products: CatalogProduct[] = [
     summary: "인바운드 포트를 열지 않고 사설 네트워크의 앱을 Cloudflare에 연결합니다.",
     points: [
       "cloudflared가 아웃바운드 연결만 맺습니다",
-      "공인 IP와 방화벽 예외 없이 앱을 공개하거나 Access 뒤에 둡니다",
+      "공인 IP와 방화벽 예외 없이 앱을 공개하거나 Access로 보호합니다",
       "HTTP 외에 SSH, RDP 같은 프로토콜도 연결합니다",
     ],
     docs: `${DOCS}/cloudflare-one/`,
@@ -233,7 +233,7 @@ export const products: CatalogProduct[] = [
     id: "spectrum",
     category: "network",
     name: "Spectrum",
-    summary: "HTTP가 아닌 TCP, UDP 서비스를 Cloudflare 뒤에 둡니다.",
+    summary: "HTTP가 아닌 TCP, UDP 서비스도 Cloudflare로 프록시합니다.",
     points: [
       "게임, 메일, SSH 같은 서비스에 DDoS 보호를 적용합니다",
       "origin의 IP를 숨깁니다",
@@ -247,7 +247,7 @@ export const products: CatalogProduct[] = [
     name: "Argo Smart Routing",
     summary: "혼잡한 경로를 피해 origin까지 더 빠른 경로로 요청을 보냅니다.",
     points: [
-      "Cloudflare 네트워크의 실시간 측정으로 경로를 고릅니다",
+      "Cloudflare 네트워크의 실시간 측정 결과로 경로를 선택합니다",
       "캐시할 수 없는 동적 요청의 응답 시간을 줄입니다",
       "적용 전후의 응답 시간을 지표로 비교합니다",
     ],
@@ -261,7 +261,7 @@ export const products: CatalogProduct[] = [
     points: [
       "IP prefix를 Cloudflare가 BGP로 광고합니다",
       "공격 트래픽을 차단한 뒤 터널이나 전용 회선으로 전달합니다",
-      "웹이 아닌 모든 IP 서비스를 대상으로 합니다",
+      "웹 외의 IP 서비스도 모두 보호합니다",
     ],
     docs: `${DOCS}/magic-transit/`,
   },
@@ -281,7 +281,7 @@ export const products: CatalogProduct[] = [
     id: "workers",
     category: "developer-platform",
     name: "Workers",
-    summary: "서버를 두지 않고 코드를 Cloudflare 네트워크 전체에서 실행합니다.",
+    summary: "서버 없이 코드를 Cloudflare 네트워크 전체에서 실행합니다.",
     points: [
       "JavaScript, TypeScript, Python, Rust로 작성합니다",
       "정적 파일과 API를 하나의 Worker로 배포합니다",
@@ -296,9 +296,9 @@ export const products: CatalogProduct[] = [
     name: "R2",
     summary: "egress 요금이 없는 S3 호환 객체 저장소입니다.",
     points: [
-      "S3 API와 Presigned URL을 그대로 씁니다",
-      "사용자 지정 도메인으로 공개하거나 비공개로 둡니다",
-      "라이프사이클 규칙으로 Infrequent Access로 옮깁니다",
+      "S3 API와 Presigned URL을 그대로 사용할 수 있습니다",
+      "사용자 지정 도메인으로 공개하거나 비공개로 유지합니다",
+      "라이프사이클 규칙으로 객체를 Infrequent Access로 전환합니다",
     ],
     docs: `${DOCS}/r2/`,
     usedHere: "파트너가 올린 이미지와 영상 원본",
@@ -310,7 +310,7 @@ export const products: CatalogProduct[] = [
     summary: "이미지를 저장해서 제공하는 기능과, 다른 곳에 둔 원본을 화면에 맞는 크기와 포맷으로 변환하는 기능이 있습니다. 변환만 따로 쓸 수 있습니다.",
     points: [
       "URL 옵션으로 크기, 품질, 맞춤 방식을 정합니다",
-      "브라우저가 지원하면 AVIF, WebP로 내보냅니다",
+      "브라우저가 지원하면 AVIF, WebP로 제공합니다",
       "워터마크 같은 합성을 URL에서 지정합니다",
     ],
     docs: `${DOCS}/images/`,
@@ -335,8 +335,8 @@ export const products: CatalogProduct[] = [
     name: "Media Transformations",
     summary: "R2 같은 곳에 둔 영상을 Stream에 올리지 않고, URL 옵션만으로 짧은 클립과 썸네일로 변환합니다.",
     points: [
-      "영상의 크기를 바꾸거나 구간을 잘라 MP4 클립으로 내보냅니다",
-      "원하는 시점의 프레임을 이미지로 뽑아 썸네일로 씁니다",
+      "영상의 크기를 바꾸거나 구간을 잘라 MP4 클립으로 만듭니다",
+      "원하는 시점의 프레임을 이미지로 추출해 썸네일로 사용합니다",
       "입력은 100MB, 10분까지이고 클립은 60초까지 만듭니다",
     ],
     docs: `${DOCS}/stream/transform-videos/`,
@@ -358,11 +358,11 @@ export const products: CatalogProduct[] = [
     id: "kv",
     category: "developer-platform",
     name: "Workers KV",
-    summary: "전 세계에서 빠르게 읽는 key-value 저장소입니다.",
+    summary: "읽기가 빠른 전역 key-value 저장소입니다.",
     points: [
-      "설정, 기능 플래그, 세션처럼 읽기가 많은 데이터에 맞습니다",
+      "설정, 기능 플래그, 세션처럼 읽기가 많은 데이터에 적합합니다",
       "값을 edge에 캐시해 가까운 곳에서 읽습니다",
-      "키마다 만료 시간을 줄 수 있습니다",
+      "키마다 만료 시간을 지정할 수 있습니다",
     ],
     docs: `${DOCS}/kv/`,
   },
@@ -373,7 +373,7 @@ export const products: CatalogProduct[] = [
     summary: "상태를 가진 객체 하나가 요청을 순서대로 처리해 일관성을 지킵니다.",
     points: [
       "객체마다 자체 저장소를 갖습니다",
-      "채팅방, 문서 편집, 한정 수량처럼 조율이 필요한 곳에 씁니다",
+      "채팅방, 문서 편집, 한정 수량 판매처럼 조율이 필요한 곳에 사용합니다",
       "WebSocket 연결을 유지합니다",
     ],
     docs: `${DOCS}/durable-objects/`,
@@ -396,9 +396,9 @@ export const products: CatalogProduct[] = [
     name: "Workers AI",
     summary: "Cloudflare 네트워크의 GPU에서 AI 모델을 서버리스로 실행합니다.",
     points: [
-      "텍스트 생성, 임베딩, 이미지, 음성 모델을 고릅니다",
+      "텍스트 생성, 임베딩, 이미지, 음성 모델 중에서 선택합니다",
       "Worker에서 바인딩으로 호출합니다",
-      "GPU를 직접 운영하지 않고 사용량만큼 과금됩니다",
+      "GPU를 직접 운영하지 않고 사용량만큼만 비용을 냅니다",
     ],
     docs: `${DOCS}/workers-ai/`,
   },
@@ -406,11 +406,11 @@ export const products: CatalogProduct[] = [
     id: "ai-gateway",
     category: "developer-platform",
     name: "AI Gateway",
-    summary: "AI 모델 호출을 한 곳으로 모아 관측하고 제어합니다.",
+    summary: "여러 AI 모델 호출을 한 곳에서 모니터링하고 관리합니다.",
     points: [
       "요청 수, 토큰, 비용, 오류를 한 화면에서 봅니다",
       "같은 요청의 응답을 캐시합니다",
-      "속도 제한과 다른 모델로의 대체 경로를 둡니다",
+      "속도 제한과 대체 모델(fallback)을 설정합니다",
     ],
     docs: `${DOCS}/ai-gateway/`,
   },
@@ -420,9 +420,9 @@ export const products: CatalogProduct[] = [
     name: "Vectorize",
     summary: "임베딩을 저장하고 유사도로 검색하는 벡터 데이터베이스입니다.",
     points: [
-      "의미 기반 검색과 추천을 만듭니다",
+      "의미 기반 검색과 추천 기능에 사용합니다",
       "Workers AI의 임베딩 모델과 함께 씁니다",
-      "검색 결과를 모델에 넘겨 RAG를 구성합니다",
+      "검색 결과를 모델에 전달해 RAG를 구현합니다",
     ],
     docs: `${DOCS}/vectorize/`,
   },
@@ -434,7 +434,7 @@ export const products: CatalogProduct[] = [
     points: [
       "dispatch namespace 하나에 고객의 Worker를 모아 두고 이름으로 호출합니다",
       "dynamic dispatch Worker가 호스트 이름이나 경로로 고객의 Worker를 골라 호출합니다",
-      "고객별 CPU 시간과 subrequest 한도를 두고, outbound Worker로 외부 호출을 통제합니다",
+      "고객별 CPU 시간과 subrequest 한도를 설정하고, outbound Worker로 외부 호출을 통제합니다",
     ],
     docs: `${DOCS}/cloudflare-for-platforms/workers-for-platforms/`,
   },
@@ -458,7 +458,7 @@ export const products: CatalogProduct[] = [
     points: [
       "Iceberg REST catalog를 제공해 호환되는 외부 쿼리 엔진이 연결합니다",
       "compaction과 snapshot 만료 같은 테이블 유지보수를 자동으로 합니다",
-      "catalog, namespace, table 단위로 접근 권한을 줍니다",
+      "catalog, namespace, table 단위로 접근 권한을 부여합니다",
     ],
     docs: `${DOCS}/basin-catalog/`,
   },
@@ -485,8 +485,8 @@ export const packages: CatalogPackage[] = [
     products: ["r2", "images", "stream", "media-transformations", "cache"],
     outcomes: [
       "원본은 R2에 하나만 두고 egress 요금 없이 제공합니다",
-      "이미지는 요청하는 화면의 크기와 포맷으로 변환됩니다",
-      "영상은 인코딩되어 네트워크 상태에 맞는 화질로 재생됩니다",
+      "이미지를 요청한 화면의 크기와 포맷으로 변환합니다",
+      "영상을 인코딩해 네트워크 상태에 맞는 화질로 재생합니다",
     ],
   },
   {
@@ -496,15 +496,15 @@ export const packages: CatalogPackage[] = [
     fit: "로그인과 결제가 있는 공개 웹 서비스",
     products: ["waf", "ddos-protection", "bot-management", "rate-limiting", "turnstile"],
     outcomes: [
-      "SQL injection, XSS 요청이 origin에 닿기 전에 차단됩니다",
+      "SQL injection, XSS 요청을 origin에 도달하기 전에 차단합니다",
       "자동화된 로그인 시도와 스크래핑을 구분해 막습니다",
-      "DDoS 공격이 edge에서 자동으로 완화됩니다",
+      "DDoS 공격을 edge에서 자동으로 완화합니다",
     ],
   },
   {
     id: "api-protection",
     name: "API 보호",
-    summary: "어떤 API가 열려 있는지 파악하고, 약속된 형식의 요청만 받습니다.",
+    summary: "어떤 API가 열려 있는지 파악하고, 스키마에 맞는 요청만 받습니다.",
     fit: "모바일 앱과 파트너에게 API를 제공하는 서비스",
     products: ["api-shield", "waf", "rate-limiting", "bot-management"],
     outcomes: [
@@ -516,7 +516,7 @@ export const packages: CatalogPackage[] = [
   {
     id: "zero-trust-access",
     name: "Zero Trust 원격 접속",
-    summary: "VPN 없이, 확인된 사람과 기기만 사내 앱에 연결합니다.",
+    summary: "VPN 없이, 확인된 사용자와 기기만 사내 앱에 접속하게 합니다.",
     fit: "재택과 외부 협력사가 사내 시스템에 접속하는 조직",
     products: ["access", "tunnel", "gateway", "browser-isolation"],
     outcomes: [
@@ -533,7 +533,7 @@ export const packages: CatalogPackage[] = [
     products: ["cache", "load-balancing", "argo-smart-routing", "waiting-room", "dns"],
     outcomes: [
       "콘텐츠를 방문자와 가까운 edge에서 응답합니다",
-      "origin 하나가 내려가면 다른 origin으로 넘깁니다",
+      "origin 하나에 장애가 나면 다른 origin으로 전환합니다",
       "트래픽이 몰리면 대기열로 origin을 보호합니다",
     ],
   },
@@ -557,7 +557,7 @@ export const packages: CatalogPackage[] = [
     products: ["workers", "d1", "kv", "durable-objects", "queues"],
     outcomes: [
       "정적 화면과 API를 하나의 Worker로 배포합니다",
-      "관계형 데이터는 D1에, 설정과 세션은 KV에 둡니다",
+      "관계형 데이터는 D1에, 설정과 세션은 KV에 저장합니다",
       "오래 걸리는 작업은 Queues로 전달해 응답과 분리합니다",
     ],
   },
@@ -593,7 +593,7 @@ export const packages: CatalogPackage[] = [
     products: ["workers-for-platforms", "workers", "d1", "kv", "r2"],
     outcomes: [
       "고객마다 격리된 Worker에서 코드를 실행합니다",
-      "요금제에 따라 고객별 CPU 시간과 subrequest 한도를 다르게 둡니다",
+      "요금제에 따라 고객별 CPU 시간과 subrequest 한도를 다르게 설정합니다",
       "고객 코드가 외부로 보내는 요청을 차단하거나 기록합니다",
     ],
   },

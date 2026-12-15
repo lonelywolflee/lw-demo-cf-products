@@ -10,13 +10,13 @@ export const t = {
   mock: "모의",
   plannedBody: "이 feature의 시연 패널은 아직 만들어지지 않았습니다.",
   pickFeature: "왼쪽에서 feature를 선택하세요.",
-  noImages: "버킷에 이미지가 없습니다. shop의 판매자 등록에서 상품을 올려주세요.",
-  noVideos: "버킷에 영상이 없습니다. shop의 판매자 등록에서 영상이 있는 상품을 올려주세요.",
+  noImages: "버킷에 이미지가 없습니다. shop의 파트너 관리에서 솔루션을 등록해주세요.",
+  noVideos: "버킷에 영상이 없습니다. shop의 파트너 관리에서 영상이 있는 솔루션을 등록해주세요.",
   source: "원본",
   result: "변환 결과",
   url: "변환 URL",
   measuring: "측정 중",
-  unavailable: "이 환경에서는 변환을 쓸 수 없습니다. 변환을 켠 zone에 배포하면 동작합니다.",
+  unavailable: "이 환경에서는 변환을 사용할 수 없습니다. 변환을 켠 zone에 배포하면 동작합니다.",
   saved: (pct: number) => `원본보다 ${pct}% 작습니다`,
   larger: "원본보다 작아지지 않았습니다",
 
@@ -45,8 +45,8 @@ export const t = {
   r2BucketsNote:
     "공개 버킷은 사용자 지정 도메인으로 제공되고, 비공개 버킷(서명 재생 영상의 원본)은 Presigned URL로만 접근할 수 있습니다.",
   r2LifecycleNote:
-    "라이프사이클 규칙(Terraform)이 비공개 버킷의 영상 원본을 30일 뒤 Infrequent Access로 옮깁니다. 재생은 Stream이 하므로 원본은 거의 읽히지 않습니다. 아래 버튼은 그 전환을 바로 보여주기 위한 것입니다.",
-  r2Empty: "버킷이 비어 있습니다. shop의 판매자 등록에서 상품을 올려주세요.",
+    "라이프사이클 규칙(Terraform)이 비공개 버킷의 영상 원본을 30일 뒤 Infrequent Access로 전환합니다. 재생은 Stream이 하므로 원본을 읽는 일은 거의 없습니다. 아래 버튼으로 그 전환을 바로 확인할 수 있습니다.",
+  r2Empty: "버킷이 비어 있습니다. shop의 파트너 관리에서 솔루션을 등록해주세요.",
 
   imgSource: "이미지",
   imgWidth: "너비",
@@ -61,7 +61,7 @@ export const t = {
   streamDuration: "길이",
   streamInput: "원본 해상도",
   streamRenditions: "제공 화질",
-  streamNoPlayer: "이 환경에서는 Stream 플레이어를 쓸 수 없습니다. 실제 계정에 연결하면 재생됩니다.",
+  streamNoPlayer: "이 환경에서는 Stream 플레이어를 사용할 수 없습니다. 실제 계정에 연결하면 재생됩니다.",
   streamUnknown: "확인 전",
   streamSigned: "서명 재생",
   streamAccess: "접근 제어",
@@ -74,14 +74,14 @@ export const t = {
   streamAnalyticsEmpty: "아직 시청 기록이 없습니다.",
   streamAnalyticsOff: "시청 지표를 읽을 API 토큰이 설정되지 않았습니다. Cloudflare dashboard의 Stream 분석 화면에서 확인할 수 있습니다.",
   streamAnalyticsFailed: "시청 지표를 가져오지 못했습니다. Cloudflare dashboard의 Stream 분석 화면에서 확인할 수 있습니다.",
-  vsTitle: "Stream과 R2는 어떻게 나눠 쓰나",
+  vsTitle: "Stream과 R2의 역할 구분",
   vsAspect: "구분",
   vsRows: [
     ["역할", "영상 인코딩, 적응형 재생, 플레이어", "원본 파일 저장과 제공"],
     ["저장하는 것", "여러 화질로 인코딩한 재생용 영상", "올린 그대로의 원본 (이미지, 영상, 그 밖의 파일)"],
     ["접근 제어", "서명 토큰, 국가와 IP 규칙, 허용 도메인", "Presigned URL, 비공개 버킷, Worker"],
     ["과금 기준", "저장한 분과 재생한 분", "저장 용량과 요청 수, egress 0원"],
-    ["이 데모에서", "상품 소개 영상 재생", "원본 보관, 이미지 제공, 썸네일과 미리보기의 원본"],
+    ["이 데모에서", "솔루션 소개 영상 재생", "원본 보관, 이미지 제공, 썸네일과 미리보기의 원본"],
   ] as [string, string, string][],
 
   mtSource: "영상",

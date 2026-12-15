@@ -36,21 +36,21 @@ const f = (
 ): Feature => ({ category, id, product, summary, implementation: "real", status: "planned", ...extra });
 
 export const features: Feature[] = [
-  f("appsec-cdn", "waf-managed-rules", "WAF Managed Rules", "SQLi, XSS 요청을 차단하고 이벤트를 남긴다"),
+  f("appsec-cdn", "waf-managed-rules", "WAF Managed Rules", "SQLi, XSS 요청을 차단하고 이벤트를 기록한다"),
   f("appsec-cdn", "waf-custom-rules", "WAF Custom Rules", "국가, 경로, 헤더 조건으로 관리자 경로를 차단한다"),
   f("appsec-cdn", "rate-limiting", "Rate Limiting Rules", "로그인 반복 시도가 임계치를 넘으면 차단한다"),
   f("appsec-cdn", "bot-management", "Bot Management", "자동화 도구의 요청을 bot score로 식별해 차단한다"),
-  f("appsec-cdn", "turnstile", "Turnstile", "로그인과 결제에서 스크립트 요청을 걸러낸다"),
+  f("appsec-cdn", "turnstile", "Turnstile", "로그인과 결제에서 스크립트 요청을 차단한다"),
   f("appsec-cdn", "api-shield", "API Shield", "스키마에 맞지 않는 API 요청을 차단한다"),
   f("appsec-cdn", "cache", "Cache Rules, Tiered Cache", "상품 목록의 캐시 적중률과 응답 시간을 보여준다"),
 
   f("sase-ztna", "access-console", "Access (console)", "이 console 자체를 일회용 PIN 로그인으로 보호한다"),
-  f("sase-ztna", "access-admin", "Access (shop 관리자)", "shop 관리자 페이지에 정책을 통과한 사용자만 들어간다"),
+  f("sase-ztna", "access-admin", "Access (shop 관리자)", "정책을 통과한 사용자만 shop 관리자 페이지에 접속한다"),
   f("sase-ztna", "tunnel", "Cloudflare Tunnel", "공인 IP가 없는 내부 시스템을 Tunnel로 연결한다"),
   f("sase-ztna", "gateway-dns", "Gateway DNS 정책", "악성 도메인과 금지 카테고리 조회를 차단한다"),
 
   f("network", "dns", "Authoritative DNS, DNSSEC", "shop 도메인의 응답 속도와 DNSSEC 서명을 보여준다"),
-  f("network", "spectrum", "Spectrum", "HTTP가 아닌 TCP 서비스를 Cloudflare 뒤에 둔다"),
+  f("network", "spectrum", "Spectrum", "HTTP가 아닌 TCP 서비스를 Cloudflare로 프록시한다"),
   f("network", "magic-transit", "Magic Transit", "자체 IP 대역 전체를 L3 DDoS로부터 보호하는 구조를 설명한다", {
     implementation: "mock",
   }),

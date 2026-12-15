@@ -34,13 +34,13 @@ export const zone = "lonelywolf.pro";
 export const tiers: ArchTier[] = [
   {
     name: "입구",
-    note: "요청이 가장 먼저 닿는 곳",
+    note: "요청이 가장 먼저 도착하는 곳",
     nodes: [
       {
         key: "dns",
         productId: "dns",
         resource: "lonelywolf.pro",
-        role: "cf-demo-shop, cf-demo-media, cf-demo-console 세 호스트 이름을 Cloudflare로 연결합니다. 이 조회 없이는 사이트에 닿을 수 없습니다",
+        role: "cf-demo-shop, cf-demo-media, cf-demo-console 세 호스트 이름을 Cloudflare로 연결합니다. 이 조회 없이는 사이트에 접속할 수 없습니다",
         always: true,
       },
       {
@@ -54,7 +54,7 @@ export const tiers: ArchTier[] = [
   },
   {
     name: "통과",
-    note: "들여보낼 요청과 바로 응답할 요청을 가리는 곳",
+    note: "통과시킬 요청과 바로 응답할 요청을 구분하는 곳",
     nodes: [
       {
         key: "access",
@@ -119,7 +119,7 @@ export const scenarios: Scenario[] = [
     short: "화면과 목록",
     trace: [both("visitor", "cache"), both("cache", "worker-shop"), both("worker-shop", "r2-private")],
     title: "화면을 열고 솔루션 목록을 받는다",
-    lead: "방문자의 요청은 Worker 하나가 모두 받습니다. 별도의 웹 서버나 데이터베이스 서버가 없습니다.",
+    lead: "방문자의 요청은 모두 Worker 하나가 처리하며, 별도의 웹 서버나 데이터베이스 서버는 없습니다.",
     rows: [
       row(
         "화면",
@@ -132,7 +132,7 @@ export const scenarios: Scenario[] = [
     ],
     steps: [
       "어느 경로든 요청은 먼저 DNS로 호스트 이름을 찾고 DDoS Protection을 거칩니다. 그림에서는 두 상자를 항상 켜 두고 선은 그리지 않았습니다.",
-      "브라우저가 cf-demo-shop.lonelywolf.pro를 열면 Worker가 정적 파일을 돌려줍니다. 한 번 응답한 화면 파일은 CDN 캐시가 바로 응답합니다.",
+      "브라우저가 cf-demo-shop.lonelywolf.pro를 열면 Worker가 정적 파일로 응답합니다. 한 번 응답한 화면 파일은 CDN 캐시가 바로 응답합니다.",
       "화면이 /api/products를 호출하면 같은 Worker가 비공개 버킷에서 솔루션 정보(JSON)를 읽어 응답합니다.",
       "/api와 /media 경로만 Worker 코드가 실행되고, 나머지 경로는 정적 파일이 바로 응답합니다.",
     ],
@@ -141,7 +141,7 @@ export const scenarios: Scenario[] = [
     short: "파트너 등록",
     trace: [both("partner", "access"), both("access", "worker-shop"), one("worker-shop", "r2-media"), one("worker-shop", "r2-private"), one("worker-shop", "stream"), both("stream", "r2-media")],
     title: "파트너가 로그인하고 솔루션을 등록한다",
-    lead: "쓰기 API는 /api/seller/* 아래에만 있고, 이 경로 전체를 Access가 막고 있습니다.",
+    lead: "쓰기 API는 /api/seller/* 아래에만 있고, 이 경로 전체를 Access가 보호합니다.",
     rows: [
       row("로그인", out("파트너|/api/seller/* 요청"), cf(["access", "일회용 PIN 확인"]), cf(["workers", "로그인한 이메일을 헤더로 받음"])),
       row(
@@ -157,7 +157,7 @@ export const scenarios: Scenario[] = [
       "파트너 관리 화면이 /api/seller/session을 호출하면 Access가 로그인 화면으로 보냅니다. 메일로 받은 일회용 PIN을 입력하면 통과합니다.",
       "이미지는 공개 버킷에, 솔루션 정보는 비공개 버킷에 저장합니다. 영상은 재생 방식에 따라 한 곳에만 저장합니다. 누구나 재생하는 영상은 공개 버킷에, 서명 재생을 켰거나 재생 국가를 제한한 영상은 비공개 버킷에 둡니다.",
       "R2 API 키를 설정한 환경에서는 Worker가 Presigned URL을 발급해 브라우저가 R2에 직접 올리고, 없으면 Worker를 거쳐 올립니다.",
-      "Worker가 원본의 주소를 Stream에 넘기면 Stream이 그 주소에서 영상을 가져가 인코딩합니다. 비공개 원본은 한 번만 쓰는 주소로 내주고, 인코딩이 끝나면 그 주소를 닫습니다.",
+      "Worker가 원본의 주소를 Stream에 전달하면 Stream이 그 주소에서 영상을 가져가 인코딩합니다. 비공개 원본은 일회용 주소로 제공하고, 인코딩이 끝나면 그 주소를 폐기합니다.",
     ],
   },
   {
@@ -184,7 +184,7 @@ export const scenarios: Scenario[] = [
     steps: [
       "솔루션 카드와 상세 화면의 이미지는 주소에 폭을 넣어 요청합니다. Images가 공개 버킷의 원본을 읽어 그 크기로 변환합니다.",
       "변환 결과는 CDN 캐시에 남아, 같은 크기를 다시 요청하면 변환 없이 바로 응답합니다.",
-      "영상이 있는 카드는 Media Transformations가 원본 영상에서 뽑은 프레임 한 장을 썸네일로 씁니다.",
+      "영상이 있는 카드는 Media Transformations가 원본 영상에서 추출한 프레임 한 장을 썸네일로 사용합니다.",
       "카드에 마우스를 올리면 같은 원본에서 만든 소리 없는 4초 클립이 재생됩니다. 서명 재생 영상은 원본이 비공개라 미리보기가 없습니다.",
     ],
   },
@@ -192,7 +192,7 @@ export const scenarios: Scenario[] = [
     short: "영상 재생",
     trace: [both("visitor", "worker-shop"), both("worker-shop", "stream"), both("visitor", "stream")],
     title: "허용한 시청자에게만 영상을 재생한다",
-    lead: "재생은 Stream이 맡고, 누구에게 허용할지는 Worker가 정합니다.",
+    lead: "영상은 Stream이 재생하고, 재생 허용 여부는 Worker가 판단합니다.",
     rows: [
       row(
         "재생 정보",
@@ -204,7 +204,7 @@ export const scenarios: Scenario[] = [
     ],
     steps: [
       "상세 화면을 열면 Worker가 Cloudflare가 판별한 요청 국가를 확인합니다. 허용하지 않은 국가면 토큰을 발급하지 않습니다.",
-      "허용한 국가면 Stream 바인딩으로 10분 동안 유효한 서명 토큰을 만들어 플레이어 주소에 넣어 돌려줍니다.",
+      "허용한 국가면 Stream 바인딩으로 10분 동안 유효한 서명 토큰을 만들어 플레이어 주소에 넣어 반환합니다.",
       "토큰에도 같은 국가 규칙이 들어 있어, 토큰이 다른 나라로 전달되어도 Stream이 재생을 막습니다.",
       "서명 재생으로 지정하지 않은 영상은 토큰 없이 Stream 플레이어로 재생합니다.",
     ],

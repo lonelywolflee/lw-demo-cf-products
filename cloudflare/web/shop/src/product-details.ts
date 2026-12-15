@@ -19,12 +19,12 @@ export const productDetails: Record<string, ProductDetails> = {
     when: [
       "공개 웹 사이트나 API에 SQL injection, XSS 같은 공격 요청이 들어올 때",
       "새로 공개된 취약점을 앱을 고치기 전에 먼저 막아야 할 때",
-      "특정 국가, 경로, 헤더 조건으로 요청을 걸러야 할 때",
+      "특정 국가, 경로, 헤더 조건으로 요청을 필터링해야 할 때",
     ],
     billing: "사용량 단위가 없습니다. zone 요금제에 포함되어 있고, 요금제에 따라 쓸 수 있는 관리형 규칙의 범위가 다릅니다.",
   },
   "rate-limiting": {
-    form: "WAF의 규칙 종류입니다. 세는 기준, 기간, 임계치, 넘었을 때의 동작을 규칙으로 정합니다.",
+    form: "WAF의 규칙 종류입니다. 집계 기준, 기간, 임계치, 초과 시 동작을 규칙으로 정합니다.",
     when: [
       "로그인이나 인증 번호 요청처럼 반복 시도를 막아야 하는 경로가 있을 때",
       "검색, 조회 API를 한 클라이언트가 과도하게 호출할 때",
@@ -44,7 +44,7 @@ export const productDetails: Record<string, ProductDetails> = {
     form: "요청마다 붙는 bot score와 탐지 정보입니다. WAF 규칙과 Workers에서 조건으로 쓰고, 분석 화면에서 봇 트래픽을 봅니다.",
     when: [
       "credential stuffing, 스크래핑, 재고 선점처럼 사람을 흉내 내는 자동화가 있을 때",
-      "검색 엔진 같은 정상 봇은 두고 나머지만 걸러야 할 때",
+      "검색 엔진 같은 정상 봇은 허용하고 나머지만 차단해야 할 때",
     ],
     billing: "Enterprise 계약의 add-on입니다. 공식 문서에 과금 단위가 적혀 있지 않습니다.",
   },
@@ -79,7 +79,7 @@ export const productDetails: Record<string, ProductDetails> = {
   "load-balancing": {
     form: "호스트 이름에 연결하는 load balancer입니다. origin을 pool로 묶고 health monitor와 분산 정책을 붙입니다.",
     when: [
-      "origin이 두 곳 이상이고 한쪽 장애 때 자동으로 넘겨야 할 때",
+      "origin이 두 곳 이상이고 한쪽에 장애가 나면 자동으로 전환해야 할 때",
       "사용자와 가까운 지역의 origin으로 보내고 싶을 때",
       "새 버전에 트래픽 일부만 보내 보고 싶을 때",
     ],
@@ -97,7 +97,7 @@ export const productDetails: Record<string, ProductDetails> = {
   dns: {
     form: "도메인의 네임서버를 Cloudflare로 지정해 쓰는 권한 DNS입니다. 레코드는 dashboard, API, Terraform으로 관리합니다.",
     when: [
-      "도메인을 Cloudflare의 다른 제품 앞에 두려고 할 때",
+      "도메인에 Cloudflare의 다른 제품을 적용하려고 할 때",
       "DNS 응답 속도와 DDoS 내성이 필요할 때",
     ],
     billing:
@@ -109,7 +109,7 @@ export const productDetails: Record<string, ProductDetails> = {
       "게임 서버, 메일, SSH처럼 HTTP가 아닌 서비스에 DDoS 보호가 필요할 때",
       "그런 서비스의 origin IP를 드러내고 싶지 않을 때",
     ],
-    billing: "데이터 전송량입니다. 들어온 양과 나간 양을 합해서 셉니다.",
+    billing: "데이터 전송량입니다. 수신량과 송신량을 합산합니다.",
   },
   "argo-smart-routing": {
     form: "zone에서 켜는 설정입니다. 켜면 Cloudflare에서 origin으로 가는 요청의 경로가 바뀝니다.",
@@ -117,15 +117,15 @@ export const productDetails: Record<string, ProductDetails> = {
       "API 응답처럼 캐시할 수 없는 요청이 많을 때",
       "origin과 먼 지역 사용자의 응답 시간이 길 때",
     ],
-    billing: "데이터 전송량입니다. 포함된 양을 넘는 만큼 비용이 발생하고, 차단된 공격 트래픽은 세지 않습니다.",
+    billing: "데이터 전송량입니다. 포함된 양을 넘는 만큼 비용이 발생하고, 차단된 공격 트래픽은 과금 대상에서 제외됩니다.",
   },
   "magic-transit": {
-    form: "IP prefix를 Cloudflare가 대신 광고하고, 걸러낸 트래픽을 GRE, IPsec 터널이나 전용 회선으로 넘겨주는 네트워크 서비스입니다.",
+    form: "IP prefix를 Cloudflare가 대신 광고하고, 공격을 제거한 트래픽을 GRE, IPsec 터널이나 전용 회선으로 전달하는 네트워크 서비스입니다.",
     when: [
       "자체 IP 대역으로 서비스하는 데이터센터가 네트워크 계층 DDoS를 받을 때",
       "웹 외의 프로토콜까지 대역 단위로 보호해야 할 때",
     ],
-    billing: "공격을 걸러낸 뒤 전달한 트래픽 대역폭의 95번째 백분위수입니다. 차단된 공격 트래픽은 세지 않습니다. Enterprise 계약 제품입니다.",
+    billing: "공격을 제거한 뒤 전달한 트래픽 대역폭의 95번째 백분위수입니다. 차단된 공격 트래픽은 과금 대상에서 제외됩니다. Enterprise 계약 제품입니다.",
   },
   "magic-wan": {
     form: "거점의 라우터나 커넥터에서 Cloudflare로 맺는 IPsec, GRE 터널과 그 위의 라우팅입니다.",
@@ -142,7 +142,7 @@ export const productDetails: Record<string, ProductDetails> = {
       "협력사처럼 사내 계정이 없는 사람에게 특정 앱만 열어 줄 때",
       "앱마다 따로 만든 로그인을 하나의 정책으로 모을 때",
     ],
-    billing: "사용자 seat 수입니다. 로그인한 사용자 한 명이 앱 수와 관계없이 seat 하나를 씁니다.",
+    billing: "사용자 seat 수입니다. 로그인한 사용자 한 명이 앱 수와 관계없이 seat 하나를 사용합니다.",
   },
   tunnel: {
     form: "사설 네트워크 안에 설치하는 cloudflared 커넥터와, 그 커넥터가 Cloudflare로 맺는 터널입니다.",
@@ -159,10 +159,10 @@ export const productDetails: Record<string, ProductDetails> = {
       "악성, 피싱 도메인 접속을 DNS 단계에서 막을 때",
       "누가 어떤 SaaS에 무엇을 올리는지 기록하고 통제할 때",
     ],
-    billing: "사용자 seat 수입니다. Access와 같은 seat를 쓰며, 사용자의 기기가 연결되면 seat 하나를 씁니다.",
+    billing: "사용자 seat 수입니다. Access와 seat를 공유하며, 사용자의 기기가 연결되면 seat 하나를 사용합니다.",
   },
   "browser-isolation": {
-    form: "Gateway의 HTTP 정책에서 고르는 동작(Isolate)입니다. 해당 페이지는 Cloudflare의 원격 브라우저에서 열립니다.",
+    form: "Gateway의 HTTP 정책에서 선택하는 동작(Isolate)입니다. 해당 페이지는 Cloudflare의 원격 브라우저에서 열립니다.",
     when: [
       "분류되지 않았거나 위험한 사이트를 차단하지 않고 안전하게 열어 줄 때",
       "관리하지 않는 기기에서 사내 앱을 열되 복사와 다운로드를 막을 때",
@@ -194,20 +194,20 @@ export const productDetails: Record<string, ProductDetails> = {
       "데이터 레이크의 저장 계층이 필요할 때",
     ],
     billing:
-      "저장 용량(GB-month)과 작업 수입니다. 작업은 쓰기와 목록 조회 같은 Class A와 읽기 같은 Class B로 나눠 셉니다. Infrequent Access는 꺼낸 데이터양이 더해지고, egress 비용은 없습니다.",
+      "저장 용량(GB-month)과 작업 수입니다. 작업은 쓰기와 목록 조회 같은 Class A와 읽기 같은 Class B로 나눠 집계합니다. Infrequent Access는 꺼낸 데이터양이 더해지고, egress 비용은 없습니다.",
   },
   d1: {
     form: "Worker 바인딩과 HTTP API로 질의하는 SQLite 기반 관리형 데이터베이스입니다.",
     when: [
       "Worker로 만든 앱에 관계형 데이터가 필요할 때",
-      "고객이나 프로젝트마다 작은 데이터베이스를 따로 둘 때",
+      "고객이나 프로젝트마다 작은 데이터베이스를 따로 만들 때",
     ],
     billing: "읽은 행 수, 쓴 행 수, 저장 용량(GB-month)입니다. 가동 시간이나 용량 단위로는 과금하지 않습니다.",
   },
   kv: {
     form: "namespace 단위의 key-value 저장소입니다. Worker 바인딩과 REST API로 읽고 씁니다.",
     when: [
-      "설정, 기능 플래그, 라우팅 표처럼 자주 읽고 가끔 바꾸는 데이터를 둘 때",
+      "설정, 기능 플래그, 라우팅 표처럼 자주 읽고 가끔 바꾸는 데이터를 저장할 때",
       "쓴 값이 전 세계에 반영되기까지 잠시 걸려도 되는 경우",
     ],
     billing: "키 단위의 읽기, 쓰기, 삭제, 목록 조회 수와 저장 용량(GB-month)입니다.",
@@ -220,24 +220,24 @@ export const productDetails: Record<string, ProductDetails> = {
       "WebSocket 연결을 오래 유지해야 할 때",
     ],
     billing:
-      "요청 수와 객체가 메모리에 떠 있던 시간입니다. 이 시간은 CPU 시간이 아니라 실제로 흐른 시간이어서 I/O를 기다리는 동안도 포함되고, 128MB를 쓴 것으로 계산해 GB-s 단위로 셉니다. 요청이 없어 hibernate할 수 있는 동안은 세지 않습니다. 저장소는 읽은 행 수, 쓴 행 수, 저장 용량(GB-month)입니다.",
+      "요청 수와 객체가 메모리에 떠 있던 시간입니다. 이 시간은 CPU 시간이 아니라 실제로 흐른 시간이어서 I/O를 기다리는 동안도 포함되고, 128MB를 쓴 것으로 보고 GB-s 단위로 계산합니다. 요청이 없어 hibernate할 수 있는 동안은 과금하지 않습니다. 저장소는 읽은 행 수, 쓴 행 수, 저장 용량(GB-month)입니다.",
   },
   queues: {
     form: "메시지를 보내는 producer 바인딩과 받는 consumer Worker로 쓰는 관리형 큐입니다. HTTP로 가져가는 pull 방식도 있습니다.",
     when: [
-      "메일 발송, 썸네일 생성처럼 응답을 기다리게 할 필요가 없는 작업을 뒤로 넘길 때",
+      "메일 발송, 썸네일 생성처럼 응답을 기다리게 할 필요가 없는 작업을 비동기로 처리할 때",
       "외부 API의 속도 제한에 맞춰 천천히 처리해야 할 때",
     ],
-    billing: "작업(operation) 수입니다. 메시지를 쓰고, 읽고, 지울 때마다 64KB당 1건으로 셉니다.",
+    billing: "작업(operation) 수입니다. 메시지를 쓰고, 읽고, 지울 때마다 64KB당 1건으로 계산합니다.",
   },
   "workers-for-platforms": {
     form: "고객의 Worker를 담는 dispatch namespace와, 그것을 호출하는 dispatch Worker용 바인딩입니다. 고객 코드는 API로 올립니다.",
     when: [
       "고객이 직접 작성한 코드나 AI가 생성한 코드를 서비스 안에서 실행해야 할 때",
-      "고객마다 Worker를 따로 두고 한도와 외부 호출을 통제해야 할 때",
+      "고객마다 Worker를 따로 만들고 한도와 외부 호출을 통제해야 할 때",
     ],
     billing:
-      "월 구독에 요청 수, CPU 시간, 올린 스크립트 수가 더해집니다. dispatch Worker, 고객 Worker, outbound Worker를 거쳐도 요청은 1건으로 셉니다.",
+      "월 구독에 요청 수, CPU 시간, 올린 스크립트 수가 더해집니다. dispatch Worker, 고객 Worker, outbound Worker를 거쳐도 요청은 1건으로 계산합니다.",
   },
   images: {
     form: "URL 옵션(/cdn-cgi/image/)이나 Worker 바인딩으로 호출하는 변환 기능과, 이미지를 올려 두는 저장소입니다. 저장소 없이 변환만 쓸 수 있습니다. 영상에서는 Stream이 저장, Media Transformations가 변환에 해당합니다.",
@@ -246,7 +246,7 @@ export const productDetails: Record<string, ProductDetails> = {
       "원본은 R2나 기존 저장소에 그대로 두고 크기와 포맷만 바꿔 내보낼 때",
     ],
     billing:
-      "원본을 다른 곳에 두면 한 달 동안의 고유 변환 수(원본과 옵션의 조합)입니다. Images에 저장하면 변환 여부와 관계없이 저장한 이미지 수와 전송한 이미지 수이고, Worker 바인딩으로 변환할 때만 고유 변환 수로 셉니다.",
+      "원본을 다른 곳에 두면 한 달 동안의 고유 변환 수(원본과 옵션의 조합)입니다. Images에 저장하면 변환 여부와 관계없이 저장한 이미지 수와 전송한 이미지 수이고, Worker 바인딩으로 변환할 때만 고유 변환 수가 기준입니다.",
   },
   stream: {
     form: "업로드 API, 인코딩, 저장, 재생 주소(HLS, DASH), 임베드 플레이어를 하나의 서비스로 제공합니다. 다른 곳에 둔 영상을 변환만 하려면 Media Transformations를 씁니다.",
@@ -264,12 +264,12 @@ export const productDetails: Record<string, ProductDetails> = {
       "짧은 영상을 Stream으로 옮기지 않고 크기만 줄여 내보낼 때",
     ],
     billing:
-      "Stream의 분 단위가 아니라 Images의 변환과 같은 고유 변환 수입니다. 프레임 한 장은 1건, 영상과 오디오는 출력 1초당 1건으로 셉니다.",
+      "Stream의 분 단위가 아니라 Images의 변환과 같은 고유 변환 수입니다. 프레임 한 장은 1건, 영상과 오디오는 출력 1초당 1건으로 계산합니다.",
   },
   "workers-ai": {
-    form: "Worker 바인딩이나 REST API로 호출하는 모델 추론입니다. 모델 카탈로그에서 골라 씁니다.",
+    form: "Worker 바인딩이나 REST API로 호출하는 모델 추론입니다. 모델 카탈로그에서 선택합니다.",
     when: [
-      "GPU 서버를 두지 않고 요약, 분류, 임베딩 같은 기능을 붙일 때",
+      "GPU 서버 없이 요약, 분류, 임베딩 같은 기능을 추가할 때",
       "호출량이 일정하지 않아 GPU를 계속 켜 두기 어려울 때",
     ],
     billing: "Neuron입니다. 모델과 입출력량에 따라 달라지는 GPU 연산량을 나타내는 단위입니다.",
@@ -279,10 +279,10 @@ export const productDetails: Record<string, ProductDetails> = {
     when: [
       "여러 모델 제공자의 호출량, 토큰, 비용을 한 곳에서 보고 싶을 때",
       "같은 요청이 반복되어 캐시로 호출 비용을 줄일 수 있을 때",
-      "제공자 장애에 대비해 다른 모델로 넘기는 경로가 필요할 때",
+      "제공자 장애에 대비해 다른 모델로 전환하는 경로가 필요할 때",
     ],
     billing:
-      "분석, 캐시, 속도 제한 같은 기본 기능에는 비용이 없습니다. 로그 저장과 내보내기, Guardrails처럼 덧붙이는 기능은 사용량에 따라 비용이 발생합니다.",
+      "분석, 캐시, 속도 제한 같은 기본 기능에는 비용이 없습니다. 로그 저장과 내보내기, Guardrails 같은 부가 기능은 사용량에 따라 비용이 발생합니다.",
   },
   vectorize: {
     form: "Worker 바인딩과 REST API로 쓰는 벡터 인덱스입니다.",
@@ -311,7 +311,7 @@ export const productDetails: Record<string, ProductDetails> = {
       "catalog 작업(메타데이터 요청) 수이고, compaction을 켜면 처리한 데이터양과 파일 수가 더해집니다. R2 저장과 작업 비용은 따로 발생합니다.",
   },
   "basin-sql": {
-    form: "wrangler 명령이나 HTTP API로 SQL을 보내면 결과를 돌려주는 서버리스 쿼리 엔진입니다.",
+    form: "wrangler 명령이나 HTTP API로 SQL을 보내면 결과를 반환하는 서버리스 쿼리 엔진입니다.",
     when: [
       "Basin Catalog의 테이블을 쿼리 클러스터 없이 바로 조회할 때",
       "쿼리가 가끔만 실행되어 클러스터를 켜 두기 어려울 때",

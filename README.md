@@ -17,7 +17,7 @@
 
 ---
 
-## 무엇을 보여주나
+## 개요
 
 고객에게 "이 기능은 이 제품으로 동작한다"를 화면과 지표로 설명하기 위한 데모입니다. 제품은 4개 카테고리로 나눠 탐색합니다.
 
@@ -28,7 +28,7 @@
 | 🌐 Network | `network` | DNS, Spectrum, Magic Transit |
 | ⚙️ Developer Platform | `developer-platform` | Workers, R2, Images, Stream, D1, KV, Durable Objects, Workers AI |
 
-데모는 세 가지 화면으로 이루어집니다.
+데모의 구성 요소는 세 가지입니다.
 
 - **shop**: 가상의 SaaS 마켓플레이스 CF SaaS Marketplace. 실제 Cloudflare 제품과 Use Case 패키지를 전시하며, Cloudflare가 보호하고 가속하는 대상입니다. 실제 판매 페이지가 아닙니다.
 - **console**: 발표자가 고객에게 보여주는 화면. feature마다 설명, 실시간 지표 패널, Cloudflare dashboard 링크가 있습니다.
@@ -56,7 +56,7 @@ flowchart LR
 | `developer-platform/stream` | Stream | 인코딩과 적응형 재생, 서명 토큰, 국가별 재생 제한, 시청 지표 | 배포됨 |
 | `developer-platform/media-transformations` | Media Transformations | 원본 영상에서 URL만으로 썸네일과 미리보기 클립 생성 | 배포됨 |
 | `sase-ztna/access-console` | Access | console 전체를 일회용 PIN 로그인으로 보호 | 배포됨 |
-| `sase-ztna/access-admin` | Access | shop의 판매자 API만 로그인으로 보호 | 배포됨 |
+| `sase-ztna/access-admin` | Access | shop의 파트너 관리 API만 로그인으로 보호 | 배포됨 |
 
 > 배포는 끝났지만 실제 zone에서의 기능 확인(변환, Stream 재생, Presigned URL, 지표)은 진행 중입니다. 항목별 확인 상태는 [plan/README.md](plan/README.md) 6절에 있습니다.
 
@@ -156,9 +156,9 @@ attacker/                    가상 공격 도구 (예정)
 docs/                        고객 설명용 자료 (예정)
 ```
 
-feature 식별자는 `<category>/<feature>` 형태이고 web, backend, infra에서 같은 이름을 씁니다. 예를 들어 `developer-platform/r2`의 Terraform은 `cloudflare/infra/modules/developer-platform/r2/`에, Worker 코드는 `src/features/developer-platform/r2.ts`에 있습니다.
+feature 식별자는 `<category>/<feature>` 형태이고 web, backend, infra에서 같은 이름을 사용합니다. 예를 들어 `developer-platform/r2`의 Terraform은 `cloudflare/infra/modules/developer-platform/r2/`에, Worker 코드는 `src/features/developer-platform/r2.ts`에 있습니다.
 
-## 더 읽을 것
+## 관련 문서
 
 - [plan/README.md](plan/README.md): 전체 기획, 개발 단계, 진행 상태
 - [plan/features/](plan/features/): 카테고리별 feature 정의

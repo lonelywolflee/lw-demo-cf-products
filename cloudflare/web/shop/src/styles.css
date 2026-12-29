@@ -187,7 +187,8 @@ main:focus {
 .strip-button:active {
   transform: translateY(1px) scale(0.985);
 }
-.strip-button[aria-current] {
+.strip-button[aria-current],
+.strip-button[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--ink);
@@ -917,7 +918,7 @@ a.frame:hover {
   min-height: 180px;
   padding: 20px;
   background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 .card-text {
   display: grid;
@@ -1370,6 +1371,7 @@ a.frame:hover {
   align-items: baseline;
   gap: 12px;
   margin: 0;
+  font-size: clamp(22px, 2vw, 28px);
 }
 .manage form h3 {
   margin: 0;
@@ -2228,4 +2230,31 @@ button.link {
 [data-motion="off"] .arch-wire-num {
   stroke-dashoffset: 0;
   opacity: 1;
+}
+
+/* 흐름도의 제품 이름은 제품 화면으로 연결된다. */
+a.flow-name {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+a.flow-name:hover {
+  text-decoration-color: var(--accent);
+}
+/* 불러오는 동안 자리를 확보해 아래 내용이 밀리지 않게 한다. */
+p.muted[role="status"] {
+  min-height: 40vh;
+}
+.block-head h2 .meta {
+  margin-left: 8px;
+}
+@media (min-width: 761px) {
+  /* 긴 제품 목록에서도 카테고리 필터가 보이도록 헤더 아래에 고정한다. */
+  .page > nav.chips {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 2;
+    padding: 10px 0;
+    background: var(--bg);
+  }
 }

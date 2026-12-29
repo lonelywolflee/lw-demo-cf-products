@@ -26,6 +26,8 @@ export function Packages() {
 export function PackageDetail({ id }: { id: string }) {
   const pkg = findPackage(id);
   if (!pkg) return <NotFound />;
+  /** 이 패키지와 겹치는 제품 수. 관련이 많은 패키지를 먼저 보여준다. */
+  const shared = (other: (typeof packages)[number]) => other.products.filter((id) => pkg.products.includes(id)).length;
   return (
     <article className="page wrap">
       <a className="back" href="#/packages">
@@ -81,6 +83,7 @@ export function PackageDetail({ id }: { id: string }) {
         <ul className="grid cols-2">
           {packages
             .filter((p) => p.id !== pkg.id)
+            .sort((a, b) => shared(b) - shared(a))
             .slice(0, 2)
             .map((p) => (
               <li key={p.id}>

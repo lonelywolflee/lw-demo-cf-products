@@ -1,3 +1,4 @@
+import { categories as consoleCategories } from "@demo/shared";
 import { categories, categoryName, findProduct, packagesWith, products, type CategoryId } from "../catalog.ts";
 import { PackageCard, ProductCard } from "../components/Cards.tsx";
 import { Flow } from "../components/Flow.tsx";
@@ -5,6 +6,9 @@ import { productUseCases } from "../diagrams.ts";
 import { productDetails } from "../product-details.ts";
 import { NotFound } from "../components/Layout.tsx";
 import { t } from "../strings.ts";
+
+/** console과 Cloudflare 자료에서 쓰는 카테고리 이름. 화면을 오갈 때 같은 분류임을 알 수 있게 함께 적는다. */
+const consoleNames = new Map<string, string>(consoleCategories.map((c) => [c.id, c.name]));
 
 export function Products({ category }: { category: string | null }) {
   const active = categories.find((c) => c.id === category)?.id;
@@ -29,7 +33,9 @@ export function Products({ category }: { category: string | null }) {
       {shown.map((c) => (
         <section className="block" key={c.id}>
           <div className="block-head">
-            <h2>{c.name}</h2>
+            <h2>
+              {c.name} <span className="meta">{consoleNames.get(c.id)}</span>
+            </h2>
             <p>{c.summary}</p>
           </div>
           <ul className="grid cols-3">
@@ -63,7 +69,12 @@ export function ProductDetail({ id }: { id: string }) {
           <h1>{product.name}</h1>
           <p className="lead">{product.summary}</p>
           <div className="actions">
-            <a className="button primary" href={product.docs} target="_blank" rel="noopener noreferrer">
+            {product.usedHere && (
+              <a className="button primary" href="#/architecture">
+                {t.archSee}
+              </a>
+            )}
+            <a className={product.usedHere ? "button" : "button primary"} href={product.docs} target="_blank" rel="noopener noreferrer">
               {t.openDocs}
             </a>
           </div>

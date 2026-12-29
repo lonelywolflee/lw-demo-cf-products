@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { categories, packages } from "../catalog.ts";
 import { t } from "../strings.ts";
 
@@ -25,14 +25,33 @@ function Brand() {
 /** 데모 표시 줄은 헤더와 함께 고정되어 어느 화면, 어느 스크롤 위치에서도 보인다. 사이트 구성으로 가는 버튼도 여기에 둔다. */
 export function Header({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
-  const [still, setStill] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [still, setStill] = useState(
+    () => (localStorage.getItem("motion") ?? (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on")) === "off",
+  );
   useEffect(() => {
     document.documentElement.dataset.motion = still ? "off" : "on";
   }, [still]);
+  const toggleMotion = () => {
+    localStorage.setItem("motion", still ? "on" : "off");
+    setStill(!still);
+  };
+  // 모바일 메뉴는 Escape와 메뉴 바깥을 누르는 것으로도 닫힌다.
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: PointerEvent) => !header.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
   useEffect(() => setOpen(false), [path]);
   const section = path.split("/")[1];
   return (
-    <header className="site-header">
+    <header className="site-header" ref={header}>
       <div className="demo-strip">
         <div className="wrap">
           <p role="note">
@@ -40,11 +59,11 @@ export function Header({ path }: { path: string }) {
             {t.demoNoticeShort}
           </p>
           <div className="strip-actions">
-            <button type="button" className="strip-button plain" onClick={() => setStill(!still)}>
-              {still ? t.motionPlay : t.motionStop}
+            <button type="button" className="strip-button plain" aria-pressed={still} onClick={toggleMotion}>
+              {t.motionStop}
             </button>
             <a className="strip-button" href="#/architecture" aria-current={section === "architecture" ? "page" : undefined}>
-              {t.stripArch}
+              {t.navArch}
             </a>
           </div>
         </div>
@@ -67,6 +86,7 @@ export function Header({ path }: { path: string }) {
               href={l.href}
               className={l.section === "sell" ? "nav-cta" : undefined}
               aria-current={section === l.section ? "page" : undefined}
+              onClick={() => setOpen(false)}
             >
               {l.label}
             </a>
@@ -138,5 +158,17 @@ export function NotFound() {
         </a>
       </p>
     </section>
+  );
+}
+
+/** 목록이나 상세를 불러오지 못했을 때. 다시 시도는 화면을 새로 불러온다. */
+export function LoadError() {
+  return (
+    <p className="error" role="alert">
+      {t.loadFailed}{" "}
+      <button type="button" className="link" onClick={() => window.location.reload()}>
+        {t.retry}
+      </button>
+    </p>
   );
 }

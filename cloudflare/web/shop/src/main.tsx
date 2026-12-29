@@ -27,7 +27,7 @@ function Page({ path, query }: { path: string; query: URLSearchParams }) {
   if (section === "packages") return id ? <PackageDetail id={id} /> : <Packages />;
   if (section === "products") return id ? <ProductDetail id={id} /> : <Products category={query.get("c")} />;
   if (section === "solutions") return id ? <SolutionDetail id={id} /> : <Solutions />;
-  if (path === "/architecture") return <Architecture />;
+  if (path === "/architecture") return <Architecture scenario={query.get("s")} />;
   if (path === "/sell") return <Sell />;
   return <NotFound />;
 }
@@ -35,12 +35,22 @@ function Page({ path, query }: { path: string; query: URLSearchParams }) {
 function App() {
   const route = useRoute();
   const [path = "/", search = ""] = route.split("?");
+  // 화면마다 스크롤 위치를 기억해 두고, 직전 화면으로 돌아오면 그 위치로 복원한다.
+  // shortcut: 데이터를 불러온 뒤에 길이가 정해지는 화면은 복원되지 않는다. 필요해지면 불러온 뒤에 복원한다.
+  const visited = useRef<string[]>([]);
+  const scrolls = useRef(new Map<string, number>());
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [route]);
-  // 화면이 바뀐 것을 제목과 포커스로 알린다. 목록 필터처럼 쿼리만 바뀔 때는 포커스를 그대로 둔다.
+    const onScroll = () => scrolls.current.set(path, window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [path]);
+  // 화면이 바뀐 것을 제목과 포커스로 알린다. 목록 필터처럼 쿼리만 바뀔 때는 스크롤과 포커스를 그대로 둔다.
   const first = useRef(true);
   useEffect(() => {
+    const back = visited.current.at(-2) === path;
+    if (back) visited.current.pop();
+    else visited.current.push(path);
+    window.scrollTo(0, back ? (scrolls.current.get(path) ?? 0) : 0);
     // shortcut: 상세 화면도 메뉴 이름을 제목으로 쓴다. 항목 이름이 필요해지면 각 화면에서 제목을 설정한다.
     const section = sectionTitles[path.split("/")[1] ?? ""];
     document.title = section ? `${section} · ${baseTitle}` : baseTitle;

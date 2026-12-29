@@ -2,6 +2,7 @@ import { categories, findPackage, packages, products } from "../catalog.ts";
 import { listProducts } from "../api.ts";
 import { PackageCard, ProductCard, SolutionCard } from "../components/Cards.tsx";
 import { Flow } from "../components/Flow.tsx";
+import { LoadError } from "../components/Layout.tsx";
 import { packageFlows } from "../diagrams.ts";
 import { useLoad } from "../hooks.ts";
 import { t } from "../strings.ts";
@@ -150,7 +151,7 @@ function LatestSolutions() {
           <p>{t.solutionsLead}</p>
         </div>
         {solutions.state === "loading" && <p className="muted" role="status">{t.loading}</p>}
-        {solutions.state === "error" && <p className="error" role="alert">{t.loadFailed}</p>}
+        {solutions.state === "error" && <LoadError />}
         {solutions.state === "ready" && solutions.data.length === 0 && (
           <div className="empty">
             <p>{t.solutionsEmpty}</p>

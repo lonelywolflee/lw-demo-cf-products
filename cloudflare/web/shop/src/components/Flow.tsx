@@ -38,7 +38,13 @@ export function Flow({ rows, size = "lg", marks = false }: { rows: FlowRow[]; si
     <ul className="flow-step" key={key}>
       {s.nodes.map((n) => (
         <li className="flow-node" key={n.label}>
-          <span className="flow-name">{n.label}</span>
+          {size === "lg" && n.productId ? (
+            <a className="flow-name" href={`#/products/${n.productId}`}>
+              {n.label}
+            </a>
+          ) : (
+            <span className="flow-name">{n.label}</span>
+          )}
           {size === "lg" && n.does && <span className="flow-does">{n.does}</span>}
           {marks && n.productId && findProduct(n.productId)?.usedHere && <em className="live">{t.liveHere}</em>}
         </li>

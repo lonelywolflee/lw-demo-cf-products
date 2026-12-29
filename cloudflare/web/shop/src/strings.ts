@@ -7,17 +7,16 @@ export const t = {
   skip: "본문으로 건너뛰기",
   menu: "메뉴",
   motionStop: "움직임 멈춤",
-  motionPlay: "움직임 재생",
 
   navPackages: "패키지",
   navProducts: "제품",
   navSolutions: "파트너 솔루션",
   navArch: "사이트 구성",
-  stripArch: "제품 구성",
   navSell: "파트너 관리",
 
   loading: "불러오는 중입니다",
-  loadFailed: "불러오지 못했습니다. 잠시 뒤 다시 시도해주세요.",
+  loadFailed: "불러오지 못했습니다.",
+  retry: "다시 시도",
   notFound: "찾을 수 없는 페이지입니다.",
   backHome: "처음 화면으로",
 
@@ -59,11 +58,11 @@ export const t = {
   includedTitle: "포함된 제품",
   otherPackages: "다른 패키지",
   hub: "Cloudflare",
-  diagramNote: "경로를 단순화한 개념도입니다. 양방향 화살표는 요청을 보내고 응답을 받는 관계이고, 한 방향 화살표는 업로드나 복사처럼 데이터를 넘기기만 하는 관계입니다. 실제 검사 순서와 구성은 설정에 따라 달라집니다.",
+  diagramNote: "경로를 단순화한 개념도입니다. ↔는 요청과 응답, →는 업로드나 복사 같은 한 방향 전달입니다. 실제 검사 순서와 구성은 설정에 따라 달라집니다.",
 
   // 사이트 구성
   archEyebrow: "실제 구성도",
-  archTitle: "이 사이트의 구성",
+  archTitle: "사이트 구성",
   archLead: "지금 보고 있는 CF SaaS Marketplace가 어떤 Cloudflare 제품으로 동작하는지, 실제 호스트 이름과 자원 이름으로 보여줍니다. 직접 운영하는 서버는 없습니다.",
   archMapLabel: "이 사이트의 구성도",
   archZone: "zone",
@@ -77,7 +76,7 @@ export const t = {
   archScenariosLead: "이 사이트에서 실제로 일어나는 다섯 가지 일을 요청 경로로 따라갑니다.",
   archDefsTitle: "코드로 관리하는 구성",
   archDefsLead: "Cloudflare 설정은 dashboard에서 손으로 바꾸지 않고 Terraform과 wrangler 설정 파일로 관리하므로 같은 데모를 처음부터 다시 만들 수 있습니다.",
-  archSee: "구성도 보기",
+  archSee: "사이트 구성 보기",
 
   // 제품
   productsPageTitle: "제품 카탈로그",
@@ -91,13 +90,14 @@ export const t = {
   billingNote: "무엇을 기준으로 비용이 발생하는지만 적었습니다. 단가, 무료 제공량, 요금제별 포함 여부는 공식 문서와 계약에서 확인하세요.",
   useCaseTitle: "사용 사례",
   usedHereTitle: "이 사이트에서의 사용처",
-  openDocs: "공식 문서 보기",
+  openDocs: "공식 문서 보기 (새 탭)",
   inPackages: "이 제품이 포함된 패키지",
   inNoPackage: "이 제품이 포함된 패키지가 아직 없습니다.",
 
   // 파트너 솔루션
   solutionsPageTitle: "파트너 솔루션",
-  solutionsPageLead: "파트너가 등록한 가상의 솔루션입니다. 카드에 마우스를 올리면 소개 영상의 미리보기가 재생됩니다.",
+  solutionsPageLead: "파트너가 등록한 가상의 솔루션입니다.",
+  solutionsHoverHint: "카드에 마우스를 올리면 소개 영상의 미리보기가 재생됩니다.",
   solutionsWorks: "카드의 이미지는 Images가 화면 크기에 맞게 변환하고, 영상 썸네일과 미리보기 클립은 Media Transformations가 원본 영상에서 생성합니다.",
   solutionWorksTitle: "이 화면에서 동작하는 제품",
   sellCreated: (name: string, direct: boolean) =>
@@ -133,7 +133,12 @@ export const t = {
   fieldCountries: "재생 허용 국가 (ISO 코드, 쉼표로 구분)",
   playbackHint: "국가를 지정하면 서명 재생이 함께 켜지고, 원본은 비공개 버킷에 저장됩니다.",
   submit: "솔루션 등록",
-  submitting: "올리는 중입니다",
+  submitting: "파일을 올리는 중입니다",
+  registering: "등록하는 중입니다",
+  countriesFormat: "KR, JP처럼 두 글자 국가 코드를 쉼표로 구분해 적어주세요.",
+  discardConfirm: "입력한 내용이 저장되지 않습니다. 취소할까요?",
+  sessionExpired: "로그인이 만료되었습니다. 다시 로그인한 뒤 저장해주세요. 입력한 내용은 그대로 남아 있습니다.",
+  networkFailed: "서버에 연결하지 못했습니다. 네트워크를 확인한 뒤 다시 시도해주세요.",
   submitFailed: "등록하지 못했습니다",
   manageTitle: "등록한 솔루션",
   manageCount: (n: number) => `${n}개`,
@@ -180,4 +185,5 @@ export const errorText: Record<string, string> = {
   upload_failed: "파일을 R2에 올리지 못했습니다. 다시 시도해주세요.",
   upload_missing: "올린 파일을 찾지 못했습니다. 다시 시도해주세요.",
   video_too_large: "영상은 100MB 이하만 올릴 수 있습니다.",
+  upload_too_large: "파일이 너무 큽니다. 이미지는 20MB, 영상은 100MB 이하만 올릴 수 있습니다.",
 };

@@ -1,5 +1,5 @@
 import type { Product } from "@demo/shared";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { categoryName, type CatalogPackage, type CatalogProduct } from "../catalog.ts";
 import { packageFlows } from "../diagrams.ts";
 import { previewSources, TransformedImage } from "../media.tsx";
@@ -12,13 +12,13 @@ type Heading = "h2" | "h3";
 export function PackageCard({ pkg, heading: H = "h3" }: { pkg: CatalogPackage; heading?: Heading }) {
   return (
     <a className="card package-card" href={`#/packages/${pkg.id}`}>
-      <div className="card-visual">
-        <Flow rows={packageFlows[pkg.id] ?? []} size="sm" />
-      </div>
       <div className="card-text">
         <H className="h3">{pkg.name}</H>
         <p>{pkg.summary}</p>
         <span className="meta">{t.productCount(pkg.products.length)}</span>
+      </div>
+      <div className="card-visual">
+        <Flow rows={packageFlows[pkg.id] ?? []} size="sm" />
       </div>
     </a>
   );
@@ -42,9 +42,18 @@ export function SolutionCard({ product, heading: H = "h3" }: { product: Product;
   const [hover, setHover] = useState(false);
   const [clipFailed, setClipFailed] = useState(false);
   const preview = product.videoUrl && !clipFailed ? previewSources(product.videoUrl, 480) : undefined;
+  // 마우스가 없는 기기에서는 카드가 화면에 들어왔을 때 미리보기를 재생한다.
+  const card = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (!card.current || !window.matchMedia("(hover: none)").matches) return;
+    const observer = new IntersectionObserver(([entry]) => setHover(entry!.isIntersecting), { threshold: 0.8 });
+    observer.observe(card.current);
+    return () => observer.disconnect();
+  }, []);
   return (
     <a
       className="card solution-card"
+      ref={card}
       href={`#/solutions/${product.id}`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}

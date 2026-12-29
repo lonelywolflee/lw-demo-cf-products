@@ -294,8 +294,12 @@ function ArchMap({ selected, onSelect }: { selected: number | null; onSelect: (i
 }
 
 /** 이 사이트가 실제로 쓰는 Cloudflare 제품의 구성도와 요청 경로. 내용은 site-architecture.ts에 있다. */
-export function Architecture() {
-  const [selected, setSelected] = useState<number | null>(null);
+/** @param scenario 주소의 s 값(1부터). 고른 경로를 주소에 남겨 새로 고침하거나 미리 열어둘 수 있게 한다. */
+export function Architecture({ scenario }: { scenario: string | null }) {
+  const index = Number(scenario) - 1;
+  const selected = scenario !== null && scenarios[index] ? index : null;
+  // 경로를 바꿀 때마다 방문 기록이 쌓이지 않도록 현재 항목을 교체한다.
+  const setSelected = (i: number | null) => window.location.replace(i === null ? "#/architecture" : `#/architecture?s=${i + 1}`);
   const map = useRef<HTMLDivElement>(null);
   const showOnMap = (i: number) => {
     setSelected(i);

@@ -281,9 +281,18 @@ app.on(["GET", "HEAD"], "/api/ingest/:id/:token", async (c) => {
   return serveMedia(c.env.PRIVATE, c.req.raw, record.videoKey);
 });
 
-/** 공개 버킷만 제공한다. */
+/**
+ * 공개 버킷만 제공한다. 미디어 도메인이 없는 로컬 개발용이다.
+ * 미디어 도메인이 있으면 닫는다. 업로드된 파일(SVG 등)이 shop의 origin에서 열리면 안 된다.
+ */
 app.on(["GET", "HEAD"], `${MEDIA_PREFIX}*`, (c) => {
-  const key = decodeURIComponent(new URL(c.req.url).pathname.slice(MEDIA_PREFIX.length));
+  if (c.env.MEDIA_BASE_URL) return c.notFound();
+  let key: string;
+  try {
+    key = decodeURIComponent(new URL(c.req.url).pathname.slice(MEDIA_PREFIX.length));
+  } catch {
+    return c.notFound();
+  }
   if (!key) return c.notFound();
   return serveMedia(c.env.MEDIA, c.req.raw, key);
 });

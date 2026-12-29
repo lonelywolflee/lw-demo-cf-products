@@ -36,7 +36,7 @@ Cloudflare 전체 제품을 실제로 적용한 데모 서비스다. 고객에�
 - 별도 origin은 Cloudflare Containers로 둔다. Load Balancing, Tunnel, Spectrum의 origin으로 쓸 수 있는지는 아직 검증되지 않았으므로 0단계에서 먼저 시험한다.
 - Access의 IdP는 일회용 PIN이고, console도 Access로 보호한다.
 - zone은 `lonelywolf.pro`이고 서브도메인은 `cf-demo-<이름>` 형식이다 (`cf-demo-shop`, `cf-demo-console`, `cf-demo-media`).
-- UI는 한국어 / 영어 전환을 지원한다. 화면 문구는 코드에 직접 쓰지 않고 언어별 리소스로 분리한다.
+- UI는 한국어 / 영어 전환을 지원할 계획이다. 지금은 한국어만 있다. 전환에 대비해 화면 문구는 코드에 직접 쓰지 않고 언어별 리소스로 분리한다.
 
 ## 폴더 구조
 
@@ -116,7 +116,7 @@ pnpm deploy:console    # https://cf-demo-console.lonelywolf.pro (Access 뒤)
 
 - **Worker는 두 개다.** `web/shop`의 Vite 빌드가 `backend/shop-api`의 `wrangler.jsonc`를 읽어 UI와 API를 하나의 Worker(`cf-demo-shop`)로 묶는다. console도 같은 방식으로 `cf-demo-console`이 된다. 바인딩은 backend 쪽 `wrangler.jsonc`에만 적는다.
 - **로컬과 배포 설정이 나뉜다.** 각 `wrangler.jsonc`의 최상위는 로컬 개발용이고 `env.production`이 배포용이다. 바인딩과 vars는 환경에 상속되지 않으므로 바꿀 때 두 곳을 함께 고친다. 호스트 이름(`cf-demo-shop`, `cf-demo-console`, `cf-demo-media`)은 `wrangler.jsonc`와 Terraform의 `subdomain_prefix`가 같은 값을 가리켜야 한다.
-- **버킷은 두 개다.** `MEDIA`(공개, 사용자 지정 도메인으로 제공)와 `PRIVATE`(서명 재생 영상의 원본, 상품 정보 JSON)다. 공개하면 안 되는 것을 `MEDIA`에 두지 않는다.
+- **버킷은 두 개다.** `MEDIA`(공개, 사용자 지정 도메인으로 제공)와 `PRIVATE`(서명 재생 영상의 원본, 솔루션 정보 JSON)다. 공개하면 안 되는 것을 `MEDIA`에 두지 않는다.
 - **secret이 없어도 동작해야 한다.** `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`가 없으면 업로드는 Worker를 거치고 Presigned URL 발급은 501을 돌려준다. `ANALYTICS_API_TOKEN`이 없으면 Stream 지표 대신 안내 문구가 나온다. 로컬은 항상 이 상태다. secret의 타입은 각 backend의 `src/env.ts`에 적는다.
 - **console-api는 버킷을 바꾸는 API를 가진다.** Access 없이 배포하지 않는다.
 - **shop에서 쓰기 API는 `/api/seller/*` 아래에만 둔다.** 이 경로는 Access(`sase-ztna/access-admin`)로 보호하고 나머지는 공개다. Access는 경로 단위로만 걸 수 있으므로, 로그인이 필요한 API를 다른 경로에 만들지 않는다. Worker는 Access 토큰을 직접 검증하지 않으므로 두 Worker 모두 `workers.dev` 주소를 꺼 둔다.

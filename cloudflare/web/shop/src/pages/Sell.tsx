@@ -21,6 +21,7 @@ export function Sell() {
   const [version, setVersion] = useState(0);
   const [notice, setNotice] = useState<string>();
   const [creating, setCreating] = useState(false);
+  const [created, setCreated] = useState<{ product: Product; direct: boolean }>();
   const solutions = useLoad(listProducts, [version]);
   const session = useLoad(sellerSession, []);
   const reload = (message?: string) => {
@@ -53,7 +54,14 @@ export function Sell() {
             {solutions.state === "ready" && <span className="meta">{t.manageCount(solutions.data.length)}</span>}
           </h2>
           {!creating && (
-            <button className="button primary" type="button" onClick={() => setCreating(true)}>
+            <button
+              className="button primary"
+              type="button"
+              onClick={() => {
+                setCreated(undefined);
+                setCreating(true);
+              }}
+            >
               {t.manageNew}
             </button>
           )}
@@ -61,11 +69,20 @@ export function Sell() {
         {creating && (
           <CreateForm
             onCancel={() => setCreating(false)}
-            onCreated={() => {
+            onCreated={(result) => {
               setCreating(false);
+              setCreated(result);
               reload();
             }}
           />
+        )}
+        {created && (
+          <p className="notice" role="status">
+            <span>{t.sellCreated(created.product.name, created.direct)}</span>
+            <a className="link" href={`#/solutions/${created.product.id}`}>
+              {t.manageView}
+            </a>
+          </p>
         )}
         {notice && <p className="error" role="alert">{notice}</p>}
         {solutions.state === "loading" && <p className="muted" role="status">{t.loading}</p>}
@@ -83,7 +100,13 @@ export function Sell() {
   );
 }
 
-function CreateForm({ onCreated, onCancel }: { onCreated: () => void; onCancel: () => void }) {
+function CreateForm({
+  onCreated,
+  onCancel,
+}: {
+  onCreated: (result: { product: Product; direct: boolean }) => void;
+  onCancel: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [description, setDescription] = useState("");
@@ -97,8 +120,7 @@ function CreateForm({ onCreated, onCancel }: { onCreated: () => void; onCancel: 
     setBusy(true);
     setError(undefined);
     try {
-      await registerProduct(new FormData(event.currentTarget));
-      onCreated();
+      onCreated(await registerProduct(new FormData(event.currentTarget)));
     } catch (e) {
       setError(errorMessage(e, t.submitFailed));
       setBusy(false);

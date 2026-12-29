@@ -1,6 +1,7 @@
 import type { Product } from "@demo/shared";
 import { useEffect, useState } from "react";
 import { getProduct } from "../api.ts";
+import { findProduct } from "../catalog.ts";
 import { useLoad } from "../hooks.ts";
 import { TransformedImage } from "../media.tsx";
 import { t } from "../strings.ts";
@@ -38,6 +39,27 @@ export function SolutionDetail({ id }: { id: string }) {
         </div>
       </div>
       {p.hasVideo && <ProductVideo product={p} />}
+      <section className="block">
+        <h2>{t.solutionWorksTitle}</h2>
+        <ul className="works">
+          {["r2", "images", ...(p.hasVideo ? ["stream"] : [])].map((id) => {
+            const used = findProduct(id);
+            return (
+              used && (
+                <li key={id}>
+                  <a className="link" href={`#/products/${id}`}>
+                    {used.name}
+                  </a>
+                  <span>{used.usedHere}</span>
+                </li>
+              )
+            );
+          })}
+        </ul>
+        <a className="button" href="#/architecture">
+          {t.archSee}
+        </a>
+      </section>
     </article>
   );
 }

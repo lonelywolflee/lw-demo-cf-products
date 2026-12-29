@@ -98,6 +98,10 @@ export const t = {
   // 파트너 솔루션
   solutionsPageTitle: "파트너 솔루션",
   solutionsPageLead: "파트너가 등록한 가상의 솔루션입니다. 카드에 마우스를 올리면 소개 영상의 미리보기가 재생됩니다.",
+  solutionsWorks: "카드의 이미지는 Images가 화면 크기에 맞게 변환하고, 영상 썸네일과 미리보기 클립은 Media Transformations가 원본 영상에서 생성합니다.",
+  solutionWorksTitle: "이 화면에서 동작하는 제품",
+  sellCreated: (name: string, direct: boolean) =>
+    `"${name}" 솔루션을 등록했습니다. 파일은 ${direct ? "Presigned URL을 발급받아 브라우저에서 R2로 직접 업로드했습니다" : "Worker를 거쳐 R2에 업로드했습니다"}.`,
   back: "파트너 솔루션 목록",
   videoTitle: "소개 영상",
   videoEncoding: "영상을 인코딩하고 있습니다. 인코딩이 끝나면 자동으로 재생 화면이 나타납니다.",

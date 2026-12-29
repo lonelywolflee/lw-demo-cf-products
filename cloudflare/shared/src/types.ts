@@ -1,4 +1,4 @@
-/** shop-api가 돌려주는 상품. 미디어 경로는 MEDIA_BASE_URL 기준 절대 URL이거나 같은 origin의 경로다. */
+/** shop-api가 돌려주는 솔루션. 미디어 경로는 MEDIA_BASE_URL 기준 절대 URL이거나 같은 origin의 경로다. */
 export type Product = {
   id: string;
   name: string;

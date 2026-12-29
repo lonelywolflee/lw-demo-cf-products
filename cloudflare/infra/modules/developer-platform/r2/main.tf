@@ -1,4 +1,4 @@
-# developer-platform/r2: 상품 미디어 원본을 저장하는 버킷과 공개용 사용자 지정 도메인.
+# developer-platform/r2: 솔루션 미디어 원본을 저장하는 버킷과 공개용 사용자 지정 도메인.
 
 terraform {
   required_providers {
@@ -28,7 +28,7 @@ resource "cloudflare_r2_custom_domain" "media" {
   min_tls     = "1.2"
 }
 
-# 서명 재생 영상의 원본과 상품 정보를 두는 버킷. 사용자 지정 도메인이 없으므로
+# 서명 재생 영상의 원본과 솔루션 정보를 두는 버킷. 사용자 지정 도메인이 없으므로
 # Worker 바인딩과 Presigned URL로만 접근할 수 있다.
 resource "cloudflare_r2_bucket" "private" {
   account_id = var.account_id

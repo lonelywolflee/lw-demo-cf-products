@@ -1,4 +1,4 @@
-/** developer-platform/r2: 상품 미디어 원본을 R2에 저장하고 제공한다. */
+/** developer-platform/r2: 솔루션 미디어 원본을 R2에 저장하고 제공한다. */
 
 export const MEDIA_PREFIX = "/media/";
 

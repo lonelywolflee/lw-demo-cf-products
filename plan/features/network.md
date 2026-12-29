@@ -7,7 +7,7 @@
 | 식별자 | 제품 | 시연 | 공격 짝 | 구현 | 우선순위 |
 | --- | --- | --- | --- | --- | --- |
 | `dns` | Authoritative DNS, DNSSEC | shop 도메인의 응답 속도와 DNSSEC 서명을 보여준다 | 대량 DNS 질의 | 실제 | 1 |
-| `spectrum` | Spectrum | HTTP가 아닌 TCP 서비스(예: 재고 연동용 포트)를 Cloudflare 뒤에 둔다 | TCP 포트 스캔, 연결 flood | 실제 | 1 |
+| `spectrum` | Spectrum | HTTP가 아닌 TCP 서비스(예: 재고 연동용 포트)를 Cloudflare로 프록시한다 | TCP 포트 스캔, 연결 flood | 실제 | 1 |
 | `smart-routing` | Argo Smart Routing | origin까지의 경로 최적화 전후 응답 시간을 비교한다 | 없음 | 실제 | 2 |
 | `network-analytics` | Network Analytics | L3/4 트래픽과 완화된 공격을 한 화면에서 보여준다 | 없음 | 실제 | 2 |
 | `magic-transit` | Magic Transit | 자체 IP 대역 전체를 L3 DDoS로부터 보호하는 구조를 설명한다 | 없음 | 모의 | 1 |

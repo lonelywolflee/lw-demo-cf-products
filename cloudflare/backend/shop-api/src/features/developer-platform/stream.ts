@@ -11,7 +11,7 @@ export type PlaybackPolicy = {
 /** 재생 토큰의 수명. 페이지를 열 때마다 새로 발급하므로 짧게 둔다. */
 const TOKEN_TTL_SECONDS = 10 * 60;
 
-/** Stream이 URL에서 영상을 가져가 인코딩한다. 실패해도 상품 등록은 계속되도록 undefined를 돌려준다. */
+/** Stream이 URL에서 영상을 가져가 인코딩한다. 실패해도 솔루션 등록은 계속되도록 undefined를 돌려준다. */
 export async function registerVideo(
   stream: StreamBinding,
   sourceUrl: string,

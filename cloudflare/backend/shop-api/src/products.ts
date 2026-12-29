@@ -1,5 +1,5 @@
 /**
- * 상품 저장소. 첫 마일스톤에서는 D1 없이 비공개 버킷에 메타데이터(JSON)를 둔다.
+ * 솔루션 저장소. 첫 마일스톤에서는 D1 없이 비공개 버킷에 메타데이터(JSON)를 둔다.
  * developer-platform/d1을 만들 때 이 모듈만 바꾸면 된다.
  */
 import type { Product } from "@demo/shared";

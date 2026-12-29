@@ -21,5 +21,5 @@ variable "console_allowed_emails" {
 
 variable "seller_allowed_emails" {
   type        = list(string)
-  description = "shop에서 상품을 등록할 수 있는 이메일"
+  description = "shop에서 솔루션을 등록할 수 있는 이메일"
 }

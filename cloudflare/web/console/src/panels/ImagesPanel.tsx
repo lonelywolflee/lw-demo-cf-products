@@ -20,8 +20,8 @@ export function ImagesPanel({ config, refreshKey }: { config: Config; refreshKey
   const [fit, setFit] = useState<ImageFit>("scale-down");
   const [watermark, setWatermark] = useState(false);
 
-  if (bucket.state === "loading") return <p className="muted">{t.loading}</p>;
-  if (bucket.state === "error") return <p className="error">{t.loadFailed}</p>;
+  if (bucket.state === "loading") return <p className="muted" role="status">{t.loading}</p>;
+  if (bucket.state === "error") return <p className="error" role="alert">{t.loadFailed}</p>;
   const images = bucket.data.filter((o) => o.contentType?.startsWith("image/"));
   if (images.length === 0) return <p className="muted">{t.noImages}</p>;
 

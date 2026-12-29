@@ -9,8 +9,8 @@ export function StreamPanel({ refreshKey }: { refreshKey: number }) {
   const [id, setId] = useState<string>();
   return (
     <>
-      {videos.state === "loading" && <p className="muted">{t.loading}</p>}
-      {videos.state === "error" && <p className="error">{t.streamUnavailable}</p>}
+      {videos.state === "loading" && <p className="muted" role="status">{t.loading}</p>}
+      {videos.state === "error" && <p className="error" role="alert">{t.streamUnavailable}</p>}
       {videos.state === "ready" && videos.data.length === 0 && <p className="muted">{t.streamEmpty}</p>}
       {videos.state === "ready" && videos.data.length > 0 && <Videos videos={videos.data} id={id} setId={setId} />}
       {videos.state === "ready" && <Analytics refreshKey={refreshKey} names={new Map(videos.data.map((v) => [v.id, v.name ?? v.id]))} />}
@@ -134,9 +134,9 @@ function Versus() {
       <table>
         <thead>
           <tr>
-            <th>{t.vsAspect}</th>
-            <th>Stream</th>
-            <th>R2</th>
+            <th scope="col">{t.vsAspect}</th>
+            <th scope="col">Stream</th>
+            <th scope="col">R2</th>
           </tr>
         </thead>
         <tbody>

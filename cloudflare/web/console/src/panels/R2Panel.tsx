@@ -10,8 +10,8 @@ export function R2Panel({ refreshKey }: { refreshKey: number }) {
   const [failed, setFailed] = useState(false);
   const [link, setLink] = useState<{ key: string } & Presigned>();
   const bucket = useLoad(getBucket, [refreshKey, changed]);
-  if (bucket.state === "loading" && changed === 0) return <p className="muted">{t.loading}</p>;
-  if (bucket.state === "error") return <p className="error">{t.loadFailed}</p>;
+  if (bucket.state === "loading" && changed === 0) return <p className="muted" role="status">{t.loading}</p>;
+  if (bucket.state === "error") return <p className="error" role="alert">{t.loadFailed}</p>;
   if (bucket.state !== "ready") return <p className="muted">{t.r2Working}</p>;
   const { objectCount, totalBytes, presignAvailable, objects } = bucket.data;
   const id = (o: BucketObject) => `${o.bucket}/${o.key}`;
@@ -52,7 +52,7 @@ export function R2Panel({ refreshKey }: { refreshKey: number }) {
       <p className="note">{t.r2BucketsNote}</p>
       <p className="note">{t.r2LifecycleNote}</p>
       {!presignAvailable && <p className="note">{t.r2PresignOff}</p>}
-      {failed && <p className="error">{t.r2ActionFailed}</p>}
+      {failed && <p className="error" role="alert">{t.r2ActionFailed}</p>}
       {link && (
         <div className="url">
           <label>
@@ -70,16 +70,17 @@ export function R2Panel({ refreshKey }: { refreshKey: number }) {
       {objects.length === 0 ? (
         <p className="muted">{t.r2Empty}</p>
       ) : (
+        <div className="table-scroll">
         <table>
           <thead>
             <tr>
-              <th>{t.r2Bucket}</th>
-              <th>{t.r2Key}</th>
-              <th>{t.r2Type}</th>
-              <th className="num">{t.r2Size}</th>
-              <th>{t.r2Class}</th>
-              <th>{t.r2Uploaded}</th>
-              <th>{t.r2Actions}</th>
+              <th scope="col">{t.r2Bucket}</th>
+              <th scope="col">{t.r2Key}</th>
+              <th scope="col">{t.r2Type}</th>
+              <th scope="col" className="num">{t.r2Size}</th>
+              <th scope="col">{t.r2Class}</th>
+              <th scope="col">{t.r2Uploaded}</th>
+              <th scope="col">{t.r2Actions}</th>
             </tr>
           </thead>
           <tbody>
@@ -105,6 +106,7 @@ export function R2Panel({ refreshKey }: { refreshKey: number }) {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </>
   );

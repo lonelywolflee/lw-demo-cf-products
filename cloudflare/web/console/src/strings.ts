@@ -2,6 +2,9 @@
 export const t = {
   title: "Cloudflare 데모 콘솔",
   loading: "불러오는 중입니다",
+  skip: "본문으로 건너뛰기",
+  menu: "메뉴",
+  navLabel: "feature 목록",
   loadFailed: "불러오지 못했습니다. 잠시 뒤 다시 시도해주세요.",
   refresh: "새로고침",
   openShop: "shop 열기",

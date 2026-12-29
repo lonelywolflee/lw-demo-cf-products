@@ -1,5 +1,5 @@
 import { dashboardUrl, featureKey, type Feature } from "@demo/shared";
-import { StrictMode, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { getConfig, type Config } from "./api.ts";
 import { useLoad, useRoute } from "./hooks.ts";
@@ -21,21 +21,41 @@ const panels: Partial<Record<string, (props: { config: Config; refreshKey: numbe
 function App() {
   const config = useLoad(getConfig, []);
   const route = useRoute();
-  if (config.state === "loading") return <p className="muted pad">{t.loading}</p>;
-  if (config.state === "error") return <p className="error pad">{t.loadFailed}</p>;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const current = config.state === "ready" ? config.data.features.find((f) => `/${featureKey(f)}` === route) : undefined;
+  // 화면이 바뀐 것을 제목과 포커스로 알리고, 좁은 화면에서 열어둔 메뉴를 닫는다.
+  const first = useRef(true);
+  useEffect(() => {
+    document.title = current ? `${current.product} · ${t.title}` : t.title;
+    setMenuOpen(false);
+    if (!first.current) document.getElementById("main")?.focus();
+    first.current = false;
+  }, [route, current]);
+  if (config.state === "loading") return <p className="muted pad" role="status">{t.loading}</p>;
+  if (config.state === "error") return <p className="error pad" role="alert">{t.loadFailed}</p>;
   const { categories, features } = config.data;
-  const current = features.find((f) => `/${featureKey(f)}` === route);
 
   return (
     <div className="layout">
+      <a className="skip" href="#main" onClick={(e) => (e.preventDefault(), document.getElementById("main")?.focus())}>
+        {t.skip}
+      </a>
       <aside>
-        <a className="title" href="#/">
-          {t.title}
-        </a>
+        <div className="aside-head">
+          <a className="title" href="#/">
+            {t.title}
+          </a>
+          <button type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="feature-nav" onClick={() => setMenuOpen(!menuOpen)}>
+            {t.menu}
+          </button>
+        </div>
+        <nav id="feature-nav" className={menuOpen ? "open" : undefined} aria-label={t.navLabel}>
         {categories.map((category) => (
           <section key={category.id}>
-            <h2>{category.name}</h2>
-            <ul>
+            <p className="group" id={`group-${category.id}`}>
+              {category.name}
+            </p>
+            <ul aria-labelledby={`group-${category.id}`}>
               {features
                 .filter((f) => f.category === category.id)
                 .map((f) => (
@@ -52,8 +72,9 @@ function App() {
             </ul>
           </section>
         ))}
+        </nav>
       </aside>
-      <main>{current ? <FeatureView key={featureKey(current)} feature={current} config={config.data} /> : <p className="muted">{t.pickFeature}</p>}</main>
+      <main id="main" tabIndex={-1}>{current ? <FeatureView key={featureKey(current)} feature={current} config={config.data} /> : <p className="muted">{t.pickFeature}</p>}</main>
     </div>
   );
 }

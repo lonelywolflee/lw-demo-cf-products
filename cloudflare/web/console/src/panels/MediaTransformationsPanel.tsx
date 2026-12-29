@@ -14,8 +14,8 @@ export function MediaTransformationsPanel({ config, refreshKey }: { config: Conf
   const [duration, setDuration] = useState(4);
   const [width, setWidth] = useState(480);
 
-  if (bucket.state === "loading") return <p className="muted">{t.loading}</p>;
-  if (bucket.state === "error") return <p className="error">{t.loadFailed}</p>;
+  if (bucket.state === "loading") return <p className="muted" role="status">{t.loading}</p>;
+  if (bucket.state === "error") return <p className="error" role="alert">{t.loadFailed}</p>;
   const videos = bucket.data.filter((o) => o.contentType?.startsWith("video/"));
   if (videos.length === 0) return <p className="muted">{t.noVideos}</p>;
 
@@ -68,7 +68,7 @@ export function MediaTransformationsPanel({ config, refreshKey }: { config: Conf
           !ok ? null : mode === "frame" ? (
             <img src={resultUrl} alt={t.result} />
           ) : (
-            <video key={resultUrl} src={resultUrl} autoPlay muted loop playsInline />
+            <video key={resultUrl} src={resultUrl} autoPlay muted loop playsInline controls />
           )
         }
       />

@@ -10,6 +10,7 @@ export function Solutions() {
       <div className="page-head">
         <h1>{t.solutionsPageTitle}</h1>
         <p className="lead">{t.solutionsPageLead}</p>
+        <p className="muted">{t.solutionsWorks}</p>
       </div>
       {solutions.state === "loading" && <p className="muted" role="status">{t.loading}</p>}
       {solutions.state === "error" && <p className="error" role="alert">{t.loadFailed}</p>}

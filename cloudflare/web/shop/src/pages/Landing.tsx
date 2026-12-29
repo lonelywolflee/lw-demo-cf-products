@@ -8,6 +8,10 @@ import { t } from "../strings.ts";
 
 const featured = findPackage("media-delivery")!;
 const live = products.filter((p) => p.usedHere);
+const liveIds = new Set(live.map((p) => p.id));
+const liveCount = (pkg: (typeof packages)[number]) => pkg.products.filter((id) => liveIds.has(id)).length;
+/** 랜딩에는 이 사이트에 적용된 제품이 많은 패키지 몇 개만 보여주고, 전체는 패키지 화면으로 안내한다. */
+const shownPackages = [...packages].sort((a, b) => liveCount(b) - liveCount(a)).slice(0, 4);
 
 export function Landing() {
   return (
@@ -54,12 +58,15 @@ export function Landing() {
             <p>{t.packagesLead}</p>
           </div>
           <ul className="grid cols-2">
-            {packages.map((p) => (
+            {shownPackages.map((p) => (
               <li key={p.id}>
                 <PackageCard pkg={p} />
               </li>
             ))}
           </ul>
+          <a className="link section-more" href="#/packages">
+            {t.allPackages(packages.length)}
+          </a>
         </div>
       </section>
 

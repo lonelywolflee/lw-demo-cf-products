@@ -354,10 +354,10 @@ h3,
   gap: 6px;
   width: fit-content;
   font-style: normal;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1;
-  padding: 5px 8px;
+  padding: 6px 10px;
   border-radius: 999px;
   color: var(--accent-deep);
   background: var(--accent-tint);
@@ -573,7 +573,7 @@ a.frame:hover {
   container-type: inline-size;
   display: grid;
   gap: 18px;
-  font-size: 14px;
+  font-size: 16px;
   overflow-x: auto;
 }
 .flow-path {
@@ -583,7 +583,7 @@ a.frame:hover {
 }
 .flow-label {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .flow-row,
@@ -611,7 +611,7 @@ a.frame:hover {
   font-weight: 600;
 }
 .flow-does {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
 }
 .flow-node .live {
@@ -629,7 +629,7 @@ a.frame:hover {
 }
 .flow-cf-label {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.02em;
   color: var(--dark-muted);
 }
@@ -725,19 +725,19 @@ a.frame:hover {
 }
 .flow-note {
   margin-top: 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 .flow-sm {
   gap: 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .flow-sm .flow-path {
   gap: 4px;
 }
 .flow-sm .flow-label {
-  font-size: 12px;
+  font-size: 13px;
 }
 .flow-sm .flow-step {
   gap: 3px;
@@ -756,7 +756,7 @@ a.frame:hover {
   border-radius: var(--r2);
 }
 .flow-sm .flow-cf-label {
-  font-size: 12px;
+  font-size: 13px;
 }
 .flow-sm .flow-wire {
   --travel: 16px;
@@ -792,7 +792,7 @@ a.frame:hover {
 
 /* 폭이 모자라면 줄바꿈하지 않고 위에서 아래로 읽는 배치로 바꾼다 */
 /* 기준 폭은 가장 넓은 경로의 폭이다 (lg 824px, sm 558px, md 426px). 경로를 넓히면 함께 올린다 */
-@container (max-width: 840px) {
+@container (max-width: 960px) {
   .flow-lg .flow-row,
   .flow-lg .flow-cf-steps {
     flex-direction: column;
@@ -812,7 +812,7 @@ a.frame:hover {
     align-self: stretch;
   }
 }
-@container (max-width: 570px) {
+@container (max-width: 585px) {
   .flow-sm .flow-row,
   .flow-sm .flow-cf-steps {
     flex-direction: column;
@@ -826,7 +826,7 @@ a.frame:hover {
     display: none;
   }
 }
-@container (max-width: 440px) {
+@container (max-width: 460px) {
   .flow-md .flow-row,
   .flow-md .flow-cf-steps {
     flex-direction: column;
@@ -1468,6 +1468,33 @@ a.frame:hover {
 }
 
 /* 솔루션 설명 */
+.works {
+  display: grid;
+  gap: 4px;
+  margin: 20px 0 24px;
+}
+.works li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+.works span {
+  color: var(--muted);
+}
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r2);
+  background: var(--accent-tint);
+}
+.section-more {
+  margin-top: 24px;
+}
 .solution-description {
   max-width: 60ch;
   font-size: 16px;
@@ -1784,7 +1811,7 @@ a.frame:hover {
   gap: 8px 24px;
   padding-bottom: 20px;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--dark-muted);
 }
 .arch-zone-brand {
@@ -1884,7 +1911,7 @@ a.frame:hover {
   letter-spacing: -0.01em;
 }
 .arch-nodes code {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -2027,12 +2054,44 @@ button.link {
 .chip[aria-pressed="true"] .chip-num {
   color: var(--accent);
 }
+/* 시나리오를 고르는 동안에도 보이도록 헤더 아래에 고정한다. */
 .arch-pick {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 3;
   display: grid;
-  gap: 14px;
-  margin-bottom: 28px;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 0;
   min-height: 96px;
   align-content: start;
+  background: var(--bg);
+}
+/* 경로를 따라갈 때는 설명을 숨기고 간격을 줄여 구성 전체를 한 화면에 보여준다. 설명은 전체 보기에 있다. */
+.arch-stage.tracing .arch-actor-does,
+.arch-stage.tracing .arch-tier-head p,
+.arch-stage.tracing .arch-node-role {
+  display: none;
+}
+.arch-stage.tracing .arch-actors li {
+  margin-bottom: 24px;
+  padding: 10px 14px;
+}
+.arch-stage.tracing .arch-board {
+  padding: 16px 28px;
+}
+.arch-stage.tracing .arch-zone {
+  padding-bottom: 10px;
+}
+.arch-stage.tracing .arch-tier {
+  padding: 12px 0;
+}
+.arch-stage.tracing .arch-nodes {
+  gap: 12px 20px;
+}
+.arch-stage.tracing .arch-nodes a {
+  gap: 2px;
+  padding: 10px 14px;
 }
 .arch-hint {
   font-size: 14px;
@@ -2153,6 +2212,7 @@ button.link {
     display: none;
   }
   .arch-pick {
+    position: static;
     min-height: 0;
   }
 }

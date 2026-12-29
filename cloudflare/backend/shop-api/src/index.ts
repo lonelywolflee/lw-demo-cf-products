@@ -187,7 +187,13 @@ app.patch("/api/seller/products/:id", async (c) => {
       return c.json({ error: "stream_update_failed" }, 502);
     }
     const [from, to] = playback.signed ? [c.env.MEDIA, c.env.PRIVATE] : [c.env.PRIVATE, c.env.MEDIA];
-    await moveObject(from, to, record.videoKey);
+    try {
+      await moveObject(from, to, record.videoKey);
+    } catch (error) {
+      // 저장된 정보와 Stream의 설정이 어긋나면 재생되지 않으므로 Stream을 되돌린다.
+      if (record.streamId) await setSigned(c.env.STREAM, record.streamId, record.playback.signed);
+      throw error;
+    }
     delete updated.ingestToken;
   }
   await saveProduct(c.env.PRIVATE, updated);

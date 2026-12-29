@@ -5,9 +5,11 @@ import { useState } from "react";
  * developer-platform/images: 화면 폭에 맞는 크기와 포맷으로 변환한 반응형 이미지.
  * 변환을 쓸 수 없는 환경(로컬 등)에서는 원본으로 대체한다.
  */
-export function TransformedImage(props: { src: string; alt: string; widths: number[]; sizes: string; options?: ImageOptions }) {
+/** 첫 화면에 보이는 이미지는 eager로 지정해 지연 로딩하지 않는다. */
+export function TransformedImage(props: { src: string; alt: string; widths: number[]; sizes: string; options?: ImageOptions; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
-  if (failed) return <img src={props.src} alt={props.alt} loading="lazy" />;
+  const loading = props.eager ? "eager" : "lazy";
+  if (failed) return <img src={props.src} alt={props.alt} loading={loading} />;
   const url = (width: number) => imageUrl("", props.src, { fit: "cover", ...props.options, width });
   return (
     <img
@@ -15,7 +17,7 @@ export function TransformedImage(props: { src: string; alt: string; widths: numb
       srcSet={props.widths.map((w) => `${url(w)} ${w}w`).join(", ")}
       sizes={props.sizes}
       alt={props.alt}
-      loading="lazy"
+      loading={loading}
       onError={() => setFailed(true)}
     />
   );

@@ -11,8 +11,8 @@ export function Solutions() {
         <h1>{t.solutionsPageTitle}</h1>
         <p className="lead">{t.solutionsPageLead}</p>
       </div>
-      {solutions.state === "loading" && <p className="muted">{t.loading}</p>}
-      {solutions.state === "error" && <p className="error">{t.loadFailed}</p>}
+      {solutions.state === "loading" && <p className="muted" role="status">{t.loading}</p>}
+      {solutions.state === "error" && <p className="error" role="alert">{t.loadFailed}</p>}
       {solutions.state === "ready" && solutions.data.length === 0 && (
         <div className="empty">
           <p>{t.solutionsEmpty}</p>
@@ -25,7 +25,7 @@ export function Solutions() {
         <ul className="grid cols-4">
           {solutions.data.map((p) => (
             <li key={p.id}>
-              <SolutionCard product={p} />
+              <SolutionCard product={p} heading="h2" />
             </li>
           ))}
         </ul>

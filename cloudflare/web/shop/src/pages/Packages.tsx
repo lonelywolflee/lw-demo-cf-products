@@ -15,7 +15,7 @@ export function Packages() {
       <ul className="grid cols-2">
         {packages.map((p) => (
           <li key={p.id}>
-            <PackageCard pkg={p} />
+            <PackageCard pkg={p} heading="h2" />
           </li>
         ))}
       </ul>

@@ -32,7 +32,7 @@ export function ImagesPanel({ config, refreshKey }: { config: Config; refreshKey
     quality,
     format,
     fit,
-    watermark: watermark ? "LUMEN MARKET" : undefined,
+    watermark: watermark ? t.imgWatermarkText : undefined,
   });
 
   return (

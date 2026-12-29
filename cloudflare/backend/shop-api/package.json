@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "types": "wrangler types",
-    "typecheck": "wrangler types && tsc -p tsconfig.json"
+    "typecheck": "wrangler types && tsc -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "@demo/shared": "workspace:*",
@@ -12,6 +13,7 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
     "wrangler": "^4.160.0"
   }
 }

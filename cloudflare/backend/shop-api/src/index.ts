@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import type { AppEnv } from "./env.ts";
 import { MEDIA_PREFIX, mediaUrlFor, moveObject, putMedia, serveMedia } from "./features/developer-platform/r2.ts";
 import { isReady, registerVideo, removeVideo, setSigned, type PlaybackPolicy } from "./features/developer-platform/stream.ts";
-import { deleteProduct, getProduct, listProducts, saveProduct, toProduct, type ProductRecord } from "./products.ts";
+import { closeIngest, deleteProduct, getProduct, listProducts, saveProduct, toProduct, type ProductRecord } from "./products.ts";
 import {
   extension,
   fileError,
@@ -59,11 +59,8 @@ app.get("/api/products/:id", async (c) => {
   const record = await getProduct(c.env.PRIVATE, c.req.param("id"));
   if (!record) return c.json({ error: "not_found" }, 404);
   const product = await toProduct(c.env, record, { country: viewerCountry(c.req.raw) });
-  if (record.ingestToken && product.stream?.ready) {
-    // 인코딩이 끝났으므로 원본을 가져갈 수 있는 주소를 닫는다.
-    delete record.ingestToken;
-    await saveProduct(c.env.PRIVATE, record);
-  }
+  // 인코딩이 끝났으므로 원본을 가져갈 수 있는 주소를 닫는다.
+  if (record.ingestToken && product.stream?.ready) await closeIngest(c.env.PRIVATE, record.id);
   return c.json(product);
 });
 

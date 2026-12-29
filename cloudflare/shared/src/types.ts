@@ -41,3 +41,39 @@ export type StreamInfo = {
 export type UploadPlan = { direct: boolean; productId: string; image?: UploadTarget; video?: UploadTarget };
 
 export type UploadTarget = { key: string; url: string };
+
+// console-api가 돌려주는 값. console 화면과 console-api가 같은 타입을 쓴다.
+
+export type BucketId = "public" | "private";
+export type StorageClass = "Standard" | "InfrequentAccess";
+export type BucketObject = {
+  bucket: BucketId;
+  key: string;
+  size: number;
+  uploaded: string;
+  contentType?: string;
+  storageClass: string;
+};
+export type BucketSummary = { objectCount: number; totalBytes: number; presignAvailable: boolean; objects: BucketObject[] };
+
+export type VideoSummary = {
+  id: string;
+  name?: string;
+  state: string;
+  pctComplete?: string;
+  ready: boolean;
+  /** 서명 토큰이 있어야 재생되는 영상인지 */
+  signed: boolean;
+  duration: number;
+  sizeBytes: number;
+  input: { width: number; height: number };
+  created: string;
+  iframeUrl?: string;
+  renditions: string[];
+};
+
+export type StreamAnalytics =
+  | { available: false; reason: "not_configured" | "query_failed" }
+  | { available: true; days: number; byCountry: { country: string; minutes: number }[]; byVideo: { id: string; minutes: number }[] };
+
+export type ProbeResult = { status: number; contentType: string | null; bytes: number };

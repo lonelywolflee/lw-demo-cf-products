@@ -1,29 +1,18 @@
-import type { Category, Feature } from "@demo/shared";
+import type {
+  BucketObject,
+  BucketSummary,
+  Category,
+  Feature,
+  ProbeResult,
+  StorageClass,
+  StreamAnalytics,
+  VideoSummary,
+} from "@demo/shared";
+
+export type { BucketObject, ProbeResult, VideoSummary };
 
 export type Config = { shopOrigin: string; mediaBaseUrl: string; categories: Category[]; features: Feature[] };
-export type BucketId = "public" | "private";
-export type StorageClass = "Standard" | "InfrequentAccess";
-export type BucketObject = { bucket: BucketId; key: string; size: number; uploaded: string; contentType?: string; storageClass: string };
-export type BucketSummary = { objectCount: number; totalBytes: number; presignAvailable: boolean; objects: BucketObject[] };
 export type Presigned = { url: string; expiresAt: string };
-export type StreamAnalytics =
-  | { available: false; reason: "not_configured" | "query_failed" }
-  | { available: true; days: number; byCountry: { country: string; minutes: number }[]; byVideo: { id: string; minutes: number }[] };
-export type ProbeResult = { status: number; contentType: string | null; bytes: number };
-export type VideoSummary = {
-  id: string;
-  name?: string;
-  state: string;
-  pctComplete?: string;
-  ready: boolean;
-  signed: boolean;
-  duration: number;
-  sizeBytes: number;
-  input: { width: number; height: number };
-  created: string;
-  iframeUrl?: string;
-  renditions: string[];
-};
 
 async function get<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);

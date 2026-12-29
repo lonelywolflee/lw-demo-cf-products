@@ -1,22 +1,6 @@
 /** developer-platform/stream: 영상의 인코딩 상태, 제공 화질, 접근 제어, 시청 지표를 console 패널에 내보낸다. */
-import { streamHost } from "@demo/shared";
+import { streamHost, type StreamAnalytics, type VideoSummary } from "@demo/shared";
 import type { AppEnv } from "../../env.ts";
-
-export type VideoSummary = {
-  id: string;
-  name?: string;
-  state: string;
-  pctComplete?: string;
-  ready: boolean;
-  /** 서명 토큰이 있어야 재생되는 영상인지 */
-  signed: boolean;
-  duration: number;
-  sizeBytes: number;
-  input: { width: number; height: number };
-  created: string;
-  iframeUrl?: string;
-  renditions: string[];
-};
 
 export async function listVideos(stream: StreamBinding): Promise<VideoSummary[]> {
   const videos = await stream.videos.list({ limit: 20 });
@@ -60,10 +44,6 @@ export function parseRenditions(manifest: string): string[] {
   for (const match of manifest.matchAll(/RESOLUTION=\d+x(\d+)/g)) heights.add(Number(match[1]));
   return [...heights].sort((a, b) => a - b).map((h) => `${h}p`);
 }
-
-export type StreamAnalytics =
-  | { available: false; reason: "not_configured" | "query_failed" }
-  | { available: true; days: number; byCountry: { country: string; minutes: number }[]; byVideo: { id: string; minutes: number }[] };
 
 const ANALYTICS_DAYS = 7;
 const ANALYTICS_QUERY = `

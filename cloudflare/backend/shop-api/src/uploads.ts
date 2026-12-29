@@ -1,7 +1,7 @@
 /**
- * developer-platform/r2: 업로드 경로 두 가지.
- *  - 직접 업로드: 브라우저가 Presigned URL로 R2에 바로 올린다 (R2 API 키가 설정된 경우).
- *  - Worker 경유: multipart 폼을 이 Worker가 받아 R2에 쓴다 (로컬과 키가 없는 환경).
+ * developer-platform/r2: 업로드 경로 두 가지. 브라우저는 어느 쪽이든 받은 주소에 파일을 PUT한다.
+ *  - 직접 업로드: Presigned URL로 R2에 바로 올린다 (R2 API 키가 설정된 경우).
+ *  - Worker 경유: 이 Worker가 요청 본문을 R2로 그대로 전달한다 (로컬과 키가 없는 환경).
  */
 import type { UploadPlan } from "@demo/shared";
 import { presignUrl, r2Credentials } from "@demo/shared/r2-presign";
@@ -58,24 +58,37 @@ export async function planUpload(
   existing?: { id: string; revision: string },
 ): Promise<UploadPlan> {
   const credentials = r2Credentials(env);
-  if (!credentials) return { direct: false };
   const productId = existing?.id ?? crypto.randomUUID();
   const revision = existing?.revision;
-  const target = async (bucket: string, key: string) => ({
+  const target = async (isPrivate: boolean, key: string) => ({
     key,
-    url: await presignUrl(credentials, bucket, "PUT", key, PRESIGN_TTL_SECONDS),
+    url: credentials
+      ? await presignUrl(credentials, isPrivate ? env.PRIVATE_BUCKET_NAME : env.MEDIA_BUCKET_NAME, "PUT", key, PRESIGN_TTL_SECONDS)
+      : `${WORKER_UPLOAD_PATH}${isPrivate ? "private" : "public"}/${key}`,
   });
   return {
-    direct: true,
+    direct: credentials !== undefined,
     productId,
-    image: image ? await target(env.MEDIA_BUCKET_NAME, imageKeyFor(productId, extension(image.name, "jpg"), revision)) : undefined,
-    video: video
-      ? await target(
-          signed ? env.PRIVATE_BUCKET_NAME : env.MEDIA_BUCKET_NAME,
-          videoKeyFor(productId, extension(video.name, "mp4"), revision),
-        )
-      : undefined,
+    image: image ? await target(false, imageKeyFor(productId, extension(image.name, "jpg"), revision)) : undefined,
+    video: video ? await target(signed, videoKeyFor(productId, extension(video.name, "mp4"), revision)) : undefined,
   };
+}
+
+/** Worker 경유 업로드의 주소는 이 경로 뒤에 버킷(public | private)과 키가 붙는다. */
+export const WORKER_UPLOAD_PATH = "/api/seller/uploads/";
+
+/**
+ * Worker 경유 업로드를 받을 수 있는지 확인한다. 받을 수 없으면 HTTP 상태 코드를 돌려준다.
+ * 형식은 여기서 보지 않는다. 등록할 때 verifyUploaded가 확인한다.
+ */
+export function workerUploadError(isPrivate: boolean, key: string, contentLength: number): 400 | 413 | undefined {
+  const id = key.split("/")[1] ?? "";
+  const image = UUID.test(id) && isImageKey(id, key);
+  const video = UUID.test(id) && isVideoKey(id, key);
+  // 이미지는 공개 버킷에만 둔다.
+  if (!(video || (image && !isPrivate))) return 400;
+  if (!(contentLength > 0)) return 400;
+  return contentLength > (image ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES) ? 413 : undefined;
 }
 
 /** 직접 올린 객체가 실제로 있고 형식과 크기가 맞는지 확인한다. 맞지 않으면 지우고 오류 코드를 돌려준다. */

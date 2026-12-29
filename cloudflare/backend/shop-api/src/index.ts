@@ -1,20 +1,19 @@
 import { normalizeDescription, parseCountries } from "@demo/shared";
 import { Hono } from "hono";
 import type { AppEnv } from "./env.ts";
-import { MEDIA_PREFIX, mediaUrlFor, moveObject, putMedia, serveMedia } from "./features/developer-platform/r2.ts";
+import { MEDIA_PREFIX, mediaUrlFor, moveObject, serveMedia } from "./features/developer-platform/r2.ts";
 import { isReady, registerVideo, removeVideo, setSigned, type PlaybackPolicy } from "./features/developer-platform/stream.ts";
 import { closeIngest, deleteProduct, getProduct, listProducts, saveProduct, toProduct, type ProductRecord } from "./products.ts";
 import {
-  extension,
   fileError,
-  imageKeyFor,
   isImageKey,
   isVideoKey,
   newRevision,
   planUpload,
   UUID,
   verifyUploaded,
-  videoKeyFor,
+  WORKER_UPLOAD_PATH,
+  workerUploadError,
   type FileInfo,
 } from "./uploads.ts";
 
@@ -72,7 +71,7 @@ app.get("/api/seller/session", (c) => c.json({ email: c.req.header("cf-access-au
 /** 브라우저를 이 주소로 보내면 Access 로그인을 거친 뒤 파트너 관리 화면으로 돌아온다. */
 app.get("/api/seller/login", (c) => c.redirect("/#/sell"));
 
-/** 업로드 방법을 정한다. R2 API 키가 있으면 Presigned URL을 돌려준다. */
+/** 파일을 올릴 주소를 정한다. R2 API 키가 있으면 Presigned URL을, 없으면 아래의 Worker 경유 주소를 돌려준다. */
 app.post("/api/seller/uploads", async (c) => {
   const body = await c.req
     .json<{ signed?: boolean; image?: FileInfo; video?: FileInfo; productId?: string }>()
@@ -94,6 +93,24 @@ app.post("/api/seller/uploads", async (c) => {
   return c.json(await planUpload(c.env, body.signed === true, body.image, body.video));
 });
 
+/**
+ * Worker 경유 업로드. 요청 본문을 메모리에 올리지 않고 R2로 그대로 전달한다.
+ * multipart 폼은 전체를 읽어야 파일을 꺼낼 수 있으므로 쓰지 않는다.
+ */
+app.put(`${WORKER_UPLOAD_PATH}:bucket{public|private}/:key{.+}`, async (c) => {
+  const isPrivate = c.req.param("bucket") === "private";
+  const key = c.req.param("key");
+  const status = workerUploadError(isPrivate, key, Number(c.req.header("content-length")));
+  if (status) return c.json({ error: status === 413 ? "upload_too_large" : "invalid_fields" }, status);
+  const bucket = isPrivate ? c.env.PRIVATE : c.env.MEDIA;
+  // 주소는 새 키에만 발급한다. 이미 있는 파일을 덮어쓰지 않는다.
+  if (await bucket.head(key)) return c.json({ error: "invalid_fields" }, 409);
+  await bucket.put(key, c.req.raw.body, {
+    httpMetadata: { contentType: c.req.header("content-type") ?? "application/octet-stream" },
+  });
+  return c.body(null, 204);
+});
+
 app.post("/api/seller/products", async (c) => {
   const form = await c.req.formData();
   const name = String(form.get("name") ?? "").trim();
@@ -106,38 +123,18 @@ app.post("/api/seller/products", async (c) => {
   if (!playback) return c.json({ error: "invalid_countries" }, 400);
   const videoBucket = playback.signed ? c.env.PRIVATE : c.env.MEDIA;
 
-  let id: string;
-  let imageKey: string;
-  let videoKey: string | undefined;
-
-  const directId = form.get("productId");
-  if (typeof directId === "string") {
-    // 브라우저가 Presigned URL로 이미 올렸다. 키와 객체를 확인만 한다.
-    id = directId;
-    imageKey = String(form.get("imageKey") ?? "");
-    const rawVideoKey = form.get("videoKey");
-    videoKey = typeof rawVideoKey === "string" && rawVideoKey !== "" ? rawVideoKey : undefined;
-    if (!UUID.test(id) || !isImageKey(id, imageKey) || (videoKey && !isVideoKey(id, videoKey))) {
-      return c.json({ error: "invalid_fields" }, 400);
-    }
-    if (await getProduct(c.env.PRIVATE, id)) return c.json({ error: "invalid_fields" }, 409);
-    const error =
-      (await verifyUploaded(c.env.MEDIA, imageKey, "image")) ?? (videoKey && (await verifyUploaded(videoBucket, videoKey, "video")));
-    if (error) return c.json({ error }, 400);
-  } else {
-    const image = form.get("image");
-    const rawVideo = form.get("video");
-    const video = rawVideo instanceof File && rawVideo.size > 0 ? rawVideo : undefined;
-    const error = fileError(image instanceof File ? image : undefined, video);
-    if (error) return c.json({ error }, error.endsWith("_too_large") ? 413 : 400);
-    id = crypto.randomUUID();
-    imageKey = imageKeyFor(id, extension((image as File).name, "jpg"));
-    await putMedia(c.env.MEDIA, imageKey, image as File);
-    if (video) {
-      videoKey = videoKeyFor(id, extension(video.name, "mp4"));
-      await putMedia(videoBucket, videoKey, video);
-    }
+  // 브라우저가 파일을 이미 올렸다 (Presigned URL 또는 Worker 경유). 키와 객체를 확인만 한다.
+  const id = String(form.get("productId") ?? "");
+  const imageKey = String(form.get("imageKey") ?? "");
+  const rawVideoKey = form.get("videoKey");
+  const videoKey = typeof rawVideoKey === "string" && rawVideoKey !== "" ? rawVideoKey : undefined;
+  if (!UUID.test(id) || !isImageKey(id, imageKey) || (videoKey && !isVideoKey(id, videoKey))) {
+    return c.json({ error: "invalid_fields" }, 400);
   }
+  if (await getProduct(c.env.PRIVATE, id)) return c.json({ error: "invalid_fields" }, 409);
+  const error =
+    (await verifyUploaded(c.env.MEDIA, imageKey, "image")) ?? (videoKey && (await verifyUploaded(videoBucket, videoKey, "video")));
+  if (error) return c.json({ error }, 400);
 
   const record: ProductRecord = { id, name, description, price, createdAt: new Date().toISOString(), imageKey, videoKey, playback };
   if (videoKey) await registerStream(c.env, c.req.url, record);
@@ -208,44 +205,22 @@ app.put("/api/seller/products/:id/media", async (c) => {
   const videoBucket = record.playback.signed ? c.env.PRIVATE : c.env.MEDIA;
   const { id } = record;
 
-  let imageKey: string | undefined;
-  let videoKey: string | undefined;
   const text = (name: string) => {
     const value = form.get(name);
     return typeof value === "string" && value !== "" ? value : undefined;
   };
-  const file = (name: string) => {
-    const value = form.get(name);
-    return value instanceof File && value.size > 0 ? value : undefined;
-  };
-
-  if (text("imageKey") || text("videoKey")) {
-    // 브라우저가 Presigned URL로 이미 올렸다. 키와 객체를 확인만 한다.
-    imageKey = text("imageKey");
-    videoKey = text("videoKey");
-    const keysOk =
-      (!imageKey || (isImageKey(id, imageKey) && imageKey !== record.imageKey)) &&
-      (!videoKey || (isVideoKey(id, videoKey) && videoKey !== record.videoKey));
-    if (!keysOk) return c.json({ error: "invalid_fields" }, 400);
-    const error =
-      (imageKey && (await verifyUploaded(c.env.MEDIA, imageKey, "image"))) ||
-      (videoKey && (await verifyUploaded(videoBucket, videoKey, "video")));
-    if (error) return c.json({ error }, 400);
-  } else {
-    const image = file("image");
-    const video = file("video");
-    const error = fileError(image, video, false);
-    if (error) return c.json({ error }, error.endsWith("_too_large") ? 413 : 400);
-    const revision = newRevision();
-    if (image) {
-      imageKey = imageKeyFor(id, extension(image.name, "jpg"), revision);
-      await putMedia(c.env.MEDIA, imageKey, image);
-    }
-    if (video) {
-      videoKey = videoKeyFor(id, extension(video.name, "mp4"), revision);
-      await putMedia(videoBucket, videoKey, video);
-    }
-  }
+  // 브라우저가 파일을 이미 올렸다. 키와 객체를 확인만 한다.
+  const imageKey = text("imageKey");
+  const videoKey = text("videoKey");
+  const keysOk =
+    (imageKey || videoKey) &&
+    (!imageKey || (isImageKey(id, imageKey) && imageKey !== record.imageKey)) &&
+    (!videoKey || (isVideoKey(id, videoKey) && videoKey !== record.videoKey));
+  if (!keysOk) return c.json({ error: "invalid_fields" }, 400);
+  const error =
+    (imageKey && (await verifyUploaded(c.env.MEDIA, imageKey, "image"))) ||
+    (videoKey && (await verifyUploaded(videoBucket, videoKey, "video")));
+  if (error) return c.json({ error }, 400);
 
   const old = { imageKey: record.imageKey, videoKey: record.videoKey, streamId: record.streamId };
   if (imageKey) record.imageKey = imageKey;

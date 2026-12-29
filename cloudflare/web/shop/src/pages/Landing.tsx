@@ -142,8 +142,8 @@ function LatestSolutions() {
           <h2>{t.solutionsTitle}</h2>
           <p>{t.solutionsLead}</p>
         </div>
-        {solutions.state === "loading" && <p className="muted">{t.loading}</p>}
-        {solutions.state === "error" && <p className="error">{t.loadFailed}</p>}
+        {solutions.state === "loading" && <p className="muted" role="status">{t.loading}</p>}
+        {solutions.state === "error" && <p className="error" role="alert">{t.loadFailed}</p>}
         {solutions.state === "ready" && solutions.data.length === 0 && (
           <div className="empty">
             <p>{t.solutionsEmpty}</p>

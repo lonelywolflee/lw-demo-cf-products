@@ -6,6 +6,8 @@ export const t = {
   demoNoticeShort: "데모용 가상 서비스 · 실제 판매 페이지가 아닙니다",
   skip: "본문으로 건너뛰기",
   menu: "메뉴",
+  motionStop: "움직임 멈춤",
+  motionPlay: "움직임 재생",
 
   navPackages: "패키지",
   navProducts: "제품",

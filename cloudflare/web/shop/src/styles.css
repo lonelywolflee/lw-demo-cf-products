@@ -8,11 +8,15 @@
   --line: #e3ddd5;
   --line-strong: #cfc7bc;
   --accent: #f6821f;
-  --accent-deep: #b4530a;
+  --accent-deep: #a84d09;
+  --accent-hover: #ff9233;
+  --accent-tint: #fdeedd;
+  --control: #8c8279;
   --dark: #1b1714;
   --dark-ink: #f4efe8;
   --dark-muted: #b3a99d;
   --dark-line: #3a332d;
+  --dark-raised: #241f1b;
   --danger: #b3261e;
 
   --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -73,9 +77,15 @@ video {
   max-width: 100%;
 }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-deep);
   outline-offset: 3px;
   border-radius: var(--r1);
+}
+/* 어두운 영역에서는 --accent-deep의 대비가 3:1에 못 미친다. */
+.demo-strip :focus-visible,
+.section.dark :focus-visible,
+.arch-stage :focus-visible {
+  outline-color: var(--accent);
 }
 main:focus {
   outline: none;
@@ -135,7 +145,7 @@ main:focus {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 16px;
   border: 1px solid rgba(244, 239, 232, 0.4);
   border-radius: var(--r2);
@@ -148,6 +158,19 @@ main:focus {
     background 0.15s,
     border-color 0.15s,
     color 0.15s;
+}
+.strip-actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+.strip-button.plain {
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.strip-button.plain::after {
+  content: none;
 }
 .strip-button::after {
   content: "→";
@@ -186,6 +209,7 @@ main:focus {
 .brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   font-weight: 600;
   font-size: 17px;
@@ -224,7 +248,10 @@ main:focus {
 }
 .site-header nav a {
   position: relative;
-  padding: 10px 14px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
   font-size: 15px;
   font-weight: 500;
   color: var(--muted);
@@ -240,7 +267,7 @@ main:focus {
   position: absolute;
   left: 14px;
   right: 14px;
-  bottom: 5px;
+  bottom: 9px;
   height: 2px;
   background: var(--accent);
   transform: scaleX(0);
@@ -261,7 +288,7 @@ main:focus {
 }
 .menu-button {
   display: none;
-  height: 40px;
+  height: 44px;
   padding: 0 14px;
   border: 1px solid var(--line-strong);
   border-radius: var(--r2);
@@ -294,7 +321,8 @@ h2,
   font-weight: 600;
   text-wrap: balance;
 }
-h3 {
+h3,
+.h3 {
   font-size: 18px;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -332,7 +360,7 @@ h3 {
   padding: 5px 8px;
   border-radius: 999px;
   color: var(--accent-deep);
-  background: #fdeedd;
+  background: var(--accent-tint);
   white-space: nowrap;
 }
 .live::before {
@@ -379,8 +407,8 @@ h3 {
   color: var(--ink);
 }
 .button.primary:hover {
-  background: #ff9233;
-  border-color: #ff9233;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 .button:disabled {
   opacity: 0.55;
@@ -388,27 +416,34 @@ h3 {
   transform: none;
 }
 .link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 600;
   background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 2px no-repeat;
   padding-bottom: 3px;
   transition: background-size 0.25s var(--ease);
 }
 .link::after {
-  content: " →";
+  content: "→";
+  margin-left: 0.3em;
 }
 .link:hover {
   background-size: 0 2px;
   background-position: right bottom;
 }
 .back {
-  display: inline-block;
-  margin-bottom: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  margin-bottom: 18px;
   font-size: 14px;
   font-weight: 500;
   color: var(--muted);
 }
 .back::before {
-  content: "← ";
+  content: "←";
 }
 .back:hover {
   color: var(--ink);
@@ -534,7 +569,7 @@ a.frame:hover {
 }
 
 .flow {
-  --wire: #8c8279;
+  --wire: var(--control);
   container-type: inline-size;
   display: grid;
   gap: 18px;
@@ -594,7 +629,7 @@ a.frame:hover {
 }
 .flow-cf-label {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--dark-muted);
 }
@@ -702,7 +737,7 @@ a.frame:hover {
   gap: 4px;
 }
 .flow-sm .flow-label {
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .flow-sm .flow-step {
   gap: 3px;
@@ -721,7 +756,7 @@ a.frame:hover {
   border-radius: var(--r2);
 }
 .flow-sm .flow-cf-label {
-  font-size: 10px;
+  font-size: 12px;
 }
 .flow-sm .flow-wire {
   --travel: 16px;
@@ -1122,7 +1157,7 @@ a.frame:hover {
 .chip {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
@@ -1244,7 +1279,7 @@ a.frame:hover {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--control);
   border-radius: var(--r2);
   background: var(--surface);
   color: var(--ink);
@@ -1286,7 +1321,7 @@ a.frame:hover {
   width: 100%;
   min-height: 132px;
   padding: 10px 12px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--control);
   border-radius: var(--r2);
   background: var(--surface);
   color: var(--ink);
@@ -1402,7 +1437,7 @@ a.frame:hover {
   gap: 8px;
 }
 .button.small {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   font-size: 14px;
 }
@@ -1483,8 +1518,9 @@ a.frame:hover {
   margin-bottom: 14px;
 }
 .site-footer li a {
-  display: inline-block;
-  padding: 5px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink);
 }
 .site-footer li a:hover {
@@ -1596,6 +1632,13 @@ a.frame:hover {
   .demo-strip {
     font-size: 12px;
   }
+  .strip-actions {
+    gap: 6px;
+  }
+  .strip-button {
+    padding: 0 10px;
+    font-size: 13px;
+  }
   .cols-4,
   .cols-3,
   .cols-2,
@@ -1620,6 +1663,13 @@ a.frame:hover {
     animation: none !important;
     transition: none !important;
   }
+}
+/* 움직임 멈춤 버튼. 위의 시스템 설정과 같은 결과가 되어야 한다. */
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* 사이트 구성 */
@@ -1817,7 +1867,7 @@ a.frame:hover {
   padding: 16px 18px 18px;
   border: 1px solid var(--dark-line);
   border-radius: var(--r2);
-  background: #241f1b;
+  background: var(--dark-raised);
   color: inherit;
   text-decoration: none;
   transition:
@@ -1942,6 +1992,9 @@ a.frame:hover {
     opacity: 0;
   }
 }
+[data-motion="off"] .arch-drop::after {
+  opacity: 0;
+}
 
 /* 사이트 구성: 경로 선택과 선 */
 button.chip,
@@ -2008,7 +2061,7 @@ button.link {
   background: var(--accent);
   color: var(--dark);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .arch-trace-arrow {
@@ -2081,7 +2134,7 @@ button.link {
   padding: 3px 8px;
   border: 1px solid var(--accent);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--accent);
@@ -2110,4 +2163,9 @@ button.link {
     stroke-dashoffset: 0;
     opacity: 1;
   }
+}
+[data-motion="off"] .arch-wire,
+[data-motion="off"] .arch-wire-num {
+  stroke-dashoffset: 0;
+  opacity: 1;
 }

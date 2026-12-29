@@ -9,9 +9,9 @@ const ENCODING_POLL_MS = 5000;
 
 export function SolutionDetail({ id }: { id: string }) {
   const product = useLoad(() => getProduct(id), [id]);
-  if (product.state === "loading") return <p className="page wrap muted">{t.loading}</p>;
+  if (product.state === "loading") return <p className="page wrap muted" role="status">{t.loading}</p>;
   if (product.state === "error") {
-    return <p className="page wrap error">{product.code === "not_found" ? t.notFound : t.loadFailed}</p>;
+    return <p className="page wrap error" role="alert">{product.code === "not_found" ? t.notFound : t.loadFailed}</p>;
   }
   const p = product.data;
   return (
@@ -27,6 +27,7 @@ export function SolutionDetail({ id }: { id: string }) {
             widths={[640, 960, 1280, 1920]}
             sizes="(max-width: 900px) 100vw, 560px"
             options={{ fit: "scale-down" }}
+            eager
           />
         </div>
         <div className="page-head">

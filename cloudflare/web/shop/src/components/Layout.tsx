@@ -25,6 +25,10 @@ function Brand() {
 /** 데모 표시 줄은 헤더와 함께 고정되어 어느 화면, 어느 스크롤 위치에서도 보인다. 사이트 구성으로 가는 버튼도 여기에 둔다. */
 export function Header({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
+  const [still, setStill] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    document.documentElement.dataset.motion = still ? "off" : "on";
+  }, [still]);
   useEffect(() => setOpen(false), [path]);
   const section = path.split("/")[1];
   return (
@@ -35,9 +39,14 @@ export function Header({ path }: { path: string }) {
             <span className="demo-dot" aria-hidden="true" />
             {t.demoNoticeShort}
           </p>
-          <a className="strip-button" href="#/architecture" aria-current={section === "architecture" ? "page" : undefined}>
-            {t.stripArch}
-          </a>
+          <div className="strip-actions">
+            <button type="button" className="strip-button plain" onClick={() => setStill(!still)}>
+              {still ? t.motionPlay : t.motionStop}
+            </button>
+            <a className="strip-button" href="#/architecture" aria-current={section === "architecture" ? "page" : undefined}>
+              {t.stripArch}
+            </a>
+          </div>
         </div>
       </div>
       <div className="wrap nav-row">

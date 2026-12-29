@@ -28,7 +28,7 @@ export function Sell() {
     setVersion((v) => v + 1);
   };
 
-  if (session.state !== "ready") return <p className="page wrap muted">{t.loading}</p>;
+  if (session.state !== "ready") return <p className="page wrap muted" role="status">{t.loading}</p>;
   if (!session.data.signedIn) {
     return (
       <section className="page wrap sell">
@@ -67,9 +67,9 @@ export function Sell() {
             }}
           />
         )}
-        {notice && <p className="error">{notice}</p>}
-        {solutions.state === "loading" && <p className="muted">{t.loading}</p>}
-        {solutions.state === "error" && <p className="error">{t.loadFailed}</p>}
+        {notice && <p className="error" role="alert">{notice}</p>}
+        {solutions.state === "loading" && <p className="muted" role="status">{t.loading}</p>}
+        {solutions.state === "error" && <p className="error" role="alert">{t.loadFailed}</p>}
         {solutions.state === "ready" && solutions.data.length === 0 && !creating && <p className="muted">{t.manageEmpty}</p>}
         {solutions.state === "ready" && solutions.data.length > 0 && (
           <ul className="manage-list">
@@ -137,7 +137,7 @@ function CreateForm({ onCreated, onCancel }: { onCreated: () => void; onCancel: 
         </label>
         <p className="muted">{t.playbackHint}</p>
       </fieldset>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       <div className="actions">
         <button className="button primary" type="submit" disabled={busy}>
           {busy ? t.submitting : t.submit}
@@ -299,7 +299,7 @@ function ManageItem({ product, onChanged }: { product: Product; onChanged: (mess
             <p className="muted">{t.playbackHint}</p>
             {product.hasVideo && <p className="muted">{t.playbackEditHint}</p>}
           </fieldset>
-          {error && <p className="error">{error}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
           <div className="actions">
             <button className="button small primary" type="submit" disabled={busy}>
               {busy ? t.manageSaving : t.manageSave}

@@ -1,8 +1,11 @@
 import type { Product } from "@demo/shared";
+import { useEffect, useState } from "react";
 import { getProduct } from "../api.ts";
 import { useLoad } from "../hooks.ts";
 import { TransformedImage } from "../media.tsx";
 import { t } from "../strings.ts";
+
+const ENCODING_POLL_MS = 5000;
 
 export function SolutionDetail({ id }: { id: string }) {
   const product = useLoad(() => getProduct(id), [id]);
@@ -41,9 +44,18 @@ export function SolutionDetail({ id }: { id: string }) {
 /**
  * developer-platform/stream: 인코딩이 끝나면 Stream 플레이어로 재생한다.
  * 서명 재생 영상은 API가 발급한 토큰이 들어간 주소로만 열리고, 허용 국가가 아니면 토큰을 받지 못한다.
+ * 인코딩이 끝나지 않았으면 끝날 때까지 몇 초마다 상태를 다시 조회한다.
  */
 function ProductVideo({ product }: { product: Product }) {
-  const stream = product.stream;
+  const [stream, setStream] = useState(product.stream);
+  const waiting = stream !== undefined && !stream.ready && !stream.blocked;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => {
+      getProduct(product.id).then((p) => setStream(p.stream), () => undefined);
+    }, ENCODING_POLL_MS);
+    return () => clearInterval(timer);
+  }, [waiting, product.id]);
   const playable = stream?.ready && stream.iframeUrl;
   return (
     <section className="block video">

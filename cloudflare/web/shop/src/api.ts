@@ -49,9 +49,9 @@ async function putDirect(target: UploadTarget, file: File): Promise<void> {
 }
 
 /**
- * 상품을 등록한다. 파일을 먼저 올리고 키만 API에 넘긴다.
+ * 솔루션을 등록한다. 파일을 먼저 올리고 키만 API에 넘긴다.
  * R2 API 키가 설정된 환경에서는 R2로 직접, 그렇지 않으면 Worker를 거쳐 올린다.
- * @returns 등록된 상품과 직접 업로드 여부
+ * @returns 등록된 솔루션과 직접 업로드 여부
  */
 export async function registerProduct(form: FormData): Promise<{ product: Product; direct: boolean }> {
   const image = form.get("image");
@@ -98,7 +98,7 @@ export async function replaceMedia(
 }
 
 /**
- * 판매자로 로그인했는지 확인한다. 배포 환경에서는 Access가 /api/seller/ 를 보호하므로
+ * 파트너로 로그인했는지 확인한다. 배포 환경에서는 Access가 /api/seller/ 를 보호하므로
  * 로그인하지 않았으면 요청이 로그인 화면으로 리다이렉트된다.
  */
 export async function sellerSession(): Promise<{ signedIn: boolean; email?: string }> {

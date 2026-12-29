@@ -10,12 +10,12 @@ variable "host" {
 variable "path" {
   type        = string
   default     = "api/seller"
-  description = "보호할 경로. shop-api의 판매자 API 경로와 같아야 한다"
+  description = "보호할 경로. shop-api의 파트너 관리 API 경로와 같아야 한다"
 }
 
 variable "allowed_emails" {
   type        = list(string)
-  description = "판매자로 로그인할 수 있는 이메일"
+  description = "파트너로 로그인할 수 있는 이메일"
 
   validation {
     condition     = length(var.allowed_emails) > 0

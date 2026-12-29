@@ -1,20 +1,10 @@
 /** developer-platform/r2: 버킷 현황, Presigned URL 발급, storage class 전환. */
+import type { BucketId, BucketObject, BucketSummary, StorageClass } from "@demo/shared";
 import { presignUrl, r2Credentials } from "@demo/shared/r2-presign";
-import { bucketNameOf, bucketOf, type AppEnv, type BucketId } from "../../env.ts";
-
-export type StorageClass = "Standard" | "InfrequentAccess";
-export type BucketObject = {
-  bucket: BucketId;
-  key: string;
-  size: number;
-  uploaded: string;
-  contentType?: string;
-  storageClass: string;
-};
-export type BucketSummary = { objectCount: number; totalBytes: number; presignAvailable: boolean; objects: BucketObject[] };
+import { bucketNameOf, bucketOf, type AppEnv } from "../../env.ts";
 
 const PRESIGN_TTL_SECONDS = 5 * 60;
-/** 상품 정보(JSON)는 미디어가 아니므로 목록과 조작 대상에서 뺀다. */
+/** 솔루션 정보(JSON)는 미디어가 아니므로 목록과 조작 대상에서 뺀다. */
 const isHidden = (key: string) => key.endsWith("/meta.json");
 
 export async function bucketSummary(env: AppEnv): Promise<BucketSummary> {

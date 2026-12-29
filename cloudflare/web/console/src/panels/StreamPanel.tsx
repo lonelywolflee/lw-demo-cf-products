@@ -111,8 +111,9 @@ function Bars({ title, rows }: { title: string; rows: { label: string; minutes: 
     <div>
       <h3>{title}</h3>
       <ul className="bars">
-        {rows.map((r) => (
-          <li key={r.label}>
+        {rows.map((r, i) => (
+          // 이름이 같은 영상이 있을 수 있어 순번을 key로 쓴다.
+          <li key={i}>
             <span className="bar-label">{r.label}</span>
             <span className="bar-track">
               <span className="bar" style={{ width: `${(r.minutes / max) * 100}%` }} />

@@ -2,12 +2,12 @@
 
 상태: 후보 목록. 형식은 [plan/README.md](../README.md)의 4절을 따른다. 식별자 앞의 `sase-ztna/`는 생략했다.
 
-이 카테고리는 "쇼핑몰을 운영하는 회사의 직원과 내부 시스템"을 대상으로 한다. IdP는 Access의 일회용 PIN을 쓴다. Gateway, Device Posture, DLP 등은 WARP가 설치된 테스트 단말이 필요하다.
+이 카테고리는 "마켓플레이스를 운영하는 회사의 직원과 내부 시스템"을 대상으로 한다. IdP는 Access의 일회용 PIN을 쓴다. Gateway, Device Posture, DLP 등은 WARP가 설치된 테스트 단말이 필요하다.
 
 | 식별자 | 제품 | 시연 | 공격 짝 | 구현 | 우선순위 |
 | --- | --- | --- | --- | --- | --- |
 | `access-console` | Access | console 자체가 Access 뒤에 있어, 발표자가 일회용 PIN으로 로그인하는 과정을 그대로 보여준다 | 인증 없이 console 접근 | 실제 | 1 |
-| `access-admin` | Access | shop 관리자 페이지에 IdP 로그인과 정책을 통과한 사용자만 들어간다 | 인증 없이 관리자 경로 접근 | 실제 | 1 |
+| `access-admin` | Access | IdP 로그인과 정책을 통과한 사용자만 shop의 파트너 관리 기능을 사용한다 | 인증 없이 관리자 경로 접근 | 실제 | 1 |
 | `tunnel` | Cloudflare Tunnel | 공인 IP가 없는 내부 시스템(재고 관리 등)을 Tunnel로 연결한다 | origin IP 직접 접근 시도 | 실제 | 1 |
 | `gateway-dns` | Gateway DNS 정책 | 악성 도메인과 금지 카테고리 조회가 차단된다 | 테스트 단말에서 차단 대상 도메인 조회 | 실제 | 1 |
 | `gateway-http` | Gateway HTTP 정책 | 승인되지 않은 SaaS 접속과 파일 업로드를 차단한다 | 테스트 단말에서 차단 대상 접속 | 실제 | 2 |

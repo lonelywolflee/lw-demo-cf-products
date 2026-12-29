@@ -98,7 +98,7 @@ export const t = {
   solutionsPageLead: "파트너가 등록한 가상의 솔루션입니다. 카드에 마우스를 올리면 소개 영상의 미리보기가 재생됩니다.",
   back: "파트너 솔루션 목록",
   videoTitle: "소개 영상",
-  videoEncoding: "영상을 인코딩하고 있습니다. 잠시 뒤 새로고침하면 재생됩니다.",
+  videoEncoding: "영상을 인코딩하고 있습니다. 인코딩이 끝나면 자동으로 재생 화면이 나타납니다.",
   videoOriginal: "Stream에 등록되지 않아 원본 영상을 재생합니다.",
   videoBlocked: "이 영상은 현재 접속한 국가에서 재생할 수 없습니다.",
   videoSignedUnavailable: "서명 재생 영상입니다. Stream 인코딩이 끝나야 재생할 수 있고, 원본은 공개되지 않습니다.",

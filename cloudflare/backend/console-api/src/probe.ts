@@ -3,8 +3,7 @@
  * 브라우저는 다른 origin의 응답 크기를 읽을 수 없어서 필요하다.
  * 허용된 origin(shop, 미디어 도메인)만 요청한다.
  */
-
-export type ProbeResult = { status: number; contentType: string | null; bytes: number };
+import type { ProbeResult } from "@demo/shared";
 
 const MAX_PROBE_BYTES = 120 * 1024 * 1024;
 

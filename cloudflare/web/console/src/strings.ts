@@ -54,6 +54,7 @@ export const t = {
   imgFormat: "포맷",
   imgFit: "맞춤",
   imgWatermark: "워터마크",
+  imgWatermarkText: "CF SaaS Marketplace",
 
   streamEmpty: "Stream에 등록된 영상이 없습니다.",
   streamUnavailable: "Stream에 연결하지 못했습니다.",

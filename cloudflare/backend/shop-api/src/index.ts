@@ -63,9 +63,9 @@ app.get("/api/products/:id", async (c) => {
   return c.json(product);
 });
 
-// /api/seller/* 는 판매자만 쓰는 API다. 배포 환경에서는 Access(sase-ztna/access-admin)가 이 경로를 보호한다.
+// /api/seller/* 는 파트너만 쓰는 API다. 배포 환경에서는 Access(sase-ztna/access-admin)가 이 경로를 보호한다.
 
-/** 판매자 로그인 여부를 알려준다. 로그인하지 않았으면 Access가 이 요청을 로그인 화면으로 돌려보낸다. */
+/** 파트너 로그인 여부를 알려준다. 로그인하지 않았으면 Access가 이 요청을 로그인 화면으로 돌려보낸다. */
 app.get("/api/seller/session", (c) => c.json({ email: c.req.header("cf-access-authenticated-user-email") ?? null }));
 
 /** 브라우저를 이 주소로 보내면 Access 로그인을 거친 뒤 파트너 관리 화면으로 돌아온다. */
@@ -252,7 +252,7 @@ app.delete("/api/seller/products/:id", async (c) => {
   return c.json({ id: record.id, streamRemoved });
 });
 
-/** Stream이 비공개 원본을 가져가는 주소. 상품에 저장된 일회용 값이 맞을 때만 내준다. */
+/** Stream이 비공개 원본을 가져가는 주소. 솔루션에 저장된 일회용 값이 맞을 때만 내준다. */
 app.on(["GET", "HEAD"], "/api/ingest/:id/:token", async (c) => {
   const record = await getProduct(c.env.PRIVATE, c.req.param("id"));
   if (!record?.videoKey || !record.ingestToken || record.ingestToken !== c.req.param("token")) return c.notFound();

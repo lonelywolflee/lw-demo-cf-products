@@ -6,7 +6,7 @@
 
 | 항목 | 결정 |
 | --- | --- |
-| 데모 컨셉 | 가상의 SaaS 마켓플레이스 "CF SaaS Marketplace". 실제 Cloudflare 제품과, 제품을 Use Case로 묶은 패키지를 전시한다. 제품 소개 자료로도 쓸 수 있게 만든다 (2026-12-09에 이커머스 쇼핑몰에서 변경) |
+| 데모 컨셉 | 가상의 SaaS 마켓플레이스 "CF SaaS Marketplace". 실제 Cloudflare 제품과, 제품을 Use Case로 묶은 패키지를 전시한다. 제품 소개 자료로도 쓸 수 있게 만든다 (이커머스 쇼핑몰에서 변경) |
 | 계정 범위 | Enterprise. AppSec/CDN, SASE/ZTNA, Developer Platform은 실제 구성. Network는 가능한 것만 실제 구성하고 나머지는 아키텍처 설명과 모의 데이터로 대신한다. |
 | Dashboard | 데모 UI 안에 feature별 실시간 지표 패널을 두고, 해당 Cloudflare dashboard 화면으로 가는 링크도 함께 제공한다. |
 | Web 스택 | React + Vite, Workers static assets로 배포 |
@@ -40,10 +40,10 @@ attacker (로컬)  ──공격──▶  Cloudflare edge  ──▶  shop (web 
 ```
 cloudflare/
   web/
-    shop/                 쇼핑몰 UI
+    shop/                 마켓플레이스 UI
     console/              데모 콘솔 UI
   backend/
-    shop-api/             쇼핑몰 API (상품, 주문, 인증)
+    shop-api/             마켓플레이스 API
     console-api/          지표 조회 (GraphQL Analytics API 프록시), feature 메타데이터
     origin/               Containers로 실행하는 별도 origin
     features/<category>/<feature>/   feature 전용 Worker가 필요할 때만
@@ -107,11 +107,11 @@ Developer Platform을 2단계에 둔 이유는 shop 자체가 Workers, D1, R2 �
 
 R2, Images, Stream의 use case를 다른 feature보다 먼저 시연할 수 있도록, 5절의 단계 순서보다 앞서 미디어 시나리오에 필요한 최소한을 먼저 만든다.
 
-- 포함: zone과 Terraform 골격, shop의 판매자 업로드, 상품 목록, 상세 화면, console 뼈대와 미디어 feature 4개의 패널
+- 포함: zone과 Terraform 골격, shop의 파트너 솔루션 등록, 솔루션 목록, 상세 화면, console 뼈대와 미디어 feature 4개의 패널
 - 제외: attacker, 인증과 결제, 다른 카테고리, 한국어 / 영어 전환(한 언어로 먼저 만들고 문구만 분리해 둔다)
 - 시나리오와 feature별 정의는 [features/developer-platform.md](features/developer-platform.md)의 미디어 절에 있다
 
-진행 상태 (2026-12-09): 코드와 Terraform을 작성했고 로컬에서 업로드, 목록, 상세, console 패널 4개가 동작한다. Terraform을 적용했고 Worker 두 개를 배포했다 (2026-12-09). 공개 경로와 Access 보호까지 확인했고, 아래 표의 "배포 후 확인할 것"은 아직 남아 있다.
+진행 상태: 코드와 Terraform을 작성했고 로컬에서 업로드, 목록, 상세, console 패널 4개가 동작한다. Terraform을 적용했고 Worker 두 개를 배포했다. 공개 경로와 Access 보호까지 확인했고, 아래 표의 "배포 후 확인할 것"은 아직 남아 있다.
 
 | 시연 항목 | 구현 | 로컬 확인 | 배포 후 확인할 것 |
 | --- | --- | --- | --- |
@@ -126,28 +126,27 @@ R2, Images, Stream의 use case를 다른 feature보다 먼저 시연할 수 있�
 
 배포에 필요한 것은 다음과 같다.
 
-- `CLOUDFLARE_API_TOKEN`과 `terraform.tfvars`(console 허용 이메일)를 준비해 Terraform 적용, 이어서 `pnpm deploy:shop`, `pnpm deploy:console`. Terraform은 2026-12-09에 적용했다 (버킷 `cf-demo-media`, `cf-demo-private`). 도메인과 vars는 `wrangler.jsonc`의 `env.production`에 들어 있다
+- `CLOUDFLARE_API_TOKEN`과 `terraform.tfvars`(console 허용 이메일)를 준비해 Terraform 적용, 이어서 `pnpm deploy:shop`, `pnpm deploy:console`. 버킷은 `cf-demo-media`, `cf-demo-private`다. 도메인과 vars는 `wrangler.jsonc`의 `env.production`에 들어 있다
 - secret: `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (두 Worker, 두 버킷에 대한 객체 읽기 쓰기), `ANALYTICS_API_TOKEN` (console, Account Analytics 읽기)
-- console은 버킷을 바꾸는 API가 있으므로 `sase-ztna/access-console` 모듈(이번에 함께 작성)을 적용한 뒤에 배포한다
+- console은 버킷을 바꾸는 API가 있으므로 `sase-ztna/access-console` 모듈을 적용한 뒤에 배포한다
 - console의 dashboard 딥링크 경로 확인
-- Terraform은 `terraform validate`를 통과했다. 실제 계정에 `plan`과 `apply`는 아직 하지 않았다
 
 기획과 다르게 만든 점은 다음과 같다.
 
 - 업로드는 R2 API 키가 있으면 Presigned URL로 R2에 직접 가고, 없으면(로컬) shop-api Worker를 거친다
-- 버킷이 두 개다. 공개 버킷은 사용자 지정 도메인으로 제공하고, 비공개 버킷에는 서명 재생 영상의 원본과 상품 정보를 둔다. 공개 버킷에 두면 서명 재생을 걸어도 원본이 그대로 열리기 때문이다
+- 버킷이 두 개다. 공개 버킷은 사용자 지정 도메인으로 제공하고, 비공개 버킷에는 서명 재생 영상의 원본과 솔루션 정보를 둔다. 공개 버킷에 두면 서명 재생을 걸어도 원본이 그대로 열리기 때문이다
 - 영상은 R2에 올린 뒤 Stream이 그 URL에서 가져가도록 등록한다. 비공개 원본은 일회용 값이 들어간 shop-api 주소로 가져가고, 인코딩이 끝나면 그 주소를 닫는다
 - 국가를 지정하면 서명 재생이 함께 켜진다. 국가 제한은 토큰으로만 강제할 수 있기 때문이다
 - IA 라이프사이클은 비공개 버킷에만 건다. 공개 버킷의 원본은 Media Transformations가 계속 읽는데 IA는 읽을 때 비용이 붙는다
-- shop의 쓰기 API(상품 등록, 수정, 삭제, 업로드)는 `/api/seller/` 아래에 두고 `sase-ztna/access-admin`으로 보호한다. 공개 도메인에 로그인 없는 업로드를 열어 둘 수 없어서 첫 마일스톤에 앞당겨 넣었다 (2026-12-09)
-- 상품 정보는 D1 대신 R2에 JSON으로 둔다. `developer-platform/d1`을 만들 때 옮긴다
+- shop의 쓰기 API(솔루션 등록, 수정, 삭제, 업로드)는 `/api/seller/` 아래에 두고 `sase-ztna/access-admin`으로 보호한다. 공개 도메인에 로그인 없는 업로드를 열어 둘 수 없어서 첫 마일스톤에 앞당겨 넣었다
+- 솔루션 정보는 D1 대신 R2에 JSON으로 둔다. `developer-platform/d1`을 만들 때 옮긴다
 - web과 backend가 함께 쓰는 코드를 위해 `cloudflare/shared/`를 추가했다
 
 ## 7. 결정이 필요한 항목
 
 0. **컨셉 변경에 따른 feature 문구**: `plan/features/`의 시연 문구 일부(장바구니, 결제, 주문, 재고)는 이커머스 쇼핑몰을 전제로 쓰였다. 해당 feature를 만들기 전에 마켓플레이스에 맞는 시나리오(체험 신청, 구독, 파트너 정산 등)로 다시 정한다.
 
-1. **Terraform state 위치**: zone은 `lonelywolf.pro`, 서브도메인은 `cf-demo-<이름>` 형식으로 정했다 (2026-12-09). state는 아직 로컬 파일이다.
-3. **테스트 단말**: `gateway-dns` 등 WARP가 필요한 시연에 쓸 단말.
-4. **모의 feature의 표시 방식**: 모의임을 화면에 명시할지, 명시한다면 어떤 형태로 할지.
-5. **제품명**: 일부 제품은 최근 이름이 바뀌었을 수 있다. feature 확정 전에 현재 공식 명칭과 대조한다.
+1. **Terraform state 위치**: zone은 `lonelywolf.pro`, 서브도메인은 `cf-demo-<이름>` 형식으로 정했다. state는 아직 로컬 파일이다.
+2. **테스트 단말**: `gateway-dns` 등 WARP가 필요한 시연에 쓸 단말.
+3. **모의 feature의 표시 방식**: 모의임을 화면에 명시할지, 명시한다면 어떤 형태로 할지.
+4. **제품명**: 일부 제품은 최근 이름이 바뀌었을 수 있다. feature 확정 전에 현재 공식 명칭과 대조한다.

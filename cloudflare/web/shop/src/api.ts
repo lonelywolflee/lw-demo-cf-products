@@ -51,9 +51,10 @@ async function putDirect(target: UploadTarget, file: File): Promise<void> {
 /**
  * 솔루션을 등록한다. 파일을 먼저 올리고 키만 API에 넘긴다.
  * R2 API 키가 설정된 환경에서는 R2로 직접, 그렇지 않으면 Worker를 거쳐 올린다.
+ * @param onRegistering 파일 업로드가 끝나고 등록 요청을 보내기 직전에 호출된다
  * @returns 등록된 솔루션과 직접 업로드 여부
  */
-export async function registerProduct(form: FormData): Promise<{ product: Product; direct: boolean }> {
+export async function registerProduct(form: FormData, onRegistering?: () => void): Promise<{ product: Product; direct: boolean }> {
   const image = form.get("image");
   const rawVideo = form.get("video");
   const video = rawVideo instanceof File && rawVideo.size > 0 ? rawVideo : undefined;
@@ -72,6 +73,7 @@ export async function registerProduct(form: FormData): Promise<{ product: Produc
   direct.set("productId", plan.productId);
   direct.set("imageKey", plan.image.key);
   if (plan.video && video) direct.set("videoKey", plan.video.key);
+  onRegistering?.();
   return { product: await createProduct(direct), direct: plan.direct };
 }
 

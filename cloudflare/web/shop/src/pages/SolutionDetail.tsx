@@ -2,6 +2,7 @@ import type { Product } from "@demo/shared";
 import { useEffect, useState } from "react";
 import { getProduct } from "../api.ts";
 import { findProduct } from "../catalog.ts";
+import { LoadError } from "../components/Layout.tsx";
 import { useLoad } from "../hooks.ts";
 import { TransformedImage } from "../media.tsx";
 import { t } from "../strings.ts";
@@ -12,7 +13,14 @@ export function SolutionDetail({ id }: { id: string }) {
   const product = useLoad(() => getProduct(id), [id]);
   if (product.state === "loading") return <p className="page wrap muted" role="status">{t.loading}</p>;
   if (product.state === "error") {
-    return <p className="page wrap error" role="alert">{product.code === "not_found" ? t.notFound : t.loadFailed}</p>;
+    return (
+      <div className="page wrap">
+        <a className="back" href="#/solutions">
+          {t.back}
+        </a>
+        {product.code === "not_found" ? <p className="error" role="alert">{t.notFound}</p> : <LoadError />}
+      </div>
+    );
   }
   const p = product.data;
   return (

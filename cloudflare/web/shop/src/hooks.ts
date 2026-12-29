@@ -14,11 +14,12 @@ export function useRoute(): string {
 
 export type Loadable<T> = { state: "loading" } | { state: "error"; code: string } | { state: "ready"; data: T };
 
-export function useLoad<T>(load: () => Promise<T>, deps: unknown[]): Loadable<T> {
+/** @param keep true면 다시 불러오는 동안 이전 데이터를 그대로 보여준다 */
+export function useLoad<T>(load: () => Promise<T>, deps: unknown[], keep = false): Loadable<T> {
   const [value, setValue] = useState<Loadable<T>>({ state: "loading" });
   useEffect(() => {
     let cancelled = false;
-    setValue({ state: "loading" });
+    setValue((v) => (keep && v.state === "ready" ? v : { state: "loading" }));
     load().then(
       (data) => !cancelled && setValue({ state: "ready", data }),
       (error: unknown) => !cancelled && setValue({ state: "error", code: error instanceof Error ? error.message : "unknown" }),

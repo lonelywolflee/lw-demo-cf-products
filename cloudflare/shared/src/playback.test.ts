@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isCountryBlocked, parseCountries } from "./playback.ts";
+import { isCountryBlocked, parseCountries, streamHost } from "./playback.ts";
 
 describe("parseCountries", () => {
   it("normalizes case, separators, and duplicates", () => {
@@ -21,5 +21,16 @@ describe("isCountryBlocked", () => {
     expect(isCountryBlocked(["KR"], "KR")).toBe(false);
     expect(isCountryBlocked(["KR"], "US")).toBe(true);
     expect(isCountryBlocked(["KR"], undefined)).toBe(true);
+  });
+});
+
+describe("streamHost", () => {
+  it("returns the customer host of a real playback URL", () => {
+    expect(streamHost("https://customer-abc.cloudflarestream.com/id/manifest/video.m3u8")).toBe("customer-abc.cloudflarestream.com");
+  });
+  it("ignores the local placeholder and anything that is not a Stream URL", () => {
+    expect(streamHost("https://customer-placeholder.cloudflarestream.com/id/manifest/video.m3u8")).toBeUndefined();
+    expect(streamHost("https://example.com/video.m3u8")).toBeUndefined();
+    expect(streamHost("")).toBeUndefined();
   });
 });

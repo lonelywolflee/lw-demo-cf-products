@@ -1,5 +1,5 @@
 /** developer-platform/stream: 원본 영상을 Stream에 등록하고, 재생 정책에 맞는 재생 정보를 돌려준다. */
-import { isCountryBlocked, type StreamInfo } from "@demo/shared";
+import { isCountryBlocked, streamHost, type StreamInfo } from "@demo/shared";
 
 export type PlaybackPolicy = {
   /** 서명 토큰이 있어야만 재생되게 한다 */
@@ -85,7 +85,7 @@ export async function streamInfo(
     allowedCountries: policy.allowedCountries,
     viewerCountry,
   };
-  const host = streamHost(video);
+  const host = streamHost(video.hlsPlaybackUrl);
 
   if (!policy.signed) {
     return {
@@ -120,17 +120,4 @@ export function accessRules(allowedCountries: string[]): StreamAccessRule[] | un
     { type: "ip.geoip.country", action: "allow", country: allowedCountries },
     { type: "any", action: "block" },
   ];
-}
-
-/**
- * 재생 URL의 호스트(customer-<code>.cloudflarestream.com).
- * 로컬 시뮬레이션은 customer-placeholder 호스트를 돌려주므로 실제 재생 주소로 보지 않는다.
- */
-function streamHost(video: Pick<StreamVideo, "hlsPlaybackUrl">): string | undefined {
-  try {
-    const host = new URL(video.hlsPlaybackUrl).host;
-    return host.endsWith(".cloudflarestream.com") && !host.startsWith("customer-placeholder.") ? host : undefined;
-  } catch {
-    return undefined;
-  }
 }

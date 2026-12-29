@@ -20,9 +20,12 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(vite@8.4.1(esbuild@0.28.2))
       wrangler:
         specifier: ^4.160.0
-        version: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(@types/node@18.19.130)(vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2)))
+        version: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(vite@8.4.1(esbuild@0.28.2)))
 
   cloudflare/backend/shop-api:
     dependencies:
@@ -36,9 +39,12 @@ importers:
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(vite@8.4.1(esbuild@0.28.2))
       wrangler:
         specifier: ^4.160.0
-        version: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(@types/node@18.19.130)(vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2)))
+        version: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(vite@8.4.1(esbuild@0.28.2)))
 
   cloudflare/shared:
     dependencies:
@@ -51,7 +57,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@18.19.130)(vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2))
+        version: 5.1.2(vite@8.4.1(esbuild@0.28.2))
 
   cloudflare/web/console:
     dependencies:
@@ -82,10 +88,10 @@ importers:
         version: 7.0.2
       vite:
         specifier: ^8.0.0
-        version: 8.4.1(@types/node@18.19.130)(esbuild@0.28.2)
+        version: 8.4.1(esbuild@0.28.2)
       wrangler:
         specifier: ^4.160.0
-        version: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(@types/node@18.19.130)(vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2)))
+        version: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(vite@8.4.1(esbuild@0.28.2)))
 
   cloudflare/web/shop:
     dependencies:
@@ -116,10 +122,10 @@ importers:
         version: 7.0.2
       vite:
         specifier: ^8.0.0
-        version: 8.4.1(@types/node@18.19.130)(esbuild@0.28.2)
+        version: 8.4.1(esbuild@0.28.2)
       wrangler:
         specifier: ^4.160.0
-        version: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(@types/node@18.19.130)(vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2)))
+        version: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(vite@8.4.1(esbuild@0.28.2)))
 
 packages:
 
@@ -1353,8 +1359,8 @@ snapshots:
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261201.1)
       miniflare: 5.20261201.0-beta(@types/node@18.19.130)
       unenv: 2.0.0-rc.24
-      vite: 8.4.1(@types/node@18.19.130)(esbuild@0.28.2)
-      wrangler: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(@types/node@18.19.130)(vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2)))
+      vite: 8.4.1(esbuild@0.28.2)
+      wrangler: 4.171.0(@types/node@18.19.130)(vitest@5.1.2(vite@8.4.1(esbuild@0.28.2)))
       ws: 8.23.1
     transitivePeerDependencies:
       - '@types/node'
@@ -1385,7 +1391,7 @@ snapshots:
       dotenv: 16.3.1
       undici: 7.30.2
     optionalDependencies:
-      vitest: 5.1.2(@types/node@18.19.130)(vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2))
+      vitest: 5.1.2(vite@8.4.1(esbuild@0.28.2))
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -1759,7 +1765,7 @@ snapshots:
   '@vitejs/plugin-react@6.3.1(vite@8.4.1(esbuild@0.28.2))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.1(@types/node@18.19.130)(esbuild@0.28.2)
+      vite: 8.4.1(esbuild@0.28.2)
 
   '@vitest/mocker@5.1.2(vite@8.4.1(esbuild@0.28.2))':
     dependencies:
@@ -1768,7 +1774,7 @@ snapshots:
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.1(@types/node@18.19.130)(esbuild@0.28.2)
+      vite: 8.4.1(esbuild@0.28.2)
 
   '@vitest/spy@5.1.2': {}
 
@@ -2167,7 +2173,7 @@ snapshots:
     dependencies:
       pathe: 2.0.3
 
-  vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2):
+  vite@8.4.1(esbuild@0.28.2):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -2175,12 +2181,11 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 18.19.130
       esbuild: 0.28.2
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitest@5.1.2(@types/node@18.19.130)(vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2)):
+  vitest@5.1.2(vite@8.4.1(esbuild@0.28.2)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.1(esbuild@0.28.2))
@@ -2194,10 +2199,8 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
-      vite: 8.4.1(@types/node@18.19.130)(esbuild@0.28.2)
+      vite: 8.4.1(esbuild@0.28.2)
       why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@types/node': 18.19.130
     transitivePeerDependencies:
       - msw
 
@@ -2220,7 +2223,7 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261201.1
       '@cloudflare/workerd-windows-64': 1.20261201.1
 
-  wrangler@4.171.0(@types/node@18.19.130)(vitest@5.1.2(@types/node@18.19.130)(vite@8.4.1(@types/node@18.19.130)(esbuild@0.28.2))):
+  wrangler@4.171.0(@types/node@18.19.130)(vitest@5.1.2(vite@8.4.1(esbuild@0.28.2))):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261201.1)

@@ -2,12 +2,6 @@
 
 export const MEDIA_PREFIX = "/media/";
 
-export async function putMedia(bucket: R2Bucket, key: string, file: File): Promise<void> {
-  await bucket.put(key, file.stream(), {
-    httpMetadata: { contentType: file.type || "application/octet-stream" },
-  });
-}
-
 /** 객체를 다른 버킷으로 옮긴다. 공개 영상을 서명 재생으로 바꾸거나 그 반대일 때 쓴다. 없으면 false. */
 export async function moveObject(from: R2Bucket, to: R2Bucket, key: string): Promise<boolean> {
   const object = await from.get(key);

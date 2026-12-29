@@ -26,10 +26,24 @@ export type ProductRecord = {
 
 const metaKey = (id: string) => `products/${id}/meta.json`;
 
-export async function saveProduct(bucket: R2Bucket, record: ProductRecord): Promise<void> {
+export async function saveProduct(bucket: R2Bucket, record: ProductRecord, onlyIf?: R2Conditional): Promise<void> {
   await bucket.put(metaKey(record.id), JSON.stringify(record), {
     httpMetadata: { contentType: "application/json" },
+    onlyIf,
   });
+}
+
+/**
+ * 인코딩이 끝난 뒤 ingestToken을 지운다. 공개 조회 요청이 부르므로,
+ * 읽은 뒤에 다른 요청이 저장했으면 그 내용을 덮어쓰지 않고 건너뛴다. 다음 조회 때 다시 시도한다.
+ */
+export async function closeIngest(bucket: R2Bucket, id: string): Promise<void> {
+  const object = await bucket.get(metaKey(id));
+  if (!object) return;
+  const record = await object.json<ProductRecord>();
+  if (!record.ingestToken) return;
+  delete record.ingestToken;
+  await saveProduct(bucket, record, { etagMatches: object.etag });
 }
 
 /** 메타데이터, 이미지, 영상 원본을 지운다. Stream에 등록된 영상은 호출하는 쪽에서 지운다. */

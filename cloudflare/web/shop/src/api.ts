@@ -42,15 +42,15 @@ const planUpload = (signed: boolean, image: File | undefined, video: File | unde
     body: JSON.stringify({ signed, image: image && info(image), video: video && info(video), productId }),
   }).then((r) => json<UploadPlan>(r));
 
-/** developer-platform/r2: Presigned URL로 브라우저에서 R2로 바로 올린다. */
+/** developer-platform/r2: 받은 주소(R2의 Presigned URL 또는 shop-api)에 파일을 그대로 올린다. */
 async function putDirect(target: UploadTarget, file: File): Promise<void> {
   const response = await fetch(target.url, { method: "PUT", headers: { "content-type": file.type }, body: file });
   if (!response.ok) throw new ApiError("upload_failed");
 }
 
 /**
- * 상품을 등록한다. R2 API 키가 설정된 환경에서는 파일을 R2로 직접 올리고 키만 API에 넘긴다.
- * 그렇지 않으면 파일을 폼에 담아 Worker로 보낸다.
+ * 상품을 등록한다. 파일을 먼저 올리고 키만 API에 넘긴다.
+ * R2 API 키가 설정된 환경에서는 R2로 직접, 그렇지 않으면 Worker를 거쳐 올린다.
  * @returns 등록된 상품과 직접 업로드 여부
  */
 export async function registerProduct(form: FormData): Promise<{ product: Product; direct: boolean }> {
@@ -61,7 +61,6 @@ export async function registerProduct(form: FormData): Promise<{ product: Produc
   const signed = form.get("signed") === "on" || String(form.get("countries") ?? "").trim() !== "";
 
   const plan = await planUpload(signed, image, video);
-  if (!plan.direct) return { product: await createProduct(form), direct: false };
   if (!plan.image) throw new ApiError("upload_failed");
 
   await Promise.all([putDirect(plan.image, image), plan.video && video ? putDirect(plan.video, video) : undefined]);
@@ -73,7 +72,7 @@ export async function registerProduct(form: FormData): Promise<{ product: Produc
   direct.set("productId", plan.productId);
   direct.set("imageKey", plan.image.key);
   if (plan.video && video) direct.set("videoKey", plan.video.key);
-  return { product: await createProduct(direct), direct: true };
+  return { product: await createProduct(direct), direct: plan.direct };
 }
 
 /**
@@ -87,17 +86,12 @@ export async function replaceMedia(
 ): Promise<{ product: Product; streamRemoved: boolean }> {
   const plan = await planUpload(false, image, video, id);
   const form = new FormData();
-  if (!plan.direct) {
-    if (image) form.set("image", image);
-    if (video) form.set("video", video);
-  } else {
-    await Promise.all([
-      plan.image && image ? putDirect(plan.image, image) : undefined,
-      plan.video && video ? putDirect(plan.video, video) : undefined,
-    ]);
-    if (plan.image && image) form.set("imageKey", plan.image.key);
-    if (plan.video && video) form.set("videoKey", plan.video.key);
-  }
+  await Promise.all([
+    plan.image && image ? putDirect(plan.image, image) : undefined,
+    plan.video && video ? putDirect(plan.video, video) : undefined,
+  ]);
+  if (plan.image && image) form.set("imageKey", plan.image.key);
+  if (plan.video && video) form.set("videoKey", plan.video.key);
   return fetch(`/api/seller/products/${id}/media`, { method: "PUT", body: form }).then((r) =>
     json<{ product: Product; streamRemoved: boolean }>(r),
   );

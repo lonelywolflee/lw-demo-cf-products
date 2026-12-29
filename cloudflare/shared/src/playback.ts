@@ -13,6 +13,19 @@ export function parseCountries(input: string): string[] | undefined {
   return [...new Set(tokens)];
 }
 
+/**
+ * Stream 재생 URL의 호스트(customer-<code>.cloudflarestream.com).
+ * 로컬 시뮬레이션은 customer-placeholder 호스트를 돌려주므로 실제 재생 주소로 보지 않는다.
+ */
+export function streamHost(hlsPlaybackUrl: string): string | undefined {
+  try {
+    const host = new URL(hlsPlaybackUrl).host;
+    return host.endsWith(".cloudflarestream.com") && !host.startsWith("customer-placeholder.") ? host : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** 허용 국가가 있는데 요청 국가가 그 안에 없으면(또는 알 수 없으면) 재생을 막는다. */
 export function isCountryBlocked(allowed: string[], viewerCountry: string | undefined): boolean {
   return allowed.length > 0 && (viewerCountry === undefined || !allowed.includes(viewerCountry));

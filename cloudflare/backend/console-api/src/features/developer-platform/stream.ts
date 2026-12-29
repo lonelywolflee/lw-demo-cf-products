@@ -1,4 +1,5 @@
 /** developer-platform/stream: 영상의 인코딩 상태, 제공 화질, 접근 제어, 시청 지표를 console 패널에 내보낸다. */
+import { streamHost } from "@demo/shared";
 import type { AppEnv } from "../../env.ts";
 
 export type VideoSummary = {
@@ -58,16 +59,6 @@ export function parseRenditions(manifest: string): string[] {
   const heights = new Set<number>();
   for (const match of manifest.matchAll(/RESOLUTION=\d+x(\d+)/g)) heights.add(Number(match[1]));
   return [...heights].sort((a, b) => a - b).map((h) => `${h}p`);
-}
-
-/** 로컬 시뮬레이션은 customer-placeholder 호스트를 돌려주므로 실제 재생 주소로 보지 않는다. */
-function streamHost(url: string): string | undefined {
-  try {
-    const host = new URL(url).host;
-    return host.endsWith(".cloudflarestream.com") && !host.startsWith("customer-placeholder.") ? host : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 export type StreamAnalytics =

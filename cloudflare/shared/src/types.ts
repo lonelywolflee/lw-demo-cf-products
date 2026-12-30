@@ -49,6 +49,8 @@ export type StorageClass = "Standard" | "InfrequentAccess";
 export type BucketObject = {
   bucket: BucketId;
   key: string;
+  /** 이 파일이 속한 솔루션의 이름 */
+  name?: string;
   size: number;
   uploaded: string;
   contentType?: string;
@@ -69,6 +71,8 @@ export type VideoSummary = {
   input: { width: number; height: number };
   created: string;
   iframeUrl?: string;
+  /** 서명 재생 영상인데 재생 토큰을 발급하지 못했는지 */
+  tokenFailed?: boolean;
   renditions: string[];
 };
 

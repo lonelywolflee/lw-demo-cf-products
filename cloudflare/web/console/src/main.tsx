@@ -55,33 +55,84 @@ function App() {
             <p className="group" id={`group-${category.id}`}>
               {category.name}
             </p>
-            <ul aria-labelledby={`group-${category.id}`}>
-              {features
-                .filter((f) => f.category === category.id)
-                .map((f) => (
-                  <li key={f.id}>
-                    <a
-                      href={`#/${featureKey(f)}`}
-                      aria-current={f === current ? "page" : undefined}
-                      className={f.status === "ready" ? "" : "dim"}
-                    >
-                      {f.product}
-                    </a>
-                  </li>
-                ))}
-            </ul>
+            <NavList features={features.filter((f) => f.category === category.id && f.status === "ready")} current={current} labelledBy={`group-${category.id}`} />
+            <PlannedList features={features.filter((f) => f.category === category.id && f.status !== "ready")} current={current} />
           </section>
         ))}
         </nav>
       </aside>
-      <main id="main" tabIndex={-1}>{current ? <FeatureView key={featureKey(current)} feature={current} config={config.data} /> : <p className="muted">{t.pickFeature}</p>}</main>
+      <main id="main" tabIndex={-1}>
+        {current ? (
+          <FeatureView key={featureKey(current)} feature={current} config={config.data} />
+        ) : route === "/" ? (
+          <Home config={config.data} />
+        ) : (
+          <>
+            <h1>{t.notFound}</h1>
+            <a className="link" href="#/">
+              {t.home}
+            </a>
+          </>
+        )}
+      </main>
     </div>
+  );
+}
+
+function NavList({ features, current, labelledBy }: { features: Feature[]; current?: Feature; labelledBy?: string }) {
+  if (features.length === 0) return null;
+  return (
+    <ul aria-labelledby={labelledBy}>
+      {features.map((f) => (
+        <li key={f.id}>
+          <a href={`#/${featureKey(f)}`} aria-current={f === current ? "page" : undefined}>
+            {f.product}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 준비 중인 feature는 접어서 동작하는 feature가 먼저 보이게 한다. */
+function PlannedList({ features, current }: { features: Feature[]; current?: Feature }) {
+  if (features.length === 0) return null;
+  return (
+    <details open={current !== undefined && features.includes(current)}>
+      <summary>{t.plannedCount(features.length)}</summary>
+      <NavList features={features} current={current} />
+    </details>
+  );
+}
+
+function Home({ config }: { config: Config }) {
+  const ready = config.features.filter((f) => f.status === "ready");
+  return (
+    <>
+      <header>
+        <h1>{t.title}</h1>
+        <p>{t.homeIntro}</p>
+      </header>
+      <ul className="home">
+        {ready.map((f) => (
+          <li key={featureKey(f)}>
+            <a href={`#/${featureKey(f)}`}>
+              <span className="muted">{config.categories.find((c) => c.id === f.category)?.name}</span>
+              <strong>{f.product}</strong>
+              <span>{f.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="note">{t.homePlanned(config.features.length - ready.length)}</p>
+    </>
   );
 }
 
 function FeatureView({ feature, config }: { feature: Feature; config: Config }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const Panel = panels[featureKey(feature)];
+  const path = t.paths[featureKey(feature)];
   return (
     <>
       <header>
@@ -108,6 +159,16 @@ function FeatureView({ feature, config }: { feature: Feature; config: Config }) 
           )}
         </div>
       </header>
+      {path && (
+        <ol className="path" aria-label={t.pathTitle}>
+          {path.map(([name, does, acts]) => (
+            <li key={name} className={acts ? "acts" : undefined}>
+              <strong>{name}</strong>
+              <span>{does}</span>
+            </li>
+          ))}
+        </ol>
+      )}
       <section className="panel">{Panel ? <Panel config={config} refreshKey={refreshKey} /> : <p className="muted">{t.plannedBody}</p>}</section>
     </>
   );

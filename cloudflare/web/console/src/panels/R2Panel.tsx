@@ -9,6 +9,7 @@ export function R2Panel({ refreshKey }: { refreshKey: number }) {
   const [busy, setBusy] = useState<string>();
   const [failed, setFailed] = useState(false);
   const [link, setLink] = useState<{ key: string } & Presigned>();
+  const [moved, setMoved] = useState<{ id: string; to: string }>();
   const bucket = useLoad(getBucket, [refreshKey, changed]);
   if (bucket.state === "loading" && changed === 0) return <p className="muted" role="status">{t.loading}</p>;
   if (bucket.state === "error") return <p className="error" role="alert">{t.loadFailed}</p>;
@@ -29,9 +30,13 @@ export function R2Panel({ refreshKey }: { refreshKey: number }) {
   const issue = (o: BucketObject) => run(o, async () => setLink({ key: o.key, ...(await presign(o)) }));
   const move = (o: BucketObject) =>
     run(o, async () => {
-      await setStorageClass(o, o.storageClass === "InfrequentAccess" ? "Standard" : "InfrequentAccess");
+      const to = o.storageClass === "InfrequentAccess" ? "Standard" : "InfrequentAccess";
+      await setStorageClass(o, to);
+      setMoved({ id: id(o), to });
       setChanged((n) => n + 1);
     });
+  // 로컬 R2는 storage class를 바꿔도 Standard로 반환한다.
+  const unchanged = moved && objects.some((o) => id(o) === moved.id && o.storageClass !== moved.to);
 
   return (
     <>
@@ -52,6 +57,7 @@ export function R2Panel({ refreshKey }: { refreshKey: number }) {
       <p className="note">{t.r2BucketsNote}</p>
       <p className="note">{t.r2LifecycleNote}</p>
       {!presignAvailable && <p className="note">{t.r2PresignOff}</p>}
+      {unchanged && <p className="note warn" role="status">{t.r2ClassUnchanged}</p>}
       {failed && <p className="error" role="alert">{t.r2ActionFailed}</p>}
       {link && (
         <div className="url">
@@ -85,14 +91,16 @@ export function R2Panel({ refreshKey }: { refreshKey: number }) {
           </thead>
           <tbody>
             {objects.map((o) => (
-              <tr key={id(o)}>
+              <tr key={id(o)} className={moved?.id === id(o) && !unchanged ? "changed" : undefined}>
                 <td>
                   <span className={`tag ${o.bucket}`}>{o.bucket === "public" ? t.r2Public : t.r2Private}</span>
                 </td>
                 <td className="mono">{o.key}</td>
                 <td>{o.contentType ?? "-"}</td>
                 <td className="num">{formatBytes(o.size)}</td>
-                <td>{o.storageClass}</td>
+                <td>
+                  <span className="tag class">{o.storageClass}</span>
+                </td>
                 <td>{new Date(o.uploaded).toLocaleString("ko-KR")}</td>
                 <td className="row-actions">
                   <button type="button" disabled={!presignAvailable || busy !== undefined} onClick={() => issue(o)}>

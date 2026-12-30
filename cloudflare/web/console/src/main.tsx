@@ -1,5 +1,5 @@
 import { dashboardUrl, featureKey, type Feature } from "@demo/shared";
-import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { getConfig, type Config } from "./api.ts";
 import { useLoad, useRoute } from "./hooks.ts";
@@ -7,6 +7,7 @@ import { ImagesPanel } from "./panels/ImagesPanel.tsx";
 import { MediaTransformationsPanel } from "./panels/MediaTransformationsPanel.tsx";
 import { R2Panel } from "./panels/R2Panel.tsx";
 import { StreamPanel } from "./panels/StreamPanel.tsx";
+import { LoadError } from "./states.tsx";
 import { t } from "./strings.ts";
 import "./styles.css";
 
@@ -32,7 +33,13 @@ function App() {
     first.current = false;
   }, [route, current]);
   if (config.state === "loading") return <p className="muted pad" role="status">{t.loading}</p>;
-  if (config.state === "error") return <p className="error pad" role="alert">{t.loadFailed}</p>;
+  if (config.state === "error") {
+    return (
+      <div className="pad">
+        <LoadError code={config.code} />
+      </div>
+    );
+  }
   const { categories, features } = config.data;
 
   return (
@@ -45,6 +52,7 @@ function App() {
           <a className="title" href="#/">
             {t.title}
           </a>
+          <span className="tag">{isLocal ? t.envLocal : window.location.hostname}</span>
           <button type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="feature-nav" onClick={() => setMenuOpen(!menuOpen)}>
             {t.menu}
           </button>
@@ -78,6 +86,8 @@ function App() {
     </div>
   );
 }
+
+const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
 function NavList({ features, current, labelledBy }: { features: Feature[]; current?: Feature; labelledBy?: string }) {
   if (features.length === 0) return null;
@@ -133,10 +143,11 @@ function FeatureView({ feature, config }: { feature: Feature; config: Config }) 
   const [refreshKey, setRefreshKey] = useState(0);
   const Panel = panels[featureKey(feature)];
   const path = t.paths[featureKey(feature)];
+  const updated = useMemo(() => new Date(), [refreshKey]);
   return (
     <>
       <header>
-        <p className="mono muted">{featureKey(feature)}</p>
+        <p className="muted">{config.categories.find((c) => c.id === feature.category)?.name}</p>
         <h1>
           {feature.product}
           {feature.implementation === "mock" && <span className="tag">{t.mock}</span>}
@@ -145,13 +156,16 @@ function FeatureView({ feature, config }: { feature: Feature; config: Config }) 
         <p>{feature.summary}</p>
         <div className="actions">
           {Panel && (
-            <button type="button" onClick={() => setRefreshKey((k) => k + 1)}>
-              {t.refresh}
-            </button>
+            <>
+              <button type="button" onClick={() => setRefreshKey((k) => k + 1)}>
+                {t.refresh}
+              </button>
+              <span className="muted">{t.updated(updated)}</span>
+              <a href={`${config.shopOrigin}/#/solutions`} target="_blank" rel="noreferrer">
+                {t.openShop} ↗
+              </a>
+            </>
           )}
-          <a href={config.shopOrigin} target="_blank" rel="noreferrer">
-            {t.openShop} ↗
-          </a>
           {feature.dashboardPath && (
             <a href={dashboardUrl(feature.dashboardPath)} target="_blank" rel="noreferrer">
               {t.openDashboard} ↗

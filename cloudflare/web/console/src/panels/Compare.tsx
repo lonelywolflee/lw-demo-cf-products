@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatBytes, probe, type ProbeResult } from "../api.ts";
 import { t } from "../strings.ts";
 
@@ -30,11 +30,17 @@ export function Compare(props: {
   sourceUrl: string;
   resultUrl: string;
   accept?: string;
+  /** 원본과 용량을 비교하는 것이 의미 있을 때만 절감률을 보여준다. */
+  saving?: boolean;
   source: ReactNode;
   result: (ok: boolean) => ReactNode;
 }) {
   const [source] = useProbe(props.sourceUrl);
-  const [result, retry] = useProbe(props.resultUrl, props.accept);
+  const [measured, retry] = useProbe(props.resultUrl, props.accept);
+  // 옵션을 바꿔 다시 측정하는 동안에는 직전 결과를 흐리게 남겨 둔다.
+  const last = useRef<Measured>(undefined);
+  if (measured.state !== "measuring") last.current = measured;
+  const result = last.current ?? measured;
   // 로컬 개발 서버는 변환을 지원하지 않는다. 그 밖의 환경에서 200이 아니면 요청이 거부된 것이다.
   const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
   const ok = result.state === "done" && result.result.status === 200;
@@ -56,9 +62,9 @@ export function Compare(props: {
         <figure>
           <figcaption>
             <strong>{t.result}</strong>
-            <Meta measured={result} />
+            <Meta measured={measured} />
           </figcaption>
-          <div className="stage">
+          <div className={measured.state === "measuring" ? "stage busy" : "stage"}>
             {result.state === "failed" ? (
               <div className="notice" role="alert">
                 <p>{t.probeFailed}</p>
@@ -74,7 +80,7 @@ export function Compare(props: {
           </div>
         </figure>
       </div>
-      {saved !== undefined && ok && source.state === "done" && (
+      {props.saving !== false && saved !== undefined && ok && source.state === "done" && (
         <p className={saved > 0 ? "saving" : "muted"}>
           <strong>{saved > 0 ? t.saved(saved) : t.larger}</strong>{" "}
           <span className="meta">

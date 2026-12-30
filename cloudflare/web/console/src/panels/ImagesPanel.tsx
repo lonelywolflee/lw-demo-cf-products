@@ -1,7 +1,7 @@
 import { imageUrl, type ImageFit, type ImageFormat } from "@demo/shared";
-import { useState } from "react";
-import { getPublicObjects, mediaSource, type Config } from "../api.ts";
-import { useLoad } from "../hooks.ts";
+import { getPublicObjects, mediaSource, objectLabel, type Config } from "../api.ts";
+import { useLoad, useStored } from "../hooks.ts";
+import { Empty, LoadError } from "../states.tsx";
 import { t } from "../strings.ts";
 import { Compare } from "./Compare.tsx";
 
@@ -12,18 +12,18 @@ const BROWSER_ACCEPT = "image/avif,image/webp,image/*,*/*;q=0.8";
 
 /** developer-platform/images */
 export function ImagesPanel({ config, refreshKey }: { config: Config; refreshKey: number }) {
-  const bucket = useLoad(getPublicObjects, [refreshKey]);
-  const [key, setKey] = useState<string>();
-  const [width, setWidth] = useState(600);
-  const [quality, setQuality] = useState(80);
-  const [format, setFormat] = useState<ImageFormat>("auto");
-  const [fit, setFit] = useState<ImageFit>("scale-down");
-  const [watermark, setWatermark] = useState(false);
+  const bucket = useLoad(getPublicObjects, [refreshKey], true);
+  const [key, setKey] = useStored<string | undefined>("images.key", undefined);
+  const [width, setWidth] = useStored("images.width", 600);
+  const [quality, setQuality] = useStored("images.quality", 80);
+  const [format, setFormat] = useStored<ImageFormat>("images.format", "auto");
+  const [fit, setFit] = useStored<ImageFit>("images.fit", "scale-down");
+  const [watermark, setWatermark] = useStored("images.watermark", false);
 
   if (bucket.state === "loading") return <p className="muted" role="status">{t.loading}</p>;
-  if (bucket.state === "error") return <p className="error" role="alert">{t.loadFailed}</p>;
+  if (bucket.state === "error") return <LoadError code={bucket.code} />;
   const images = bucket.data.filter((o) => o.contentType?.startsWith("image/"));
-  if (images.length === 0) return <p className="muted">{t.noImages}</p>;
+  if (images.length === 0) return <Empty text={t.noImages} config={config} />;
 
   const selected = images.find((o) => o.key === key) ?? images[0]!;
   const sourceUrl = mediaSource(config, selected.key);
@@ -42,7 +42,9 @@ export function ImagesPanel({ config, refreshKey }: { config: Config; refreshKey
           {t.imgSource}
           <select value={selected.key} onChange={(e) => setKey(e.target.value)}>
             {images.map((o) => (
-              <option key={o.key}>{o.key}</option>
+              <option key={o.key} value={o.key}>
+                {objectLabel(o)}
+              </option>
             ))}
           </select>
         </label>

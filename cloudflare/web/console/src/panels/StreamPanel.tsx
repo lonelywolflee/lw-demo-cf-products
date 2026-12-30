@@ -1,17 +1,18 @@
-import { useState } from "react";
-import { formatBytes, getStreamAnalytics, getVideos, type VideoSummary } from "../api.ts";
-import { useLoad } from "../hooks.ts";
+import { dashboardUrl } from "@demo/shared";
+import { formatBytes, getStreamAnalytics, getVideos, type Config, type VideoSummary } from "../api.ts";
+import { useLoad, useStored } from "../hooks.ts";
+import { Empty, LoadError } from "../states.tsx";
 import { t } from "../strings.ts";
 
 /** developer-platform/stream */
-export function StreamPanel({ refreshKey }: { refreshKey: number }) {
-  const videos = useLoad(getVideos, [refreshKey]);
-  const [id, setId] = useState<string>();
+export function StreamPanel({ config, refreshKey }: { config: Config; refreshKey: number }) {
+  const videos = useLoad(getVideos, [refreshKey], true);
+  const [id, setId] = useStored<string | undefined>("stream.id", undefined);
   return (
     <>
       {videos.state === "loading" && <p className="muted" role="status">{t.loading}</p>}
-      {videos.state === "error" && <p className="error" role="alert">{t.streamUnavailable}</p>}
-      {videos.state === "ready" && videos.data.length === 0 && <p className="muted">{t.streamEmpty}</p>}
+      {videos.state === "error" && <LoadError code={videos.code} message={t.streamUnavailable} />}
+      {videos.state === "ready" && videos.data.length === 0 && <Empty text={t.streamEmpty} config={config} />}
       {videos.state === "ready" && videos.data.length > 0 && <Videos videos={videos.data} id={id} setId={setId} />}
       {videos.state === "ready" && <Analytics refreshKey={refreshKey} names={new Map(videos.data.map((v) => [v.id, v.name ?? v.id]))} />}
       <Versus />
@@ -21,6 +22,9 @@ export function StreamPanel({ refreshKey }: { refreshKey: number }) {
 
 function Videos({ videos, id, setId }: { videos: VideoSummary[]; id: string | undefined; setId: (id: string) => void }) {
   const selected = videos.find((v) => v.id === id) ?? videos[0]!;
+  const playable = selected.ready && selected.iframeUrl !== undefined;
+  // 로컬에서는 Stream이 인코딩하지 않으므로 길이와 화질을 알 수 없다.
+  const unknown = selected.iframeUrl || selected.tokenFailed ? t.streamUnknown : t.streamLocalUnknown;
 
   return (
     <div className="stream">
@@ -38,8 +42,8 @@ function Videos({ videos, id, setId }: { videos: VideoSummary[]; id: string | un
         ))}
       </ul>
       <div>
-        <div className="player">
-          {selected.ready && selected.iframeUrl ? (
+        <div className={playable ? "player" : "player empty"}>
+          {playable ? (
             <iframe
               key={selected.id}
               src={selected.iframeUrl}
@@ -48,7 +52,7 @@ function Videos({ videos, id, setId }: { videos: VideoSummary[]; id: string | un
               allowFullScreen
             />
           ) : (
-            <p className="notice">{selected.iframeUrl ? stateLabel(selected) : t.streamNoPlayer}</p>
+            <p className="notice">{selected.iframeUrl ? stateLabel(selected) : selected.tokenFailed ? t.streamTokenFailed : t.streamNoPlayer}</p>
           )}
         </div>
         <dl className="stats">
@@ -62,11 +66,11 @@ function Videos({ videos, id, setId }: { videos: VideoSummary[]; id: string | un
           </div>
           <div>
             <dt>{t.streamDuration}</dt>
-            <dd>{selected.duration > 0 ? t.seconds(Math.round(selected.duration)) : t.streamUnknown}</dd>
+            <dd>{selected.duration > 0 ? t.seconds(Math.round(selected.duration)) : unknown}</dd>
           </div>
           <div>
             <dt>{t.streamInput}</dt>
-            <dd>{selected.input.width > 0 ? `${selected.input.width}×${selected.input.height}` : t.streamUnknown}</dd>
+            <dd>{selected.input.width > 0 ? `${selected.input.width}×${selected.input.height}` : unknown}</dd>
           </div>
           <div>
             <dt>{t.r2Size}</dt>
@@ -74,7 +78,7 @@ function Videos({ videos, id, setId }: { videos: VideoSummary[]; id: string | un
           </div>
           <div>
             <dt>{t.streamRenditions}</dt>
-            <dd>{selected.renditions.length > 0 ? selected.renditions.join(" · ") : t.streamUnknown}</dd>
+            <dd>{selected.renditions.length > 0 ? selected.renditions.join(" · ") : unknown}</dd>
           </div>
         </dl>
       </div>
@@ -85,10 +89,17 @@ function Videos({ videos, id, setId }: { videos: VideoSummary[]; id: string | un
 /** 국가별 뷰어와 인기 콘텐츠 (GraphQL Analytics API) */
 function Analytics({ refreshKey, names }: { refreshKey: number; names: Map<string, string> }) {
   const analytics = useLoad(getStreamAnalytics, [refreshKey]);
-  if (analytics.state !== "ready") return null;
-  const data = analytics.data;
-  if (!data.available) {
-    return <p className="note section">{data.reason === "not_configured" ? t.streamAnalyticsOff : t.streamAnalyticsFailed}</p>;
+  if (analytics.state === "loading") return <p className="note section" role="status">{t.streamAnalyticsLoading}</p>;
+  const data = analytics.state === "ready" ? analytics.data : undefined;
+  if (!data?.available) {
+    return (
+      <p className="note section" role={data ? undefined : "alert"}>
+        {data?.reason === "not_configured" ? t.streamAnalyticsOff : t.streamAnalyticsFailed}{" "}
+        <a className="link" href={dashboardUrl("/:account/stream/analytics")} target="_blank" rel="noreferrer">
+          {t.streamAnalyticsLink} ↗
+        </a>
+      </p>
+    );
   }
   return (
     <section className="section">
@@ -154,5 +165,6 @@ function Versus() {
 }
 
 function stateLabel(v: VideoSummary): string {
-  return v.pctComplete && !v.ready ? `${v.state} ${Math.round(Number(v.pctComplete))}%` : v.state;
+  const state = t.streamStates[v.state] ?? v.state;
+  return v.pctComplete && !v.ready ? `${state} ${Math.round(Number(v.pctComplete))}%` : state;
 }

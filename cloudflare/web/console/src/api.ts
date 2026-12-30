@@ -51,3 +51,6 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
+
+/** 선택 목록에 보여줄 이름. 솔루션 이름이 있으면 파일 이름과 함께 쓴다. */
+export const objectLabel = (o: BucketObject) => (o.name ? `${o.name} · ${o.key.slice(o.key.lastIndexOf("/") + 1)}` : o.key);

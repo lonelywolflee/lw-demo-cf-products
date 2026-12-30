@@ -9,13 +9,35 @@ const isHidden = (key: string) => key.endsWith("/meta.json");
 
 export async function bucketSummary(env: AppEnv): Promise<BucketSummary> {
   const objects = [...(await listObjects(env.MEDIA, "public")), ...(await listObjects(env.PRIVATE, "private"))];
-  objects.sort((a, b) => b.uploaded.localeCompare(a.uploaded));
+  const names = await solutionNames(env.PRIVATE);
+  for (const o of objects) o.name = names.get(o.key.split("/").slice(0, 2).join("/"));
+  // storage class를 바꾸면 저장 시각이 바뀌므로, 행이 이동하지 않게 키 순서로 정렬한다.
+  objects.sort((a, b) => a.bucket.localeCompare(b.bucket) || a.key.localeCompare(b.key));
   return {
     objectCount: objects.length,
     totalBytes: objects.reduce((sum, o) => sum + o.size, 0),
     presignAvailable: r2Credentials(env) !== undefined,
     objects,
   };
+}
+
+/** 솔루션 정보(products/<id>/meta.json)에서 이름을 읽어 폴더별로 반환한다. */
+async function solutionNames(bucket: R2Bucket): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  // shortcut: 첫 페이지(1000개)만 읽는다. 솔루션이 그보다 많아지면 cursor로 이어 읽는다.
+  const page = await bucket.list({ prefix: "products/" });
+  await Promise.all(
+    page.objects
+      .filter((o) => isHidden(o.key))
+      .map(async (o) => {
+        const record = await bucket
+          .get(o.key)
+          .then((meta) => meta?.json<{ name?: string }>())
+          .catch(() => undefined);
+        if (record?.name) names.set(o.key.slice(0, -"/meta.json".length), record.name);
+      }),
+  );
+  return names;
 }
 
 async function listObjects(bucket: R2Bucket, id: BucketId): Promise<BucketObject[]> {

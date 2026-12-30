@@ -23,6 +23,7 @@ async function summarize(stream: StreamBinding, video: StreamVideo): Promise<Vid
     sizeBytes: video.size,
     input: video.input,
     created: video.created,
+    tokenFailed: host && signed && !playbackId ? true : undefined,
     iframeUrl: host && playbackId ? `https://${host}/${playbackId}/iframe` : undefined,
     renditions:
       host && playbackId && video.readyToStream ? await renditions(`https://${host}/${playbackId}/manifest/video.m3u8`) : [],
